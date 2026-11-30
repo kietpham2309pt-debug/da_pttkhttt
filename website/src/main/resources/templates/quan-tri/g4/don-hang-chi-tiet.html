@@ -20,6 +20,7 @@
                                       th:text="${d.trangThai.nhan}">Chờ xác nhận</span></p>
                         </div>
                         <div class="qt-dau__nut">
+                            <a class="nut nut--nho nut--dac" th:href="@{/quan-tri/don-hang/{m}/in(m=${d.maDonHang})}" target="_blank" rel="noopener">In hoá đơn</a>
                             <a class="nut nut--nho" th:href="@{/quan-tri/don-hang(trangThai=${tt})}">Về danh sách</a>
                         </div>
                     </div>
@@ -177,11 +178,14 @@
                                 <tr th:each="p : ${ct.phieuGiao}">
                                     <td class="ma-mo" th:text="'PG' + ${p.maPhieuGiao}"></td>
                                     <td th:text="${p.loaiViec.nhan}"></td>
-                                    <td th:text="${p.nhanVienGiao != null ? p.nhanVienGiao.hoTen : p.donViVanChuyen + (p.maVanDon != null ? ' · ' + p.maVanDon : '')}"></td>
+                                    <td th:text="${p.nhanVienGiao != null ? p.nhanVienGiao.hoTen + (p.nhanVienDiCung != null ? ' + ' + p.nhanVienDiCung.hoTen : '') : p.donViVanChuyen + (p.maVanDon != null ? ' · ' + p.maVanDon : '')}"></td>
                                     <td th:text="${@dd.ngay(p.ngayHen)} + ' ' + ${p.gioBatDau} + '–' + ${p.gioKetThuc}"></td>
                                     <td th:text="${p.trangThai.nhan}"></td>
                                     <td class="canh-phai" th:text="${@dd.tien(p.tienThuKhiGiao)}"></td>
-                                    <td><div class="hang-thao-tac"><a class="nut nut--nho" th:href="@{/quan-tri/giao-hang/phieu/{m}(m=${p.maPhieuGiao})}">Xem</a></div></td>
+                                    <td><div class="hang-thao-tac">
+                                        <a class="nut nut--nho" th:href="@{/quan-tri/giao-hang/phieu/{m}(m=${p.maPhieuGiao})}">Xem</a>
+                                        <a class="nut nut--nho" th:if="${p.loaiViec.name() != 'KHAO_SAT'}" th:href="@{/quan-tri/giao-hang/phieu/{m}/in(m=${p.maPhieuGiao})}" target="_blank" rel="noopener">In phiếu</a>
+                                    </div></td>
                                 </tr>
                                 </tbody>
                             </table>

@@ -16,6 +16,9 @@
                             <h1>Giao hàng, lắp đặt</h1>
                             <p>Xếp lịch giao lắp cho đơn đã xác nhận, theo dõi lịch từng nhân viên và cập nhật kết quả giao.</p>
                         </div>
+                        <div class="qt-dau__nut">
+                            <a class="nut nut--nho" th:href="@{/quan-tri/giao-hang/bang-gia}">Bảng giá công lắp, vật tư</a>
+                        </div>
                     </div>
                     <th:block th:replace="~{layout/khung :: thongBao}"></th:block>
 
@@ -32,8 +35,11 @@
                                     <td class="ma-mo" th:text="${@dd.maDon(p.donHang.maDonHang)}"></td>
                                     <td th:text="${p.donHang.hoTenNguoiNhan} + ' · ' + ${p.donHang.soDienThoaiNhan}"></td>
                                     <td class="o-dai" th:text="${p.donHang.diaChiGiao}"></td>
-                                    <td th:text="${p.loaiViec.nhan}"></td>
-                                    <td><div class="hang-thao-tac"><a class="nut nut--nho nut--dac" th:href="@{/quan-tri/giao-hang/phieu/{m}(m=${p.maPhieuGiao})}">Cập nhật</a></div></td>
+                                    <td>
+                                        <span th:text="${p.loaiViec.nhan}"></span>
+                                        <span class="g4-nho" th:if="${p.nhanVienDiCung != null}" th:text="${p.nhanVienGiao.maNhanVien == nvHienTai} ? '· đi cùng ' + ${p.nhanVienDiCung.hoTen} : '· đi cùng ' + ${p.nhanVienGiao.hoTen} + ' (phụ trách)'"></span>
+                                    </td>
+                                    <td><div class="hang-thao-tac"><a class="nut nut--nho nut--dac" th:href="@{/quan-tri/giao-hang/phieu/{m}(m=${p.maPhieuGiao})}" th:text="${p.nhanVienGiao.maNhanVien == nvHienTai} ? 'Cập nhật' : 'Xem'">Cập nhật</a></div></td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -67,7 +73,10 @@
                                 <tbody>
                                 <tr th:each="c : ${donCho}">
                                     <td><a class="ma-mo" th:href="@{/quan-tri/don-hang/{m}(m=${c.don.maDonHang})}" th:text="${@dd.maDon(c.don.maDonHang)}"></a></td>
-                                    <td th:text="${c.don.trangThai.nhan}"></td>
+                                    <td>
+                                        <span th:text="${c.don.trangThai.nhan}"></span>
+                                        <span class="the-nhan the-nhan--vang" th:if="${c.giaoLai}">Giao lại</span>
+                                    </td>
                                     <td class="o-dai" th:text="${c.don.diaChiGiao}"></td>
                                     <td th:text="${c.don.noiThanh} ? 'Nội thành' : 'Tỉnh'"></td>
                                     <td class="o-dai" th:text="${#lists.isEmpty(c.mayCanLap)} ? 'Không' : ${#strings.listJoin(c.mayCanLap, '; ')}"></td>
@@ -120,12 +129,12 @@
                                 <thead><tr><th>Người phụ trách</th><th>Giờ</th><th>Đơn</th><th>Địa chỉ</th><th>Loại việc</th><th>Trạng thái</th><th>Lý do trùng giờ</th><th class="canh-phai">Thao tác</th></tr></thead>
                                 <tbody>
                                 <tr th:each="p : ${lich}">
-                                    <td th:text="${p.nhanVienGiao != null ? p.nhanVienGiao.hoTen : 'Vận chuyển: ' + p.donViVanChuyen}"></td>
+                                    <td th:text="${p.nhanVienGiao != null ? p.nhanVienGiao.hoTen + (p.nhanVienDiCung != null ? ' + ' + p.nhanVienDiCung.hoTen : '') : 'Vận chuyển: ' + p.donViVanChuyen}"></td>
                                     <td th:text="${p.gioBatDau} + '–' + ${p.gioKetThuc}"></td>
                                     <td class="ma-mo" th:text="${@dd.maDon(p.donHang.maDonHang)}"></td>
                                     <td class="o-dai" th:text="${p.donHang.diaChiGiao}"></td>
                                     <td th:text="${p.loaiViec.nhan}"></td>
-                                    <td><span class="the-nhan" th:classappend="${p.trangThai.name() == 'DA_GIAO'} ? 'the-nhan--ok' : (${p.trangThai.name() == 'KHONG_THANH_CONG'} ? 'the-nhan--do' : 'the-nhan--vang')" th:text="${p.trangThai.nhan}"></span></td>
+                                    <td><span class="the-nhan" th:classappend="${p.trangThai.name() == 'DA_GIAO' or p.trangThai.name() == 'DA_KHAO_SAT'} ? 'the-nhan--ok' : (${p.trangThai.name() == 'KHONG_THANH_CONG'} ? 'the-nhan--do' : 'the-nhan--vang')" th:text="${p.trangThai.nhan}"></span></td>
                                     <td class="o-dai" th:text="${p.lyDoTrungLich}"></td>
                                     <td>
                                         <div class="hang-thao-tac">

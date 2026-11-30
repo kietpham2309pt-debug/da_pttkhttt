@@ -2,6 +2,10 @@ package vn.edu.huit.pttk.diengiadung.thucthe;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "PhieuLapDat")
@@ -28,6 +32,15 @@ public class PhieuLapDat {
     private Boolean khachDaKy;
 
     private LocalDateTime ngayLap;
+
+    private Long phiPhatSinh;
+
+    @OneToMany(mappedBy = "phieuLapDat", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ChiTietLapDat> chiTiet = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "MayLapDat", joinColumns = @JoinColumn(name = "maPhieuLapDat"), inverseJoinColumns = @JoinColumn(name = "soSerial"))
+    private Set<SanPhamSerial> may = new LinkedHashSet<>();
 
     public Long getMaPhieuLapDat() {
         return maPhieuLapDat;
@@ -99,6 +112,30 @@ public class PhieuLapDat {
 
     public void setNgayLap(LocalDateTime ngayLap) {
         this.ngayLap = ngayLap;
+    }
+
+    public Long getPhiPhatSinh() {
+        return phiPhatSinh;
+    }
+
+    public void setPhiPhatSinh(Long phiPhatSinh) {
+        this.phiPhatSinh = phiPhatSinh;
+    }
+
+    public List<ChiTietLapDat> getChiTiet() {
+        return chiTiet;
+    }
+
+    public void setChiTiet(List<ChiTietLapDat> chiTiet) {
+        this.chiTiet = chiTiet;
+    }
+
+    public Set<SanPhamSerial> getMay() {
+        return may;
+    }
+
+    public void setMay(Set<SanPhamSerial> may) {
+        this.may = may;
     }
 
 }

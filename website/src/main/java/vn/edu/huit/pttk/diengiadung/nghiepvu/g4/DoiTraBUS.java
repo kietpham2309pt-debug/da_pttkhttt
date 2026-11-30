@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.hibernate.Hibernate;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g4.DonHangTruyVanG4;
@@ -95,8 +96,13 @@ public class DoiTraBUS {
     }
 
     @Transactional(readOnly = true)
-    public List<YeuCauDoiTra> danhSach(TrangThaiDoiTra trangThai) {
-        return yeuCauDAO.theoTrangThai(trangThai);
+    public PhanTrang<YeuCauDoiTra> danhSach(TrangThaiDoiTra trangThai, Integer trang) {
+        Page<Long> page = yeuCauDAO.maTheoTrang(trangThai, PhanTrang.yeuCau(trang, PhanTrang.CO_TRANG_MAC_DINH));
+        if (page.getNumber() > 0 && page.getNumber() >= page.getTotalPages()) {
+            page = yeuCauDAO.maTheoTrang(trangThai, PhanTrang.yeuCau(Math.max(1, page.getTotalPages()), PhanTrang.CO_TRANG_MAC_DINH));
+        }
+        List<YeuCauDoiTra> ds = page.isEmpty() ? List.of() : yeuCauDAO.theoMa(page.getContent());
+        return PhanTrang.tu(page, ds);
     }
 
     @Transactional(readOnly = true)
@@ -252,6 +258,7 @@ public class DoiTraBUS {
         y.setPhiKhauTru(phiGoiY(loaiLyDo, hinhThuc, tongGia));
         y.setSoTienHoan(0L);
         y.setLaNgoaiLe(!khongDat.isEmpty());
+        y.setLoiKhiChayThu(false);
         y.setTrangThai(TrangThaiDoiTra.CHO_DUYET);
         y.setNhanVienTiepNhan(nv);
         chon.forEach(m -> y.getSerial().add(m.serial()));
@@ -268,6 +275,13 @@ public class DoiTraBUS {
 
     private YeuCauDoiTra layYeuCau(Long ma) {
         return yeuCauDAO.layDayDu(ma).orElseThrow(() -> new LoiNghiepVu("Không tìm thấy yêu cầu đổi trả #" + ma));
+    }
+
+    private YeuCauDoiTra khoaYeuCau(Long ma) {
+        Long maDon = yeuCauDAO.maDonCuaYeuCau(ma).orElseThrow(() -> new LoiNghiepVu("Không tìm thấy yêu cầu đổi trả #" + ma));
+        donHangBUS.khoa(maDon);
+        yeuCauDAO.khoa(ma);
+        return layYeuCau(ma);
     }
 
     private Set<String> cachDaTra(DonHang don) {
@@ -300,6 +314,10 @@ public class DoiTraBUS {
         return phieuXuatDAO.theoDon(don).stream().filter(x -> lyDo.equals(x.getLyDoXuat())).toList();
     }
 
+    public static String buocHienTai(YeuCauDoiTra y) {
+        return y.getTrangThai().name() + (y.getTrangThai() == TrangThaiDoiTra.DA_DUYET && y.getNgayNhanMay() != null ? "_DA_NHAN_MAY" : "");
+    }
+
     @Transactional(readOnly = true)
     public ChiTietYeuCau chiTiet(Long ma) {
         YeuCauDoiTra y = layYeuCau(ma);
@@ -320,7 +338,7 @@ public class DoiTraBUS {
     }
 
     private void kiemTraLucMo(YeuCauDoiTra y, String lucMo) {
-        if (lucMo != null && !lucMo.isBlank() && !lucMo.equals(y.getTrangThai().name())) {
+        if (lucMo != null && !lucMo.isBlank() && !lucMo.equals(buocHienTai(y))) {
             String ai = y.getNguoiDuyet() != null ? y.getNguoiDuyet().getHoTen() : "người khác";
             String luc = y.getNgayDuyet() != null ? y.getNgayDuyet().format(G4Chung.GIO_NGAY) : "";
             throw new LoiNghiepVu("Yêu cầu đã được " + ai + " xử lý lúc " + luc + " (đang \"" + y.getTrangThai().getNhan() + "\"), không ghi đè");
@@ -330,7 +348,7 @@ public class DoiTraBUS {
     @Transactional
     public void duyet(Long ma, String lucMo, Long phiKhauTru, HinhThucDoiTra hinhThuc, String yKienChu) {
         NhanVien ql = taiKhoanBUS.batBuocNhanVien();
-        YeuCauDoiTra y = layYeuCau(ma);
+        YeuCauDoiTra y = khoaYeuCau(ma);
         kiemTraLucMo(y, lucMo);
         if (y.getTrangThai() != TrangThaiDoiTra.CHO_DUYET) {
             throw new LoiNghiepVu("Yêu cầu đang \"" + y.getTrangThai().getNhan() + "\", không duyệt được");
@@ -352,27 +370,101 @@ public class DoiTraBUS {
         y.setPhiKhauTru(phi);
         y.setSoTienHoan(y.getHinhThuc() == HinhThucDoiTra.TRA_HANG ? tongGia - phi : 0);
         y.setGhiChuYKienChu(yk);
+        for (SanPhamSerial s : y.getSerial()) {
+            if (s.getTrangThai() != TrangThaiSerial.DA_BAN) {
+                throw new LoiNghiepVu("Máy " + s.getSoSerial() + " đang \"" + s.getTrangThai().getNhan() + "\", không còn là máy Đã bán của khách");
+            }
+        }
         y.setTrangThai(TrangThaiDoiTra.DA_DUYET);
         y.setNguoiDuyet(ql);
         y.setNgayDuyet(LocalDateTime.now());
+        yeuCauDAO.save(y);
+    }
+
+    @Transactional
+    public String daNhanMay(Long ma, String lucMo) {
+        NhanVien nv = taiKhoanBUS.batBuocNhanVien();
+        YeuCauDoiTra y = khoaYeuCau(ma);
+        kiemTraLucMo(y, lucMo);
+        if (y.getTrangThai() != TrangThaiDoiTra.DA_DUYET) {
+            throw new LoiNghiepVu("Chỉ ghi nhận máy cho yêu cầu đã duyệt (yêu cầu đang \"" + y.getTrangThai().getNhan() + "\")");
+        }
+        if (y.getNgayNhanMay() != null) {
+            throw new LoiNghiepVu("Máy của yêu cầu #" + ma + " đã được " + (y.getNhanVienNhanMay() != null ? y.getNhanVienNhanMay().getHoTen() : "người khác")
+                    + " nhận lúc " + y.getNgayNhanMay().format(G4Chung.GIO_NGAY) + ", không ghi lại");
+        }
+        StringBuilder ds = new StringBuilder();
         for (SanPhamSerial s : y.getSerial()) {
             serialBUS.doiTrangThai(s, TrangThaiSerial.TRA_VE_KHO);
+            ds.append(ds.length() == 0 ? "" : ", ").append(s.getSoSerial());
         }
+        y.setNgayNhanMay(LocalDateTime.now());
+        y.setNhanVienNhanMay(nv);
         yeuCauDAO.save(y);
-        if (y.getHinhThuc() == HinhThucDoiTra.DOI_MAY) {
-            StringBuilder ds = new StringBuilder();
-            for (MayCuaDon m : may) {
-                ds.append(ds.length() == 0 ? "" : ", ").append(m.serial().getSanPham().getModel()).append(" thay serial ").append(m.serial().getSoSerial());
-            }
-            G4Chung.noiGhiChu(don, "Đổi máy (yêu cầu #" + y.getMaYeuCau() + " đã duyệt): thủ kho xuất máy cùng mẫu " + ds);
-            donDAO.save(don);
+        String tiep = y.getHinhThuc() == HinhThucDoiTra.TRA_HANG ? " Kế toán hoàn tiền cho khách." : " Giao máy đổi khi thủ kho đã xuất máy mới.";
+        return "Đã nhận máy " + ds + " từ khách: máy chuyển sang Trả về kho, chờ thủ kho nhận về kho." + tiep;
+    }
+
+    @Transactional
+    public Long ghiLoiChayThu(DonHang don, SanPhamSerial may, String moTaLoi, NhanVien nv) {
+        if (may.getTrangThai() != TrangThaiSerial.DA_XUAT) {
+            throw new LoiNghiepVu("Máy " + may.getSoSerial() + " đang \"" + may.getTrangThai().getNhan() + "\", không phải máy đang giao");
         }
+        for (YeuCauDoiTra cu : yeuCauDAO.loiChayThuDangMo(don)) {
+            for (SanPhamSerial s : cu.getSerial()) {
+                if (s.getSoSerial().equals(may.getSoSerial())) {
+                    throw new LoiNghiepVu("Máy " + may.getSoSerial() + " đã ghi lỗi khi chạy thử ở yêu cầu #" + cu.getMaYeuCau());
+                }
+            }
+        }
+        LocalDateTime bayGio = LocalDateTime.now();
+        YeuCauDoiTra y = new YeuCauDoiTra();
+        y.setDonHang(don);
+        y.setNgayYeuCau(bayGio);
+        y.setLoaiLyDo(LoaiLyDoDoiTra.LOI_NHA_SAN_XUAT);
+        y.setLyDo(G4Chung.gioiHan("Máy lỗi khi chạy thử lúc lắp đặt: " + moTaLoi, 500, "Mô tả lỗi"));
+        y.setHinhThuc(HinhThucDoiTra.DOI_MAY);
+        y.setTinhTrangMay("Lỗi khi chạy thử, kỹ thuật mang máy về cửa hàng");
+        y.setConSeal(false);
+        y.setPhiKhauTru(0L);
+        y.setSoTienHoan(0L);
+        y.setLaNgoaiLe(false);
+        y.setTrangThai(TrangThaiDoiTra.DA_DUYET);
+        y.setNgayDuyet(bayGio);
+        y.setGhiChuYKienChu("Máy lỗi khi chạy thử, không do lắp đặt: cửa hàng đổi máy cùng mẫu, không cần duyệt");
+        y.setNhanVienTiepNhan(nv);
+        y.setNgayNhanMay(bayGio);
+        y.setNhanVienNhanMay(nv);
+        y.setLoiKhiChayThu(true);
+        y.getSerial().add(may);
+        serialBUS.doiTrangThai(may, TrangThaiSerial.TRA_VE_KHO);
+        yeuCauDAO.save(y);
+        return y.getMaYeuCau();
+    }
+
+    @Transactional
+    public List<String> hoanTatLoiChayThu(DonHang don) {
+        List<String> chuaXuat = new ArrayList<>();
+        List<YeuCauDoiTra> mo = yeuCauDAO.loiChayThuDangMo(don);
+        for (YeuCauDoiTra y : mo) {
+            if (phieuXuatMayDoi(y, don).isEmpty()) {
+                chuaXuat.add("#" + y.getMaYeuCau());
+            }
+        }
+        if (!chuaXuat.isEmpty()) {
+            return chuaXuat;
+        }
+        for (YeuCauDoiTra y : mo) {
+            y.setTrangThai(TrangThaiDoiTra.HOAN_TAT);
+            yeuCauDAO.save(y);
+        }
+        return chuaXuat;
     }
 
     @Transactional
     public void tuChoi(Long ma, String lucMo, String lyDo, String yKienChu) {
         NhanVien ql = taiKhoanBUS.batBuocNhanVien();
-        YeuCauDoiTra y = layYeuCau(ma);
+        YeuCauDoiTra y = khoaYeuCau(ma);
         kiemTraLucMo(y, lucMo);
         if (y.getTrangThai() != TrangThaiDoiTra.CHO_DUYET) {
             throw new LoiNghiepVu("Yêu cầu đang \"" + y.getTrangThai().getNhan() + "\", không từ chối được");
@@ -396,10 +488,13 @@ public class DoiTraBUS {
     @Transactional
     public String hoanTien(Long ma, String lucMo, String cachHoan, String maGiaoDich) {
         NhanVien kt = taiKhoanBUS.batBuocNhanVien();
-        YeuCauDoiTra y = layYeuCau(ma);
+        YeuCauDoiTra y = khoaYeuCau(ma);
         kiemTraLucMo(y, lucMo);
         if (y.getTrangThai() != TrangThaiDoiTra.DA_DUYET || y.getHinhThuc() != HinhThucDoiTra.TRA_HANG) {
             throw new LoiNghiepVu("Chỉ ghi hoàn tiền cho yêu cầu Trả hàng đã duyệt");
+        }
+        if (y.getNgayNhanMay() == null) {
+            throw new LoiNghiepVu("Nhân viên bán hàng chưa nhận lại máy của khách (bấm \"Đã nhận máy\"), chưa hoàn tiền được");
         }
         DonHang don = layDon(y.getDonHang().getMaDonHang());
         String cach = G4Chung.batBuoc(cachHoan, "Chọn cách hoàn tiền");
@@ -418,6 +513,9 @@ public class DoiTraBUS {
             g.setThoiDiem(LocalDateTime.now());
             giaoDichDAO.save(g);
         }
+        y.setCachHoanTien(cach);
+        y.setNgayHoanTien(LocalDateTime.now());
+        y.setKeToanHoan(kt);
         y.setTrangThai(TrangThaiDoiTra.HOAN_TAT);
         yeuCauDAO.save(y);
         if (traToanBo(don)) {
@@ -455,10 +553,16 @@ public class DoiTraBUS {
 
     @Transactional
     public String daGiaoMayDoi(Long ma, String lucMo) {
-        YeuCauDoiTra y = layYeuCau(ma);
+        YeuCauDoiTra y = khoaYeuCau(ma);
         kiemTraLucMo(y, lucMo);
         if (y.getTrangThai() != TrangThaiDoiTra.DA_DUYET || y.getHinhThuc() != HinhThucDoiTra.DOI_MAY) {
             throw new LoiNghiepVu("Chỉ ghi giao máy đổi cho yêu cầu Đổi máy đã duyệt");
+        }
+        if (Boolean.TRUE.equals(y.getLoiKhiChayThu())) {
+            throw new LoiNghiepVu("Máy đổi của yêu cầu lỗi khi chạy thử được giao lắp lại theo phiếu giao của đơn, không ghi ở đây");
+        }
+        if (y.getNgayNhanMay() == null) {
+            throw new LoiNghiepVu("Chưa nhận lại máy cũ của khách (bấm \"Đã nhận máy\" trước)");
         }
         DonHang don = layDon(y.getDonHang().getMaDonHang());
         Set<Long> mau = new HashSet<>();

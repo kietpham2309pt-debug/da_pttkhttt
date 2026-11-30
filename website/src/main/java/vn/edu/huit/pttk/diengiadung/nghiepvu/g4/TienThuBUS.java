@@ -6,13 +6,14 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vn.edu.huit.pttk.diengiadung.khodulieu.g4.DonHangTruyVanG4;
+import vn.edu.huit.pttk.diengiadung.khodulieu.g4.KhoanLechTruyVanG4;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g4.PhieuGiaoTruyVanG4;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.TaiKhoanBUS;
-import vn.edu.huit.pttk.diengiadung.thucthe.DonHang;
+import vn.edu.huit.pttk.diengiadung.thucthe.KhoanLechTienThu;
 import vn.edu.huit.pttk.diengiadung.thucthe.NhanVien;
 import vn.edu.huit.pttk.diengiadung.thucthe.PhieuGiaoHang;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiPhieuGiao;
@@ -25,13 +26,16 @@ public class TienThuBUS {
     public record Nhom(String khoa, LocalDate ngay, String nguoiNop, List<PhieuGiaoHang> phieu, long tong) {
     }
 
+    public record DongKhoanLech(KhoanLechTienThu khoan, List<PhieuGiaoHang> phieu) {
+    }
+
     private final PhieuGiaoTruyVanG4 phieuDAO;
-    private final DonHangTruyVanG4 donDAO;
+    private final KhoanLechTruyVanG4 khoanLechDAO;
     private final TaiKhoanBUS taiKhoanBUS;
 
-    public TienThuBUS(PhieuGiaoTruyVanG4 phieuDAO, DonHangTruyVanG4 donDAO, TaiKhoanBUS taiKhoanBUS) {
+    public TienThuBUS(PhieuGiaoTruyVanG4 phieuDAO, KhoanLechTruyVanG4 khoanLechDAO, TaiKhoanBUS taiKhoanBUS) {
         this.phieuDAO = phieuDAO;
-        this.donDAO = donDAO;
+        this.khoanLechDAO = khoanLechDAO;
         this.taiKhoanBUS = taiKhoanBUS;
     }
 
@@ -65,16 +69,18 @@ public class TienThuBUS {
         if (maPhieu == null || maPhieu.isEmpty()) {
             throw new LoiNghiepVu("Chọn ít nhất một phiếu giao để xác nhận");
         }
+        List<Long> ma = new ArrayList<>(new TreeSet<>(maPhieu));
+        phieuDAO.khoa(ma);
         List<PhieuGiaoHang> ds = new ArrayList<>();
         long tong = 0;
-        for (Long ma : maPhieu) {
-            PhieuGiaoHang p = phieuDAO.layDayDu(ma).orElseThrow(() -> new LoiNghiepVu("Không tìm thấy phiếu giao PG" + ma));
+        for (Long m : ma) {
+            PhieuGiaoHang p = phieuDAO.layDayDu(m).orElseThrow(() -> new LoiNghiepVu("Không tìm thấy phiếu giao PG" + m));
             if (p.getKeToanXacNhan() != null) {
-                throw new LoiNghiepVu("Phiếu PG" + ma + " đã được " + p.getKeToanXacNhan().getHoTen() + " xác nhận lúc "
+                throw new LoiNghiepVu("Phiếu PG" + m + " đã được " + p.getKeToanXacNhan().getHoTen() + " xác nhận lúc "
                         + p.getThoiDiemXacNhanTien().format(G4Chung.GIO_NGAY) + ", không ghi đè");
             }
             if (p.getTrangThai() != TrangThaiPhieuGiao.DA_GIAO || p.getTienThuKhiGiao() == null || p.getTienThuKhiGiao() <= 0) {
-                throw new LoiNghiepVu("Phiếu PG" + ma + " không có tiền thu khi giao cần xác nhận");
+                throw new LoiNghiepVu("Phiếu PG" + m + " không có tiền thu khi giao cần xác nhận");
             }
             ds.add(p);
             tong += p.getTienThuKhiGiao();
@@ -84,29 +90,62 @@ public class TienThuBUS {
             throw new LoiNghiepVu("Số tiền nộp không được âm");
         }
         long lech = nop - tong;
-        String gc = G4Chung.rong(ghiChu);
+        String gc = G4Chung.gioiHan(G4Chung.rong(ghiChu), 255, "Ghi chú khoản lệch");
         if (lech != 0 && gc == null) {
             throw new LoiNghiepVu("Số nộp " + G4Chung.tien(nop) + " lệch " + (lech > 0 ? "thừa " : "thiếu ") + G4Chung.tien(Math.abs(lech))
                     + " so với tổng " + G4Chung.tien(tong) + ": ghi chú khoản lệch trước khi xác nhận");
         }
         LocalDateTime bayGio = LocalDateTime.now();
+        KhoanLechTienThu khoan = null;
+        if (lech != 0) {
+            khoan = new KhoanLechTienThu();
+            khoan.setThoiDiem(bayGio);
+            khoan.setKeToan(keToan);
+            khoan.setTongPhaiThu(tong);
+            khoan.setSoTienNhan(nop);
+            khoan.setSoTienLech(lech);
+            khoan.setGhiChu(gc);
+            khoanLechDAO.save(khoan);
+        }
         for (PhieuGiaoHang p : ds) {
             p.setKeToanXacNhan(keToan);
             p.setThoiDiemXacNhanTien(bayGio);
+            p.setKhoanLech(khoan);
             phieuDAO.save(p);
         }
-        if (lech != 0) {
-            StringBuilder ma = new StringBuilder();
-            ds.forEach(p -> ma.append(ma.length() == 0 ? "" : ", ").append("PG").append(p.getMaPhieuGiao()));
-            String noiDung = "Kế toán " + keToan.getHoTen() + " nhận " + G4Chung.tien(nop) + ", lệch " + (lech > 0 ? "thừa " : "thiếu ")
-                    + G4Chung.tien(Math.abs(lech)) + " so với " + G4Chung.tien(tong) + " (" + ma + "): " + gc;
-            for (PhieuGiaoHang p : ds) {
-                DonHang d = p.getDonHang();
-                G4Chung.noiGhiChu(d, noiDung);
-                donDAO.save(d);
-            }
-            return "Đã xác nhận " + ds.size() + " phiếu, ghi khoản lệch " + G4Chung.tien(Math.abs(lech)) + " vào ghi chú đơn. Báo quản lý cửa hàng.";
+        if (khoan != null) {
+            return "Đã xác nhận " + ds.size() + " phiếu, ghi khoản lệch " + (lech > 0 ? "thừa " : "thiếu ") + G4Chung.tien(Math.abs(lech))
+                    + " (khoản lệch #" + khoan.getMaKhoanLech() + "). Quản lý cửa hàng thấy khoản lệch trên trang tổng quan.";
         }
         return "Đã xác nhận nhận đủ " + G4Chung.tien(tong) + " của " + ds.size() + " phiếu giao.";
+    }
+
+    @Transactional(readOnly = true)
+    public List<DongKhoanLech> khoanLech() {
+        List<DongKhoanLech> kq = new ArrayList<>();
+        for (KhoanLechTienThu k : khoanLechDAO.tatCa()) {
+            kq.add(new DongKhoanLech(k, phieuDAO.theoKhoanLech(k.getMaKhoanLech())));
+        }
+        return kq;
+    }
+
+    @Transactional(readOnly = true)
+    public long demKhoanLechChuaXem() {
+        return khoanLechDAO.demChuaXem();
+    }
+
+    @Transactional
+    public String quanLyDaXem(Long ma, String ghiChu) {
+        NhanVien ql = taiKhoanBUS.batBuocNhanVien();
+        KhoanLechTienThu k = khoanLechDAO.khoa(ma).orElseThrow(() -> new LoiNghiepVu("Không tìm thấy khoản lệch #" + ma));
+        if (k.getQuanLyXem() != null) {
+            throw new LoiNghiepVu("Khoản lệch #" + ma + " đã được " + k.getQuanLyXem().getHoTen() + " xem lúc "
+                    + k.getThoiDiemXem().format(G4Chung.GIO_NGAY) + ", không ghi đè");
+        }
+        k.setQuanLyXem(ql);
+        k.setThoiDiemXem(LocalDateTime.now());
+        k.setGhiChuQuanLy(G4Chung.gioiHan(G4Chung.rong(ghiChu), 255, "Ghi chú của quản lý"));
+        khoanLechDAO.save(k);
+        return "Đã ghi xem khoản lệch #" + ma + ".";
     }
 }

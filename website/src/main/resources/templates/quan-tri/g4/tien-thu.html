@@ -16,6 +16,9 @@
                             <h1>Tiền thu khi giao</h1>
                             <p>Đối chiếu tiền nhân viên giao hàng nộp trong ngày với từng phiếu giao đã giao xong, rồi xác nhận đã nhận.</p>
                         </div>
+                        <div class="qt-dau__nut">
+                            <a class="nut nut--nho" th:href="@{/quan-tri/tien-thu/khoan-lech}">Khoản lệch đã ghi</a>
+                        </div>
                     </div>
                     <th:block th:replace="~{layout/khung :: thongBao}"></th:block>
 
@@ -51,7 +54,7 @@
                                 </div>
                                 <div class="o-nhap">
                                     <label th:for="'ghiChu' + ${nStat.index}">Ghi chú khoản lệch (bắt buộc nếu lệch)</label>
-                                    <input type="text" th:id="'ghiChu' + ${nStat.index}" name="ghiChu" maxlength="200">
+                                    <input type="text" th:id="'ghiChu' + ${nStat.index}" name="ghiChu" maxlength="255">
                                 </div>
                             </div>
                             <div class="hang-nut">
@@ -65,7 +68,7 @@
                         <p th:if="${#lists.isEmpty(daXacNhan)}">Chưa có.</p>
                         <div class="cuon-ngang" th:unless="${#lists.isEmpty(daXacNhan)}">
                             <table class="bang-dl">
-                                <thead><tr><th>Phiếu</th><th>Đơn</th><th>Người nộp</th><th class="canh-phai">Tiền thu</th><th>Kế toán</th><th>Lúc</th></tr></thead>
+                                <thead><tr><th>Phiếu</th><th>Đơn</th><th>Người nộp</th><th class="canh-phai">Tiền thu</th><th>Kế toán</th><th>Lúc</th><th>Khoản lệch</th></tr></thead>
                                 <tbody>
                                 <tr th:each="p : ${daXacNhan}">
                                     <td class="ma-mo" th:text="'PG' + ${p.maPhieuGiao}"></td>
@@ -74,6 +77,11 @@
                                     <td class="canh-phai" th:text="${@dd.tien(p.tienThuKhiGiao)}"></td>
                                     <td th:text="${p.keToanXacNhan.hoTen}"></td>
                                     <td th:text="${@dd.ngayGio(p.thoiDiemXacNhanTien)}"></td>
+                                    <td>
+                                        <span th:if="${p.khoanLech == null}" class="g4-nho">Khớp</span>
+                                        <span th:if="${p.khoanLech != null}" class="the-nhan the-nhan--do"
+                                              th:text="'#' + ${p.khoanLech.maKhoanLech} + (${p.khoanLech.soTienLech > 0} ? ' thừa ' : ' thiếu ') + ${@dd.tien(p.khoanLech.soTienLech > 0 ? p.khoanLech.soTienLech : -p.khoanLech.soTienLech)}"></span>
+                                    </td>
                                 </tr>
                                 </tbody>
                             </table>

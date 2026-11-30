@@ -26,6 +26,7 @@ public class BaoMat {
                         .requestMatchers("/quan-tri/san-pham/**").hasAnyRole("NV_BAN_HANG", "QUAN_LY")
                         .requestMatchers("/quan-tri/don-hang/**").hasAnyRole("NV_BAN_HANG", "QUAN_LY")
                         .requestMatchers("/quan-tri/giao-hang/**").hasAnyRole("QUAN_LY", "NV_GIAO_HANG", "NV_BAN_HANG")
+                        .requestMatchers("/quan-tri/tien-thu/khoan-lech/**").hasAnyRole("KE_TOAN", "QUAN_LY")
                         .requestMatchers("/quan-tri/tien-thu/**").hasRole("KE_TOAN")
                         .requestMatchers("/quan-tri/doi-tra/**").hasAnyRole("NV_BAN_HANG", "QUAN_LY", "KE_TOAN")
                         .requestMatchers("/quan-tri/kho/**").hasAnyRole("THU_KHO", "QUAN_LY")

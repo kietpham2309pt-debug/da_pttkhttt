@@ -181,6 +181,7 @@ def main():
         (7, None, "Đặng Thu Hà", "0912000007", "5 Trần Hưng Đạo, Quận 1, TP.HCM", [(5, 1)], "CHO_XAC_NHAN", 0),
     ]
     dh, ct, ls, px, ctpx, pg, gd = [], [], [], [], [], [], []
+    may_don = {}
     ma_ct = ma_ls = ma_px = ma_pg = ma_gd = 0
     bay_gio = datetime(2026, 11, 14, 9, 0, 0)
     for (m, kh, hoten, sdt, dc, hang, tt, truoc) in don:
@@ -218,6 +219,9 @@ def main():
             pg.append((ma_pg, m, "GIAO_LAP" if lap else "GIAO", 5, None, None, ngay_xuat.strftime("%Y-%m-%d"), "14:00:00", "16:00:00",
                        "DA_GIAO" if hoan_thanh else "DA_PHAN_CONG", tong - coc if hoan_thanh else 0,
                        7 if hoan_thanh else None, (ngay_xuat + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S") if hoan_thanh else None, 2))
+            if hoan_thanh and tong - coc > 0:
+                ma_gd += 1
+                gd.append((ma_gd, m, "THANH_TOAN", tong - coc, "Tiền mặt khi giao", None, "THANH_CONG", ngay_xuat.strftime("%Y-%m-%d") + " 16:00:00"))
             for a, b in hang:
                 for _ in range(b):
                     r = lay_serial(a)
@@ -226,6 +230,7 @@ def main():
                         r[4] = (ngay + timedelta(days=2)).strftime("%Y-%m-%d %H:%M:%S")
                         r[5] = m
                     ctpx.append((ma_px, r[0]))
+                    may_don.setdefault(m, []).append((a, r))
     dung_trong_don = {a for d in don for a, _ in d[5]}
     mau_du = [x for x in sp if x["id"] not in dung_trong_don and max(2, min(int(x["so_luong_ton"] or 0), 6)) == 6]
     mau_loi, mau_hao_hut = mau_du[-1], mau_du[-2]
@@ -245,6 +250,62 @@ def main():
     serial_dung = f"{mau_sai['ma_san_pham']}-{so_mau_sai:04d}A"
     sr[serial_sai][6] = "DA_LOAI_BO"
     serial.append([serial_dung, mau_sai["id"], ct_cua[mau_sai["id"]], "2026-09-05 09:00:00", None, None, "TRONG_KHO"])
+
+    bang_gia = [
+        (1, "Công lắp bếp từ, bếp hồng ngoại âm", "CONG_LAP", "máy", 250000, True),
+        (2, "Công lắp máy hút mùi", "CONG_LAP", "máy", 300000, True),
+        (3, "Công lắp lò nướng, lò vi sóng âm tủ", "CONG_LAP", "máy", 250000, True),
+        (4, "Công lắp máy rửa chén âm tủ", "CONG_LAP", "máy", 300000, True),
+        (5, "Khoét lại mặt đá bếp", "CONG_LAP", "lần", 350000, True),
+        (6, "Ống thoát khói máy hút mùi", "VAT_TU", "mét", 80000, True),
+        (7, "Dây điện 4,0 mm²", "VAT_TU", "mét", 25000, True),
+        (8, "Aptomat 32A", "VAT_TU", "cái", 180000, True),
+        (9, "Bộ van khoá, ống cấp nước", "VAT_TU", "bộ", 120000, True),
+        (10, "Ổ cắm âm tường cũ", "VAT_TU", "cái", 45000, False),
+    ]
+    cong_theo_loai = {"bep-dien-tu": 1, "bep-hong-ngoai": 1, "hut-mui": 2, "lo-nuong": 3, "lo-vi-song": 3, "rua-chen": 4}
+    loai_sp = {r[0]: r[3] for r in sp_ds}
+    gia_muc = {r[0]: r[4] for r in bang_gia}
+    bb, ctld, mld = [], [], []
+    ma_ctld = 0
+    for p in pg:
+        if p[9] != "DA_GIAO" or p[2] != "GIAO_LAP":
+            continue
+        ma_bb = len(bb) + 1
+        d = next(x for x in dh if x[0] == p[1])
+        dem = {}
+        for a, r in may_don[p[1]]:
+            if canlap[a]:
+                mld.append((ma_bb, r[0]))
+                muc = cong_theo_loai.get(loai_sp[a], 1)
+                dem[muc] = dem.get(muc, 0) + 1
+        cong = sum(gia_muc[k] * v for k, v in dem.items())
+        for k, v in sorted(dem.items()):
+            ma_ctld += 1
+            ctld.append((ma_ctld, ma_bb, k, v, gia_muc[k]))
+        bb.append((ma_bb, p[0], "Chạy thử đủ chế độ cùng khách, máy hoạt động bình thường", "Tủ, mặt đá, nguồn điện sẵn sàng", None,
+                   0 if d[10] > 5000000 else cong, 0, 0, True, p[6] + " 16:00:00"))
+
+    khoan_lech = [(1, "2026-11-03 07:00:00", 7, 9333000, 9283000, -50000, "Nhân viên giao hàng nộp thiếu 50.000 đ, hẹn nộp bù hôm sau", None, None, None)]
+    pg_moi = []
+    for p in pg:
+        di_cung = 6 if p[1] == 4 else None
+        lech = 1 if p[1] == 2 else None
+        pg_moi.append(p + (di_cung, None, None, lech))
+    pg = pg_moi
+    ma_pg += 1
+    pg.append((ma_pg, 5, "KHAO_SAT", 6, None, None, "2026-11-13", "09:00:00", "10:00:00", "DA_KHAO_SAT", 0, None, None, 2,
+               None, "Tủ âm rộng 600 mm, cao 595 mm, có ổ cắm riêng; lắp được ngay", True, None))
+    doi_lich = [(1, 4, "2026-11-11 16:00:00", 2, "2026-11-12", "09:00:00", "11:00:00", 5, None, None,
+                 "Khách xin đổi sang buổi chiều; thêm người đi cùng vì bếp nặng")]
+
+    may_tra = next(r for a, r in may_don[3] if a == 25)
+    may_tra[6] = "TRA_VE_KHO"
+    yeu_cau = [(1, 3, "2026-11-12 10:00:00", "KHONG_DUNG_MO_TA", "Lò không có chế độ nướng đối lưu như mô tả trên website", "TRA_HANG",
+                "Mất seal; Đã lắp; vỏ máy nguyên vẹn", False, 0, gia[25], False, None, "HOAN_TAT", 3, 2, "2026-11-12 11:00:00", None,
+                "2026-11-12 14:00:00", 3, "Tiền mặt", "2026-11-12 15:00:00", 7, False)]
+    ma_gd += 1
+    gd.append((ma_gd, 3, "HOAN_TIEN", gia[25], "Tiền mặt", None, "THANH_CONG", "2026-11-12 15:00:00"))
     out.append(chen("DonHang", ["maDonHang", "maKhachHang", "hoTenNguoiNhan", "soDienThoaiNhan", "email", "diaChiGiao", "noiThanh", "canLapDat",
                                 "ngayDat", "ngayHoanThanh", "tienHang", "tienGiam", "phiGiao", "phiLapDat", "tongTien", "tienCoc",
                                 "phuongThucThanhToan", "trangThaiThanhToan", "trangThai", "maNhanVienDuyet", "soHoaDon", "dongYXuLyDuLieu"], dh))
@@ -254,8 +315,23 @@ def main():
     out.append(chen("GiaoDichThanhToan", ["maGiaoDich", "maDonHang", "loai", "soTien", "phuongThuc", "maGiaoDichCong", "trangThai", "thoiDiem"], gd))
     out.append(chen("PhieuXuat", ["maPhieuXuat", "maDonHang", "ngayXuat", "lyDoXuat", "maThuKho"], px))
     out.append(chen("ChiTietPhieuXuat", ["maPhieuXuat", "soSerial"], ctpx))
+    out.append(chen("KhoanLechTienThu", ["maKhoanLech", "thoiDiem", "maKeToan", "tongPhaiThu", "soTienNhan", "soTienLech", "ghiChu",
+                                         "maQuanLyXem", "thoiDiemXem", "ghiChuQuanLy"], khoan_lech))
     out.append(chen("PhieuGiaoHang", ["maPhieuGiao", "maDonHang", "loaiViec", "maNhanVienGiao", "donViVanChuyen", "maVanDon", "ngayHen", "gioBatDau",
-                                      "gioKetThuc", "trangThai", "tienThuKhiGiao", "maKeToanXacNhan", "thoiDiemXacNhanTien", "maNguoiPhanCong"], pg))
+                                      "gioKetThuc", "trangThai", "tienThuKhiGiao", "maKeToanXacNhan", "thoiDiemXacNhanTien", "maNguoiPhanCong",
+                                      "maNhanVienDiCung", "ketQuaKhaoSat", "sanSangLap", "maKhoanLech"], pg))
+    out.append(chen("LichSuDoiLich", ["maLichSu", "maPhieuGiao", "thoiDiem", "maNguoiDoi", "ngayHenCu", "gioBatDauCu", "gioKetThucCu",
+                                      "maNhanVienGiaoCu", "maNhanVienDiCungCu", "donViVanChuyenCu", "lyDo"], doi_lich))
+    out.append(chen("BangGiaLapDat", ["maMuc", "tenMuc", "loai", "donVi", "donGia", "dangDung"], bang_gia))
+    out.append(chen("PhieuLapDat", ["maPhieuLapDat", "maPhieuGiao", "ketQuaChayThu", "tinhTrangCongTrinh", "phatSinh", "phiLapDat", "phiVatTu",
+                                    "phiPhatSinh", "khachDaKy", "ngayLap"], bb))
+    out.append(chen("ChiTietLapDat", ["maChiTiet", "maPhieuLapDat", "maMuc", "soLuong", "donGia"], ctld))
+    out.append(chen("MayLapDat", ["maPhieuLapDat", "soSerial"], mld))
+    out.append(chen("YeuCauDoiTra", ["maYeuCau", "maDonHang", "ngayYeuCau", "loaiLyDo", "lyDo", "hinhThuc", "tinhTrangMay", "conSeal", "phiKhauTru",
+                                     "soTienHoan", "laNgoaiLe", "ghiChuYKienChu", "trangThai", "maNhanVienTiepNhan", "maNguoiDuyet", "ngayDuyet",
+                                     "lyDoTuChoi", "ngayNhanMay", "maNhanVienNhanMay", "cachHoanTien", "ngayHoanTien", "maKeToanHoan",
+                                     "loiKhiChayThu"], yeu_cau))
+    out.append(chen("ChiTietDoiTra", ["maYeuCau", "soSerial"], [(1, may_tra[0])]))
     hom_nay = bay_gio.date()
     out.append(chen("KhuyenMai", ["maKhuyenMai", "tenKhuyenMai", "loai", "maCode", "kieuGiam", "mucGiam", "giamToiDa", "donToiThieu", "quaTang",
                                   "ngayBatDau", "ngayKetThuc", "soLuotToiDa", "soLuotDaDung", "trangThai", "maNguoiTao", "maThuongHieu"], [

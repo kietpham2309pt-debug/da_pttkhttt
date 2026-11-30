@@ -85,6 +85,14 @@
                                         <option th:each="n : ${dsNhanVien}" th:value="${n.maNhanVien}" th:text="${n.hoTen}" th:selected="${f.maNhanVien == n.maNhanVien}"></option>
                                     </select>
                                 </div>
+                                <div class="o-nhap">
+                                    <label for="maNhanVienDiCung">Người đi cùng (không bắt buộc)</label>
+                                    <select id="maNhanVienDiCung" name="maNhanVienDiCung">
+                                        <option value="">Không có</option>
+                                        <option th:each="n : ${dsNhanVien}" th:value="${n.maNhanVien}" th:text="${n.hoTen}" th:selected="${f.maNhanVienDiCung == n.maNhanVien}"></option>
+                                    </select>
+                                    <span class="goi-y">Máy nặng, lắp âm tủ cần hai người: hệ thống kiểm trùng giờ cho cả người đi cùng.</span>
+                                </div>
                                 <div class="hang-form">
                                     <div class="o-nhap">
                                         <label for="donViVanChuyen">Đơn vị vận chuyển</label>
@@ -109,6 +117,10 @@
                                         <input type="time" id="gioKetThuc" name="gioKetThuc" th:value="${f.gioKetThuc}">
                                     </div>
                                 </div>
+                                <div class="o-nhap" th:if="${f.maPhieu != null}">
+                                    <label for="lyDoDoiLich">Lý do đổi lịch</label>
+                                    <input type="text" id="lyDoDoiLich" name="lyDoDoiLich" th:value="${f.lyDoDoiLich}" maxlength="255" placeholder="Khách xin đổi giờ, chỗ lắp chưa sẵn sàng…">
+                                </div>
                                 <div class="o-nhap" th:if="${kq != null and !kq.daLuu}">
                                     <label for="lyDoTrungLich">Lý do vẫn lưu khi trùng giờ</label>
                                     <input type="text" id="lyDoTrungLich" name="lyDoTrungLich" th:value="${f.lyDoTrungLich}" maxlength="255">
@@ -121,6 +133,24 @@
                         </div>
                     </div>
 
+                    <div class="khoi" th:unless="${#lists.isEmpty(lichSuDoiLich)}">
+                        <div class="khoi__dau"><h2>Lịch sử đổi lịch của phiếu</h2></div>
+                        <div class="cuon-ngang">
+                            <table class="bang-dl">
+                                <thead><tr><th>Lúc đổi</th><th>Người đổi</th><th>Lịch cũ</th><th>Người giao cũ</th><th>Lý do</th></tr></thead>
+                                <tbody>
+                                <tr th:each="l : ${lichSuDoiLich}">
+                                    <td th:text="${@dd.ngayGio(l.thoiDiem)}"></td>
+                                    <td th:text="${l.nguoiDoi.hoTen}"></td>
+                                    <td th:text="${@dd.ngay(l.ngayHenCu)} + ' ' + ${l.gioBatDauCu} + '–' + ${l.gioKetThucCu}"></td>
+                                    <td th:text="${l.nhanVienGiaoCu != null ? l.nhanVienGiaoCu.hoTen + (l.nhanVienDiCungCu != null ? ' + ' + l.nhanVienDiCungCu.hoTen : '') : 'Vận chuyển: ' + l.donViVanChuyenCu}"></td>
+                                    <td class="o-dai" th:text="${l.lyDo}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
                     <div class="khoi" th:if="${lichNgay != null}">
                         <div class="khoi__dau"><h2 th:text="'Lịch ngày ' + ${@dd.ngay(f.ngayHen)}">Lịch</h2></div>
                         <p th:if="${#lists.isEmpty(lichNgay)}">Ngày này chưa có việc nào.</p>
@@ -128,7 +158,7 @@
                             <thead><tr><th>Người phụ trách</th><th>Giờ</th><th>Đơn</th><th>Địa chỉ</th><th>Trạng thái</th></tr></thead>
                             <tbody>
                             <tr th:each="p : ${lichNgay}">
-                                <td th:text="${p.nhanVienGiao != null ? p.nhanVienGiao.hoTen : 'Vận chuyển: ' + p.donViVanChuyen}"></td>
+                                <td th:text="${p.nhanVienGiao != null ? p.nhanVienGiao.hoTen + (p.nhanVienDiCung != null ? ' + ' + p.nhanVienDiCung.hoTen : '') : 'Vận chuyển: ' + p.donViVanChuyen}"></td>
                                 <td th:text="${p.gioBatDau} + '–' + ${p.gioKetThuc}"></td>
                                 <td class="ma-mo" th:text="${@dd.maDon(p.donHang.maDonHang)}"></td>
                                 <td class="o-dai" th:text="${p.donHang.diaChiGiao}"></td>

@@ -17,9 +17,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.TaiKhoanBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g4.DoiTraBUS;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.g4.PhanTrang;
 import vn.edu.huit.pttk.diengiadung.thucthe.HinhThucDoiTra;
 import vn.edu.huit.pttk.diengiadung.thucthe.LoaiLyDoDoiTra;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiDoiTra;
+import vn.edu.huit.pttk.diengiadung.thucthe.YeuCauDoiTra;
 
 @Controller
 @RequestMapping("/quan-tri/doi-tra")
@@ -43,7 +45,7 @@ public class DoiTraController {
     }
 
     @GetMapping
-    public String danhSach(@RequestParam(required = false) String trangThai, Model model) {
+    public String danhSach(@RequestParam(required = false) String trangThai, @RequestParam(required = false) Integer trang, Model model) {
         String chon = trangThai;
         if (chon == null || chon.isBlank()) {
             if (taiKhoanBUS.coVai("QUAN_LY")) {
@@ -62,7 +64,9 @@ public class DoiTraController {
                 chon = TAT_CA;
             }
         }
-        model.addAttribute("ds", doiTraBUS.danhSach(tt));
+        PhanTrang<YeuCauDoiTra> pt = doiTraBUS.danhSach(tt, trang);
+        model.addAttribute("pt", pt);
+        model.addAttribute("ds", pt.ds());
         model.addAttribute("dem", doiTraBUS.demTheoTrangThai());
         model.addAttribute("dsTrangThai", TrangThaiDoiTra.values());
         model.addAttribute("chon", chon);
@@ -143,7 +147,9 @@ public class DoiTraController {
     @GetMapping("/{ma}")
     public String chiTiet(@PathVariable Long ma, Model model, RedirectAttributes ra) {
         try {
-            model.addAttribute("ct", doiTraBUS.chiTiet(ma));
+            DoiTraBUS.ChiTietYeuCau ct = doiTraBUS.chiTiet(ma);
+            model.addAttribute("ct", ct);
+            model.addAttribute("buoc", DoiTraBUS.buocHienTai(ct.yeuCau()));
         } catch (LoiNghiepVu e) {
             ra.addFlashAttribute("loi", e.getMessage());
             return "redirect:/quan-tri/doi-tra";
@@ -163,7 +169,7 @@ public class DoiTraController {
         batBuocVai("QUAN_LY", "Chỉ quản lý cửa hàng duyệt đổi trả");
         try {
             doiTraBUS.duyet(ma, trangThaiLucMo, phiKhauTru, hinhThuc, yKienChu);
-            ra.addFlashAttribute("thongBao", "Đã duyệt yêu cầu #" + ma + "; máy chuyển sang Trả về kho, chờ thủ kho nhận về kho.");
+            ra.addFlashAttribute("thongBao", "Đã duyệt yêu cầu #" + ma + ". Nhân viên bán hàng nhận lại máy của khách rồi bấm \"Đã nhận máy\".");
         } catch (LoiNghiepVu e) {
             ra.addFlashAttribute("loi", e.getMessage());
         } catch (RuntimeException e) {
@@ -183,6 +189,20 @@ public class DoiTraController {
             ra.addFlashAttribute("thongBao", "Đã từ chối yêu cầu #" + ma + "; máy giữ Đã bán. Nhân viên bán hàng báo khách.");
         } catch (LoiNghiepVu e) {
             ra.addFlashAttribute("loi", e.getMessage());
+        }
+        return "redirect:/quan-tri/doi-tra/" + ma;
+    }
+
+    @PostMapping("/{ma}/nhan-may")
+    public String nhanMay(@PathVariable Long ma, @RequestParam(required = false) String trangThaiLucMo, RedirectAttributes ra) {
+        batBuocVai("NV_BAN_HANG", "Chỉ nhân viên bán hàng nhận lại máy của khách");
+        try {
+            ra.addFlashAttribute("thongBao", doiTraBUS.daNhanMay(ma, trangThaiLucMo));
+        } catch (LoiNghiepVu e) {
+            ra.addFlashAttribute("loi", e.getMessage());
+        } catch (RuntimeException e) {
+            LOG.error("Lỗi ghi nhận máy đổi trả", e);
+            ra.addFlashAttribute("loi", "Chưa lưu được, thử lại");
         }
         return "redirect:/quan-tri/doi-tra/" + ma;
     }

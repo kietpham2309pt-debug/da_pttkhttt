@@ -57,6 +57,18 @@ public class PhieuGiaoHang {
     @JoinColumn(name = "maNguoiPhanCong")
     private NhanVien nguoiPhanCong;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "maNhanVienDiCung")
+    private NhanVien nhanVienDiCung;
+
+    private String ketQuaKhaoSat;
+
+    private Boolean sanSangLap;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "maKhoanLech")
+    private KhoanLechTienThu khoanLech;
+
     public Long getMaPhieuGiao() {
         return maPhieuGiao;
     }
@@ -183,6 +195,38 @@ public class PhieuGiaoHang {
 
     public void setNguoiPhanCong(NhanVien nguoiPhanCong) {
         this.nguoiPhanCong = nguoiPhanCong;
+    }
+
+    public NhanVien getNhanVienDiCung() {
+        return nhanVienDiCung;
+    }
+
+    public void setNhanVienDiCung(NhanVien nhanVienDiCung) {
+        this.nhanVienDiCung = nhanVienDiCung;
+    }
+
+    public String getKetQuaKhaoSat() {
+        return ketQuaKhaoSat;
+    }
+
+    public void setKetQuaKhaoSat(String ketQuaKhaoSat) {
+        this.ketQuaKhaoSat = ketQuaKhaoSat;
+    }
+
+    public Boolean getSanSangLap() {
+        return sanSangLap;
+    }
+
+    public void setSanSangLap(Boolean sanSangLap) {
+        this.sanSangLap = sanSangLap;
+    }
+
+    public KhoanLechTienThu getKhoanLech() {
+        return khoanLech;
+    }
+
+    public void setKhoanLech(KhoanLechTienThu khoanLech) {
+        this.khoanLech = khoanLech;
     }
 
 }

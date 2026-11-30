@@ -19,7 +19,7 @@ public class SerialBUS {
 
     static {
         DUOC_DOI.put(TRONG_KHO, EnumSet.of(DA_XUAT, DA_LOAI_BO));
-        DUOC_DOI.put(DA_XUAT, EnumSet.of(DA_BAN, TRONG_KHO));
+        DUOC_DOI.put(DA_XUAT, EnumSet.of(DA_BAN, TRONG_KHO, TRA_VE_KHO));
         DUOC_DOI.put(DA_BAN, EnumSet.of(DANG_BAO_HANH, TRA_VE_KHO));
         DUOC_DOI.put(DANG_BAO_HANH, EnumSet.of(DA_BAN));
         DUOC_DOI.put(TRA_VE_KHO, EnumSet.of(TRONG_KHO, LOI_CHO_GUI_HANG));

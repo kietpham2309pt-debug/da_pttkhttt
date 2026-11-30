@@ -24,6 +24,8 @@ public class PhanCongForm {
     @DateTimeFormat(pattern = "HH:mm")
     private LocalTime gioKetThuc;
     private String lyDoTrungLich;
+    private Long maNhanVienDiCung;
+    private String lyDoDoiLich;
 
     public Long getMaDon() {
         return maDon;
@@ -111,5 +113,21 @@ public class PhanCongForm {
 
     public void setLyDoTrungLich(String lyDoTrungLich) {
         this.lyDoTrungLich = lyDoTrungLich;
+    }
+
+    public Long getMaNhanVienDiCung() {
+        return maNhanVienDiCung;
+    }
+
+    public void setMaNhanVienDiCung(Long maNhanVienDiCung) {
+        this.maNhanVienDiCung = maNhanVienDiCung;
+    }
+
+    public String getLyDoDoiLich() {
+        return lyDoDoiLich;
+    }
+
+    public void setLyDoDoiLich(String lyDoDoiLich) {
+        this.lyDoDoiLich = lyDoDoiLich;
     }
 }

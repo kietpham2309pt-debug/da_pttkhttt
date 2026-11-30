@@ -13,6 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g4.DonHangQuanTriBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g4.G4Chung;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.g4.PhanTrang;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiDonHang;
 
 @Controller
@@ -29,7 +30,8 @@ public class DonHangQuanTriController {
     }
 
     @GetMapping
-    public String danhSach(@RequestParam(required = false) String trangThai, @RequestParam(required = false) String tuKhoa, Model model) {
+    public String danhSach(@RequestParam(required = false) String trangThai, @RequestParam(required = false) String tuKhoa,
+                           @RequestParam(required = false) Integer trang, Model model) {
         String chon = trangThai;
         if (chon == null || chon.isBlank()) {
             chon = G4Chung.rong(tuKhoa) != null ? TAT_CA : TrangThaiDonHang.CHO_XAC_NHAN.name();
@@ -42,7 +44,9 @@ public class DonHangQuanTriController {
                 chon = TAT_CA;
             }
         }
-        model.addAttribute("ds", donBUS.danhSach(tt, tuKhoa));
+        PhanTrang<DonHangQuanTriBUS.DongDon> pt = donBUS.danhSach(tt, tuKhoa, trang);
+        model.addAttribute("pt", pt);
+        model.addAttribute("ds", pt.ds());
         model.addAttribute("dem", donBUS.demTheoTrangThai());
         model.addAttribute("dsTrangThai", TrangThaiDonHang.values());
         model.addAttribute("chon", chon);
@@ -63,6 +67,17 @@ public class DonHangQuanTriController {
         model.addAttribute("soLanGoiToiDa", DonHangQuanTriBUS.SO_LAN_GOI_TOI_DA);
         model.addAttribute("phutToiDa", DonHangQuanTriBUS.PHUT_GOI_TOI_DA);
         return "quan-tri/g4/don-hang-chi-tiet";
+    }
+
+    @GetMapping("/{ma}/in")
+    public String inHoaDon(@PathVariable Long ma, Model model, RedirectAttributes ra) {
+        try {
+            model.addAttribute("hd", donBUS.hoaDon(ma));
+        } catch (LoiNghiepVu e) {
+            ra.addFlashAttribute("loi", e.getMessage());
+            return "redirect:/quan-tri/don-hang";
+        }
+        return "quan-tri/g4/hoa-don-in";
     }
 
     @PostMapping("/{ma}/ghi-chu")

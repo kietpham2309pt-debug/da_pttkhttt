@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.hibernate.Hibernate;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g4.DonHangTruyVanG4;
@@ -30,6 +31,7 @@ import vn.edu.huit.pttk.diengiadung.thucthe.LoaiKhuyenMai;
 import vn.edu.huit.pttk.diengiadung.thucthe.NhanVien;
 import vn.edu.huit.pttk.diengiadung.thucthe.PhieuGiaoHang;
 import vn.edu.huit.pttk.diengiadung.thucthe.PhieuXuat;
+import vn.edu.huit.pttk.diengiadung.thucthe.SanPhamSerial;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiDonHang;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiGiaoDich;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiPhieuGiao;
@@ -51,6 +53,12 @@ public class DonHangQuanTriBUS {
     }
 
     public record DongSanPham(ChiTietDonHang ct, long trongKho, long dangGiu, long coTheBan, boolean du) {
+    }
+
+    public record DongHoaDon(ChiTietDonHang ct, List<String> serial) {
+    }
+
+    public record HoaDon(DonHang don, List<DongHoaDon> dong, long daTra, long daHoan, long conPhaiThu, PhieuGiaoHang phieuGiao) {
     }
 
     public record ChiTietDon(DonHang don, List<DongSanPham> sanPham, List<LichSuTrangThaiDon> lichSu,
@@ -103,7 +111,7 @@ public class DonHangQuanTriBUS {
     }
 
     @Transactional(readOnly = true)
-    public List<DongDon> danhSach(TrangThaiDonHang trangThai, String tuKhoa) {
+    public PhanTrang<DongDon> danhSach(TrangThaiDonHang trangThai, String tuKhoa, Integer trang) {
         String sdt = null;
         Long ma = null;
         String tk = G4Chung.rong(tuKhoa);
@@ -115,12 +123,16 @@ public class DonHangQuanTriBUS {
                 ma = Long.parseLong(m.group(1));
             }
         }
+        Page<DonHang> page = donDAO.timDonTheoTrang(trangThai, sdt, ma, PhanTrang.yeuCau(trang, PhanTrang.CO_TRANG_MAC_DINH));
+        if (page.getNumber() > 0 && page.getNumber() >= page.getTotalPages()) {
+            page = donDAO.timDonTheoTrang(trangThai, sdt, ma, PhanTrang.yeuCau(Math.max(1, page.getTotalPages()), PhanTrang.CO_TRANG_MAC_DINH));
+        }
         List<DongDon> kq = new ArrayList<>();
-        for (DonHang d : donDAO.timDon(trangThai, sdt, ma)) {
+        for (DonHang d : page.getContent()) {
             long phut = phutCho(d);
             kq.add(new DongDon(d, phut, soLanGoi(d), phut > PHUT_GOI_TOI_DA));
         }
-        return kq;
+        return PhanTrang.tu(page, kq);
     }
 
     @Transactional(readOnly = true)
@@ -168,6 +180,67 @@ public class DonHangQuanTriBUS {
                 coTheHuy, xinCoc, tong / 10, tong / 5, thieu);
     }
 
+    @Transactional(readOnly = true)
+    public HoaDon hoaDon(Long ma) {
+        DonHang don = layDon(ma);
+        Hibernate.initialize(don.getKhachHang());
+        don.getChiTiet().forEach(ct -> Hibernate.initialize(ct.getSanPham()));
+        Map<Long, List<String>> serialTheoMau = new LinkedHashMap<>();
+        Map<Long, List<String>> daTraLai = new LinkedHashMap<>();
+        for (PhieuXuat x : phieuXuatDAO.theoDon(don)) {
+            for (SanPhamSerial s : x.getSerial()) {
+                boolean conVoiDon = s.getTrangThai() == TrangThaiSerial.DA_XUAT || s.getTrangThai() == TrangThaiSerial.DA_BAN
+                        || s.getTrangThai() == TrangThaiSerial.DANG_BAO_HANH;
+                List<String> ds = serialTheoMau.computeIfAbsent(s.getSanPham().getMaSanPham(), k -> new ArrayList<>());
+                if (conVoiDon && !ds.contains(s.getSoSerial())) {
+                    ds.add(s.getSoSerial());
+                }
+                boolean traLai = s.getTrangThai() == TrangThaiSerial.TRA_VE_KHO || s.getTrangThai() == TrangThaiSerial.LOI_CHO_GUI_HANG
+                        || (s.getTrangThai() == TrangThaiSerial.TRONG_KHO && s.getDonHangBan() == null && don.getTrangThai() == TrangThaiDonHang.HOAN_THANH);
+                String nhan = s.getSoSerial() + " (đã trả lại cửa hàng)";
+                List<String> tl = daTraLai.computeIfAbsent(s.getSanPham().getMaSanPham(), k -> new ArrayList<>());
+                if (traLai && !tl.contains(nhan)) {
+                    tl.add(nhan);
+                }
+            }
+        }
+        List<DongHoaDon> dong = new ArrayList<>();
+        for (ChiTietDonHang ct : don.getChiTiet()) {
+            List<String> tatCa = serialTheoMau.getOrDefault(ct.getSanPham().getMaSanPham(), new ArrayList<>());
+            List<String> lay = new ArrayList<>(tatCa.subList(0, Math.min(ct.getSoLuong(), tatCa.size())));
+            tatCa.removeAll(lay);
+            List<String> tl = daTraLai.getOrDefault(ct.getSanPham().getMaSanPham(), new ArrayList<>());
+            lay.addAll(tl);
+            tl.clear();
+            dong.add(new DongHoaDon(ct, lay));
+        }
+        long tra = 0;
+        long hoan = 0;
+        for (GiaoDichThanhToan gd : giaoDichDAO.theoDon(don)) {
+            if (gd.getTrangThai() != TrangThaiGiaoDich.THANH_CONG) {
+                continue;
+            }
+            if (gd.getLoai() == LoaiGiaoDich.HOAN_TIEN) {
+                hoan += gd.getSoTien();
+            } else {
+                tra += gd.getSoTien();
+            }
+        }
+        long tong = don.getTongTien() == null ? 0 : don.getTongTien();
+        PhieuGiaoHang giao = null;
+        for (PhieuGiaoHang p : phieuGiaoDAO.theoDon(don)) {
+            if (p.getLoaiViec() != vn.edu.huit.pttk.diengiadung.thucthe.LoaiViecGiao.KHAO_SAT) {
+                giao = p;
+            }
+        }
+        return new HoaDon(don, dong, tra, hoan, Math.max(0, tong - tra), giao);
+    }
+
+    private DonHang khoaVaLayDon(Long ma) {
+        donHangBUS.khoa(ma);
+        return layDon(ma);
+    }
+
     private void kiemTraDangXuLy(DonHang don, String trangThaiLucMo) {
         G4Chung.kiemTraTrangThaiLucMo(trangThaiLucMo, don.getTrangThai(), "Đơn " + G4Chung.maDon(don.getMaDonHang()),
                 don.getTrangThai().getNhan());
@@ -175,7 +248,7 @@ public class DonHangQuanTriBUS {
 
     @Transactional
     public void luuGhiChu(Long ma, String ghiChu, String diaChi, boolean noiThanh) {
-        DonHang don = layDon(ma);
+        DonHang don = khoaVaLayDon(ma);
         if (don.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN && don.getTrangThai() != TrangThaiDonHang.DA_XAC_NHAN) {
             throw new LoiNghiepVu("Đơn đang \"" + don.getTrangThai().getNhan() + "\", không sửa ghi chú, địa chỉ ở đây được");
         }
@@ -187,7 +260,7 @@ public class DonHangQuanTriBUS {
 
     @Transactional
     public int goiLaiSau(Long ma, String trangThaiLucMo) {
-        DonHang don = layDon(ma);
+        DonHang don = khoaVaLayDon(ma);
         kiemTraDangXuLy(don, trangThaiLucMo);
         if (don.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN) {
             throw new LoiNghiepVu("Chỉ ghi gọi lại cho đơn Chờ xác nhận");
@@ -201,7 +274,7 @@ public class DonHangQuanTriBUS {
     @Transactional
     public void xacNhan(Long ma, String trangThaiLucMo) {
         NhanVien nv = taiKhoanBUS.batBuocNhanVien();
-        DonHang don = layDon(ma);
+        DonHang don = khoaVaLayDon(ma);
         kiemTraDangXuLy(don, trangThaiLucMo);
         if (don.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN) {
             throw new LoiNghiepVu("Đơn " + G4Chung.maDon(ma) + " đã ở trạng thái \"" + don.getTrangThai().getNhan() + "\"");
@@ -225,7 +298,7 @@ public class DonHangQuanTriBUS {
     @Transactional
     public long huy(Long ma, String trangThaiLucMo, String loaiLyDo, String chiTietLyDo) {
         NhanVien nv = taiKhoanBUS.batBuocNhanVien();
-        DonHang don = layDon(ma);
+        DonHang don = khoaVaLayDon(ma);
         kiemTraDangXuLy(don, trangThaiLucMo);
         String loai = G4Chung.batBuoc(loaiLyDo, "Chọn lý do huỷ đơn");
         if (!LY_DO_HUY.contains(loai)) {

@@ -277,6 +277,23 @@ CREATE TABLE IF NOT EXISTS DanhGia (
     CONSTRAINT ck_DanhGia_soSao CHECK (soSao BETWEEN 1 AND 5)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS KhoanLechTienThu (
+    maKhoanLech BIGINT NOT NULL AUTO_INCREMENT,
+    thoiDiem DATETIME NOT NULL,
+    maKeToan BIGINT NOT NULL,
+    tongPhaiThu BIGINT NOT NULL,
+    soTienNhan BIGINT NOT NULL,
+    soTienLech BIGINT NOT NULL,
+    ghiChu VARCHAR(255) NOT NULL,
+    maQuanLyXem BIGINT NULL,
+    thoiDiemXem DATETIME NULL,
+    ghiChuQuanLy VARCHAR(255) NULL,
+    PRIMARY KEY (maKhoanLech),
+    CONSTRAINT fk_KhoanLech_KeToan FOREIGN KEY (maKeToan) REFERENCES NhanVien (maNhanVien),
+    CONSTRAINT fk_KhoanLech_QuanLy FOREIGN KEY (maQuanLyXem) REFERENCES NhanVien (maNhanVien),
+    CONSTRAINT ck_KhoanLech_tien CHECK (tongPhaiThu > 0 AND soTienNhan >= 0 AND soTienLech <> 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS PhieuGiaoHang (
     maPhieuGiao BIGINT NOT NULL AUTO_INCREMENT,
     maDonHang BIGINT NOT NULL,
@@ -294,16 +311,55 @@ CREATE TABLE IF NOT EXISTS PhieuGiaoHang (
     maKeToanXacNhan BIGINT NULL,
     thoiDiemXacNhanTien DATETIME NULL,
     maNguoiPhanCong BIGINT NOT NULL,
+    maNhanVienDiCung BIGINT NULL,
+    ketQuaKhaoSat VARCHAR(255) NULL,
+    sanSangLap BIT(1) NULL,
+    maKhoanLech BIGINT NULL,
     PRIMARY KEY (maPhieuGiao),
     KEY ix_PhieuGiao_lich (maNhanVienGiao, ngayHen),
     CONSTRAINT fk_PhieuGiao_DonHang FOREIGN KEY (maDonHang) REFERENCES DonHang (maDonHang),
     CONSTRAINT fk_PhieuGiao_NVGiao FOREIGN KEY (maNhanVienGiao) REFERENCES NhanVien (maNhanVien),
     CONSTRAINT fk_PhieuGiao_KeToan FOREIGN KEY (maKeToanXacNhan) REFERENCES NhanVien (maNhanVien),
     CONSTRAINT fk_PhieuGiao_QuanLy FOREIGN KEY (maNguoiPhanCong) REFERENCES NhanVien (maNhanVien),
+    CONSTRAINT fk_PhieuGiao_DiCung FOREIGN KEY (maNhanVienDiCung) REFERENCES NhanVien (maNhanVien),
+    CONSTRAINT fk_PhieuGiao_KhoanLech FOREIGN KEY (maKhoanLech) REFERENCES KhoanLechTienThu (maKhoanLech),
     CONSTRAINT ck_PhieuGiao_loai CHECK (loaiViec IN ('GIAO','GIAO_LAP','KHAO_SAT')),
-    CONSTRAINT ck_PhieuGiao_trangThai CHECK (trangThai IN ('DA_PHAN_CONG','DA_GIAO','KHONG_THANH_CONG')),
+    CONSTRAINT ck_PhieuGiao_trangThai CHECK (trangThai IN ('DA_PHAN_CONG','DA_GIAO','DA_KHAO_SAT','KHONG_THANH_CONG')),
     CONSTRAINT ck_PhieuGiao_gio CHECK (gioKetThuc > gioBatDau),
-    CONSTRAINT ck_PhieuGiao_nguoiGiao CHECK (maNhanVienGiao IS NOT NULL OR donViVanChuyen IS NOT NULL)
+    CONSTRAINT ck_PhieuGiao_nguoiGiao CHECK (maNhanVienGiao IS NOT NULL OR donViVanChuyen IS NOT NULL),
+    CONSTRAINT ck_PhieuGiao_diCung CHECK (maNhanVienDiCung IS NULL OR maNhanVienDiCung <> maNhanVienGiao)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS LichSuDoiLich (
+    maLichSu BIGINT NOT NULL AUTO_INCREMENT,
+    maPhieuGiao BIGINT NOT NULL,
+    thoiDiem DATETIME NOT NULL,
+    maNguoiDoi BIGINT NOT NULL,
+    ngayHenCu DATE NOT NULL,
+    gioBatDauCu TIME NOT NULL,
+    gioKetThucCu TIME NOT NULL,
+    maNhanVienGiaoCu BIGINT NULL,
+    maNhanVienDiCungCu BIGINT NULL,
+    donViVanChuyenCu VARCHAR(80) NULL,
+    lyDo VARCHAR(255) NOT NULL,
+    PRIMARY KEY (maLichSu),
+    CONSTRAINT fk_DoiLich_PhieuGiao FOREIGN KEY (maPhieuGiao) REFERENCES PhieuGiaoHang (maPhieuGiao),
+    CONSTRAINT fk_DoiLich_NguoiDoi FOREIGN KEY (maNguoiDoi) REFERENCES NhanVien (maNhanVien),
+    CONSTRAINT fk_DoiLich_NVGiaoCu FOREIGN KEY (maNhanVienGiaoCu) REFERENCES NhanVien (maNhanVien),
+    CONSTRAINT fk_DoiLich_DiCungCu FOREIGN KEY (maNhanVienDiCungCu) REFERENCES NhanVien (maNhanVien)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS BangGiaLapDat (
+    maMuc BIGINT NOT NULL AUTO_INCREMENT,
+    tenMuc VARCHAR(120) NOT NULL,
+    loai VARCHAR(10) NOT NULL,
+    donVi VARCHAR(20) NOT NULL,
+    donGia BIGINT NOT NULL,
+    dangDung BIT(1) NOT NULL DEFAULT b'1',
+    PRIMARY KEY (maMuc),
+    UNIQUE KEY uq_BangGiaLapDat_ten (tenMuc),
+    CONSTRAINT ck_BangGiaLapDat_loai CHECK (loai IN ('CONG_LAP','VAT_TU')),
+    CONSTRAINT ck_BangGiaLapDat_gia CHECK (donGia >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS PhieuLapDat (
@@ -314,12 +370,27 @@ CREATE TABLE IF NOT EXISTS PhieuLapDat (
     phatSinh VARCHAR(255) NULL,
     phiLapDat BIGINT NOT NULL DEFAULT 0,
     phiVatTu BIGINT NOT NULL DEFAULT 0,
+    phiPhatSinh BIGINT NOT NULL DEFAULT 0,
     khachDaKy BIT(1) NOT NULL DEFAULT b'0',
     ngayLap DATETIME NOT NULL,
     PRIMARY KEY (maPhieuLapDat),
     UNIQUE KEY uq_PhieuLapDat_phieuGiao (maPhieuGiao),
     CONSTRAINT fk_PhieuLapDat_PhieuGiao FOREIGN KEY (maPhieuGiao) REFERENCES PhieuGiaoHang (maPhieuGiao),
-    CONSTRAINT ck_PhieuLapDat_phi CHECK (phiLapDat >= 0 AND phiVatTu >= 0)
+    CONSTRAINT ck_PhieuLapDat_phi CHECK (phiLapDat >= 0 AND phiVatTu >= 0 AND phiPhatSinh >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ChiTietLapDat (
+    maChiTiet BIGINT NOT NULL AUTO_INCREMENT,
+    maPhieuLapDat BIGINT NOT NULL,
+    maMuc BIGINT NOT NULL,
+    soLuong INT NOT NULL,
+    donGia BIGINT NOT NULL,
+    PRIMARY KEY (maChiTiet),
+    UNIQUE KEY uq_ChiTietLapDat (maPhieuLapDat, maMuc),
+    CONSTRAINT fk_CTLD_PhieuLapDat FOREIGN KEY (maPhieuLapDat) REFERENCES PhieuLapDat (maPhieuLapDat) ON DELETE CASCADE,
+    CONSTRAINT fk_CTLD_Muc FOREIGN KEY (maMuc) REFERENCES BangGiaLapDat (maMuc),
+    CONSTRAINT ck_CTLD_soLuong CHECK (soLuong > 0),
+    CONSTRAINT ck_CTLD_donGia CHECK (donGia >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS NhaCungCap (
@@ -420,6 +491,14 @@ CREATE TABLE IF NOT EXISTS SanPhamSerial (
     CONSTRAINT ck_Serial_trangThai CHECK (trangThai IN ('TRONG_KHO','DA_XUAT','DA_BAN','DANG_BAO_HANH','TRA_VE_KHO','LOI_CHO_GUI_HANG','DANG_GUI_HANG','DA_TRA_NCC','DA_LOAI_BO'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS MayLapDat (
+    maPhieuLapDat BIGINT NOT NULL,
+    soSerial VARCHAR(50) NOT NULL,
+    PRIMARY KEY (maPhieuLapDat, soSerial),
+    CONSTRAINT fk_MayLapDat_PhieuLapDat FOREIGN KEY (maPhieuLapDat) REFERENCES PhieuLapDat (maPhieuLapDat),
+    CONSTRAINT fk_MayLapDat_Serial FOREIGN KEY (soSerial) REFERENCES SanPhamSerial (soSerial)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS PhieuXuat (
     maPhieuXuat BIGINT NOT NULL AUTO_INCREMENT,
     maDonHang BIGINT NOT NULL,
@@ -468,10 +547,18 @@ CREATE TABLE IF NOT EXISTS YeuCauDoiTra (
     maNguoiDuyet BIGINT NULL,
     ngayDuyet DATETIME NULL,
     lyDoTuChoi VARCHAR(255) NULL,
+    ngayNhanMay DATETIME NULL,
+    maNhanVienNhanMay BIGINT NULL,
+    cachHoanTien VARCHAR(30) NULL,
+    ngayHoanTien DATETIME NULL,
+    maKeToanHoan BIGINT NULL,
+    loiKhiChayThu BIT(1) NOT NULL DEFAULT b'0',
     PRIMARY KEY (maYeuCau),
     CONSTRAINT fk_DoiTra_DonHang FOREIGN KEY (maDonHang) REFERENCES DonHang (maDonHang),
     CONSTRAINT fk_DoiTra_TiepNhan FOREIGN KEY (maNhanVienTiepNhan) REFERENCES NhanVien (maNhanVien),
     CONSTRAINT fk_DoiTra_Duyet FOREIGN KEY (maNguoiDuyet) REFERENCES NhanVien (maNhanVien),
+    CONSTRAINT fk_DoiTra_NhanMay FOREIGN KEY (maNhanVienNhanMay) REFERENCES NhanVien (maNhanVien),
+    CONSTRAINT fk_DoiTra_KeToan FOREIGN KEY (maKeToanHoan) REFERENCES NhanVien (maNhanVien),
     CONSTRAINT ck_DoiTra_loai CHECK (loaiLyDo IN ('LOI_NHA_SAN_XUAT','KHONG_DUNG_MO_TA','DOI_Y')),
     CONSTRAINT ck_DoiTra_hinhThuc CHECK (hinhThuc IN ('DOI_MAY','TRA_HANG')),
     CONSTRAINT ck_DoiTra_trangThai CHECK (trangThai IN ('CHO_DUYET','DA_DUYET','TU_CHOI','HOAN_TAT')),
