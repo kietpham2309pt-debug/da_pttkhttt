@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<th:block th:fragment="khungTuVan">
+<div class="tv" id="tu-van" sec:authorize="!isAuthenticated() or hasRole('KHACH_HANG')"
+     th:attr="data-csrf=${_csrf != null} ? ${_csrf.token} : '',data-csrf-ten=${_csrf != null} ? ${_csrf.headerName} : 'X-CSRF-TOKEN'">
+    <link rel="stylesheet" href="/css/tu-van.css">
+    <button type="button" class="tv__bong" id="tv-bong" aria-expanded="false" aria-controls="tv-khung">
+        <span>Nhắn tin tư vấn</span>
+        <span class="tv__so" id="tv-so" hidden>0</span>
+    </button>
+    <section class="tv__khung" id="tv-khung" role="dialog" aria-label="Nhắn tin tư vấn" hidden>
+        <header class="tv__dau">
+            <div>
+                <b>Bep Nè tư vấn</b>
+                <span class="tv__phu" id="tv-trang-thai">Trợ lý tự động trả lời ngay</span>
+            </div>
+            <button type="button" class="tv__dong" id="tv-dong" aria-label="Thu nhỏ khung tư vấn">&times;</button>
+        </header>
+        <p class="tv__mat" id="tv-mat" hidden>Mất kết nối, đang kết nối lại…</p>
+        <div class="tv__than" id="tv-than" aria-live="polite"></div>
+        <form class="tv__nhap" id="tv-form" autocomplete="off">
+            <textarea id="tv-o" rows="2" maxlength="1000" placeholder="Nhập tin nhắn…" aria-label="Nội dung tin nhắn"></textarea>
+            <button type="submit" class="nut nut--dac nut--nho" id="tv-gui" disabled>Gửi</button>
+        </form>
+        <p class="tv__chan">Nhân viên trực 8:00 tới 21:00 hằng ngày. Tra đơn: gửi mã đơn kèm số điện thoại đặt hàng.</p>
+    </section>
+    <script src="/js/tu-van-chung.js"></script>
+    <script src="/js/tu-van.js"></script>
+</div>
+</th:block>
+</body>
+</html>

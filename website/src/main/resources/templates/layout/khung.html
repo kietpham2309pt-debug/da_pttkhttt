@@ -586,6 +586,7 @@
             <form class="dh-dang-xuat" sec:authorize="isAuthenticated()" action="/dang-xuat" method="post"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="menu-nho__chinh" type="submit">Đăng xuất</button></form>
         </div>
     </div>
+<th:block th:replace="~{layout/tu-van :: khungTuVan}"></th:block>
 <script src="/assets/js/site.js"></script>
 </th:block>
 </body>

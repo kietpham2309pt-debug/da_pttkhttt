@@ -14,9 +14,10 @@
                     <div class="qt-dau">
                         <div>
                             <h1>Tài khoản nhân viên</h1>
-                            <p>Thêm nhân viên, gán vai, khoá, mở khoá và đặt lại mật khẩu.</p>
+                            <p>Thêm nhân viên, phân quyền, khoá, mở khoá và đặt lại mật khẩu. Khoá hoặc đặt lại mật khẩu thì mọi phiên đang mở của tài khoản bị kết thúc ngay.</p>
                         </div>
                         <div class="qt-dau__nut">
+                            <a class="nut nut--nho" href="/quan-tri/tai-khoan/phan-quyen">Bảng phân quyền</a>
                             <a class="nut nut--dac nut--nho" href="/quan-tri/tai-khoan/them">Thêm nhân viên</a>
                         </div>
                     </div>
@@ -68,6 +69,7 @@
                                     <td>
                                         <div class="hang-thao-tac">
                                             <a class="nut nut--nho" th:href="@{/quan-tri/tai-khoan/{ma}/sua(ma=${nv.maNhanVien})}">Sửa</a>
+                                            <a class="nut nut--nho" th:href="@{/quan-tri/tai-khoan/{ma}/phan-quyen(ma=${nv.maNhanVien})}">Phân quyền</a>
                                             <form method="post" th:action="@{/quan-tri/tai-khoan/{ma}/dat-lai-mat-khau(ma=${nv.maNhanVien})}"
                                                   th:data-xac-nhan="|Đặt lại mật khẩu cho ${tk.tenDangNhap}?|" onsubmit="return confirm(this.dataset.xacNhan);">
                                                 <button class="nut nut--nho" type="submit">Đặt lại mật khẩu</button>
@@ -87,6 +89,7 @@
                                 </tbody>
                             </table>
                         </div>
+                        <th:block th:replace="~{layout/phan-trang :: phanTrang(${kq}, ${duongDanTrang})}"></th:block>
                     </div>
                 </div>
             </div>

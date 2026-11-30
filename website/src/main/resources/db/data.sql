@@ -1009,6 +1009,17 @@ INSERT IGNORE INTO ChiTietPhieuXuat (maPhieuXuat, soSerial) VALUES
 INSERT IGNORE INTO KhoanLechTienThu (maKhoanLech, thoiDiem, maKeToan, tongPhaiThu, soTienNhan, soTienLech, ghiChu, maQuanLyXem, thoiDiemXem, ghiChuQuanLy) VALUES
 (1, '2026-11-03 07:00:00', 7, 9333000, 9283000, -50000, 'Nhân viên giao hàng nộp thiếu 50.000 đ, hẹn nộp bù hôm sau', NULL, NULL, NULL);
 
+INSERT IGNORE INTO LichSuSerial (maLichSu, soSerial, trangThaiCu, trangThaiMoi, thoiDiem) VALUES
+(1, 'BDT-BOS-001-0001', 'TRONG_KHO', 'DA_XUAT', '2026-10-25 23:00:00'),
+(2, 'BDT-BOS-001-0001', 'DA_XUAT', 'DA_BAN', '2026-10-27 07:00:00'),
+(3, 'HM-BOS-001-0001', 'TRONG_KHO', 'DA_XUAT', '2026-11-02 23:00:00'),
+(4, 'HM-BOS-001-0001', 'DA_XUAT', 'DA_BAN', '2026-11-04 07:00:00'),
+(5, 'MRC-CHE-001-0001', 'TRONG_KHO', 'DA_XUAT', '2026-11-08 23:00:00'),
+(6, 'MRC-CHE-001-0001', 'DA_XUAT', 'DA_BAN', '2026-11-10 07:00:00'),
+(7, 'LVS-CHE-001-0001', 'TRONG_KHO', 'DA_XUAT', '2026-11-08 23:00:00'),
+(8, 'LVS-CHE-001-0001', 'DA_XUAT', 'DA_BAN', '2026-11-10 07:00:00'),
+(9, 'BDT-KAF-001-0001', 'TRONG_KHO', 'DA_XUAT', '2026-11-12 23:00:00');
+
 INSERT IGNORE INTO PhieuGiaoHang (maPhieuGiao, maDonHang, loaiViec, maNhanVienGiao, donViVanChuyen, maVanDon, ngayHen, gioBatDau, gioKetThuc, trangThai, tienThuKhiGiao, maKeToanXacNhan, thoiDiemXacNhanTien, maNguoiPhanCong, maNhanVienDiCung, ketQuaKhaoSat, sanSangLap, maKhoanLech) VALUES
 (1, 1, 'GIAO_LAP', 5, NULL, NULL, '2026-10-25', '14:00:00', '16:00:00', 'DA_GIAO', 13716000, 7, '2026-10-26 07:00:00', 2, NULL, NULL, NULL, NULL),
 (2, 2, 'GIAO_LAP', 5, NULL, NULL, '2026-11-02', '14:00:00', '16:00:00', 'DA_GIAO', 9333000, 7, '2026-11-03 07:00:00', 2, NULL, NULL, NULL, 1),
@@ -1194,4 +1205,15 @@ INSERT IGNORE INTO LanDongY (maLanDongY, mucDich, maKhachHang, maDonHang, thoiDi
 (13, 'XU_LY_DU_LIEU', 1, 6, '2026-11-14 07:00:00'),
 (14, 'DIEU_KIEN_GIAO_DICH', NULL, 7, '2026-11-14 07:00:00'),
 (15, 'XU_LY_DU_LIEU', NULL, 7, '2026-11-14 07:00:00');
+
+INSERT IGNORE INTO PhienTuVan (maPhien, maKhachHang, maPhienKhach, hoTenKhach, soDienThoai, trangThai, maNhanVien, soChuaDocNhanVien, soChuaDocKhach, ngayTao, capNhatLuc) VALUES
+(1, 1, NULL, NULL, NULL, 'CHO_NHAN_VIEN', NULL, 1, 0, '2026-11-15 10:00:00', '2026-11-15 10:02:00'),
+(2, NULL, 'mau-khach-vang-lai-0001', 'Trần Thị Bình', '0912000002', 'TU_DONG', NULL, 0, 0, '2026-11-16 14:00:00', '2026-11-16 14:01:00');
+
+INSERT IGNORE INTO TinNhanTuVan (maTinNhan, maPhien, nguoiGui, maNhanVien, noiDung, thoiDiem) VALUES
+(1, 1, 'KHACH', NULL, 'Bếp từ đôi lắp âm cần khoét đá kích thước bao nhiêu vậy shop?', '2026-11-15 10:00:00'),
+(2, 1, 'TU_DONG', NULL, 'Mình đã chuyển câu hỏi tới nhân viên bán hàng. Nhân viên sẽ trả lời ngay tại khung này trong giờ làm việc (8:00 tới 21:00).', '2026-11-15 10:01:00'),
+(3, 1, 'KHACH', NULL, 'Mình cần tư vấn mẫu cho bếp rộng 75 cm.', '2026-11-15 10:02:00'),
+(4, 2, 'KHACH', NULL, 'Cho mình hỏi đơn DH000002, số 0912000002 tới đâu rồi?', '2026-11-16 14:00:00'),
+(5, 2, 'TU_DONG', NULL, 'Đơn DH000002: Hoàn thành. Cảm ơn bạn đã mua hàng tại Bep Nè.', '2026-11-16 14:01:00');
 

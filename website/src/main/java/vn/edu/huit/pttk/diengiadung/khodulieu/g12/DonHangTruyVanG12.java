@@ -13,6 +13,8 @@ public interface DonHangTruyVanG12 extends JpaRepository<DonHang, Long> {
 
     long countByTrangThai(TrangThaiDonHang trangThai);
 
+    List<DonHang> findTop3ByKhachHang_MaKhachHangOrderByNgayDatDesc(Long maKhachHang);
+
     @Query("select distinct d from DonHang d left join fetch d.chiTiet ct left join fetch ct.sanPham sp left join fetch sp.danhMuc "
             + "where d.trangThai = :trangThai and d.ngayHoanThanh >= :tu and d.ngayHoanThanh < :den order by d.ngayHoanThanh")
     List<DonHang> donHoanThanhTrongKhoang(@Param("trangThai") TrangThaiDonHang trangThai,

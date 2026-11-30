@@ -29,8 +29,10 @@
                 <div class="thong-bao thong-bao--loi" role="alert" th:if="${param.sai}">Tên đăng nhập hoặc mật khẩu không đúng.</div>
                 <div class="thong-bao thong-bao--loi" role="alert" th:if="${param.tamKhoa}">Sai mật khẩu 5 lần liên tiếp, tài khoản tạm khoá 15 phút.</div>
                 <div class="thong-bao thong-bao--loi" role="alert" th:if="${param.daKhoa}">Tài khoản đã bị khoá, liên hệ cửa hàng.</div>
+                <div class="thong-bao thong-bao--loi" role="alert" th:if="${param.hetPhien}">Phiên đăng nhập đã kết thúc vì mật khẩu của tài khoản vừa được đổi. Mời đăng nhập lại.</div>
                 <div class="thong-bao thong-bao--ok" role="status" th:if="${param.daDangKy}">Đăng ký xong, mời bạn đăng nhập.</div>
                 <div class="thong-bao" role="status" th:if="${param.yeuThich}">Mời bạn đăng nhập tài khoản khách hàng để lưu sản phẩm yêu thích. Chưa có tài khoản? <a href="/dang-ky">Đăng ký</a></div>
+                <div class="thong-bao thong-bao--ok" role="status" th:if="${param.daDatLai}">Đã đặt lại mật khẩu. Mời bạn đăng nhập bằng mật khẩu mới.</div>
                 <form th:action="@{/dang-nhap}" method="post">
                     <input type="hidden" name="tiep" th:value="${param.tiep}">
                     <div class="o-nhap">
@@ -41,8 +43,14 @@
                         <label for="mat-khau">Mật khẩu</label>
                         <input id="mat-khau" name="matKhau" type="password" autocomplete="current-password" required>
                     </div>
+                    <label class="o-tich">
+                        <input type="checkbox" name="ghiNho" value="true">
+                        <span class="o-tich__o" aria-hidden="true"></span>
+                        <span>Ghi nhớ đăng nhập trên máy này (14 ngày)</span>
+                    </label>
                     <button type="submit" class="nut nut--dac the-tk__gui">Đăng nhập</button>
                 </form>
+                <p class="the-tk__doi"><a href="/quen-mat-khau">Quên mật khẩu?</a></p>
                 <p class="the-tk__doi">Chưa có tài khoản? <a href="/dang-ky">Đăng ký ngay</a></p>
                 <p class="the-tk__doi">Mua không cần tài khoản: <a href="/tra-cuu-don">tra cứu đơn bằng số điện thoại và mã đơn</a>.</p>
             </div>

@@ -14,14 +14,87 @@
                     <div class="qt-dau">
                         <div>
                             <h1>Báo cáo tồn kho, bảo hành</h1>
-                            <p>Số chiếc máy theo từng mẫu, đếm theo số serial và trạng thái; máy đang bảo hành, đang gửi hãng.</p>
+                            <p>Nhập – xuất – tồn theo mẫu máy trong kỳ, đếm theo từng chiếc máy có số serial; các phiếu bảo hành đang mở.</p>
+                        </div>
+                        <div class="qt-dau__nut">
+                            <a class="nut nut--nho" th:href="@{/quan-tri/bao-cao/ton-kho/xuat(tuNgay=${bc.tuNgay()},denNgay=${bc.denNgay()},danhMuc=${bc.maDanhMuc()})}">Xuất tệp CSV</a>
                         </div>
                     </div>
                     <th:block th:replace="~{layout/khung :: thongBao}"></th:block>
 
+                    <div class="thanh-loc">
+                        <form action="/quan-tri/bao-cao/ton-kho" method="get">
+                            <label for="tuNgay">Từ ngày</label>
+                            <input type="date" id="tuNgay" name="tuNgay" th:value="${tuNgay}" required>
+                            <label for="denNgay">Đến ngày</label>
+                            <input type="date" id="denNgay" name="denNgay" th:value="${denNgay}" required>
+                            <select name="danhMuc" aria-label="Danh mục">
+                                <option value="">Mọi danh mục</option>
+                                <option th:each="dm : ${dsDanhMuc}" th:value="${dm.maDanhMuc}" th:text="${dm.tenDanhMuc}"
+                                        th:selected="${dm.maDanhMuc == bc.maDanhMuc()}">Danh mục</option>
+                            </select>
+                            <button class="nut nut--nho nut--dac" type="submit">Xem</button>
+                        </form>
+                    </div>
+
+                    <div class="canh-bao" th:if="${bc.ghiChu() != null}" th:text="${bc.ghiChu()}"></div>
+
                     <div class="khoi">
                         <div class="khoi__dau">
-                            <h2>Mẫu máy dưới mức tồn tối thiểu</h2>
+                            <h2 th:text="'Từ ' + ${@dd.ngay(bc.tuNgay())} + ' đến ' + ${@dd.ngay(bc.denNgay())} + ' · ' + (${bc.tenDanhMuc() == null} ? 'Mọi danh mục' : ${bc.tenDanhMuc()})">Kỳ báo cáo</h2>
+                            <span class="chu-phu" th:text="'Lập lúc ' + ${@dd.ngayGio(bc.thoiDiemLap())}"></span>
+                        </div>
+                        <p th:if="${!bc.coDuLieu()}">Không có dữ liệu.</p>
+                        <th:block th:if="${bc.coDuLieu()}">
+                            <p class="chu-phu">Tồn cuối kỳ = tồn đầu kỳ + nhập trong kỳ + nhập lại (máy giao không thành, máy trả về còn tốt) − xuất trong kỳ.
+                                Dòng tô màu: mẫu còn bán có tồn cuối kỳ từ <span th:text="${mucToiThieu}">2</span> máy trở xuống.</p>
+                            <div class="cuon-ngang">
+                                <table class="bang-dl">
+                                    <thead>
+                                    <tr>
+                                        <th>Model</th>
+                                        <th>Tên mẫu máy</th>
+                                        <th>Danh mục</th>
+                                        <th>Trạng thái bán</th>
+                                        <th class="canh-phai">Tồn đầu kỳ</th>
+                                        <th class="canh-phai">Nhập trong kỳ</th>
+                                        <th class="canh-phai">Nhập lại</th>
+                                        <th class="canh-phai">Xuất trong kỳ</th>
+                                        <th class="canh-phai">Tồn cuối kỳ</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="d : ${bc.dong()}" th:classappend="${d.duoiToiThieu()} ? 'dong-nhac'">
+                                        <td class="ma-mo" th:text="${d.model()}">MODEL</td>
+                                        <td th:text="${d.tenSanPham()}">Tên</td>
+                                        <td th:text="${d.danhMuc()}">Danh mục</td>
+                                        <td th:text="${d.trangThai()}">Đang bán</td>
+                                        <td class="canh-phai" th:text="${d.tonDau()}">0</td>
+                                        <td class="canh-phai" th:text="${d.nhapMoi()}">0</td>
+                                        <td class="canh-phai" th:text="${d.nhapLai()}">0</td>
+                                        <td class="canh-phai" th:text="${d.xuat()}">0</td>
+                                        <td class="canh-phai" th:text="${d.tonCuoi()}">0</td>
+                                    </tr>
+                                    <tr class="dong-tong">
+                                        <td></td>
+                                        <td th:text="${bc.tong().tenSanPham()}">Tổng cộng</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="canh-phai" th:text="${bc.tong().tonDau()}">0</td>
+                                        <td class="canh-phai" th:text="${bc.tong().nhapMoi()}">0</td>
+                                        <td class="canh-phai" th:text="${bc.tong().nhapLai()}">0</td>
+                                        <td class="canh-phai" th:text="${bc.tong().xuat()}">0</td>
+                                        <td class="canh-phai" th:text="${bc.tong().tonCuoi()}">0</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </th:block>
+                    </div>
+
+                    <div class="khoi">
+                        <div class="khoi__dau">
+                            <h2>Mẫu máy dưới mức tồn tối thiểu (hiện tại)</h2>
                             <span class="the-nhan the-nhan--vang" th:text="'Còn từ ' + ${mucToiThieu} + ' máy trở xuống trong kho'">≤ 2</span>
                         </div>
                         <p th:if="${#lists.isEmpty(sapHet)}" class="chu-phu">Không có mẫu máy nào dưới mức tồn tối thiểu.</p>
@@ -49,52 +122,11 @@
 
                     <div class="khoi">
                         <div class="khoi__dau">
-                            <h2>Tồn theo mẫu máy</h2>
-                            <span class="chu-phu" th:text="${#lists.size(dsTon)} + ' mẫu máy'"></span>
-                        </div>
-                        <div class="cuon-ngang">
-                            <table class="bang-dl">
-                                <thead>
-                                <tr>
-                                    <th>Model</th>
-                                    <th>Tên mẫu máy</th>
-                                    <th>Danh mục</th>
-                                    <th>Trạng thái bán</th>
-                                    <th class="canh-phai">Đã nhập</th>
-                                    <th class="canh-phai">Trong kho</th>
-                                    <th class="canh-phai">Đã xuất</th>
-                                    <th class="canh-phai">Đã bán</th>
-                                    <th class="canh-phai">Đang bảo hành</th>
-                                    <th class="canh-phai">Trả về kho</th>
-                                    <th class="canh-phai">Lỗi chờ gửi hãng</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr th:each="t : ${dsTon}" th:classappend="${t.sapHet()} ? 'dong-nhac'">
-                                    <td class="ma-mo" th:text="${t.model()}">MODEL</td>
-                                    <td th:text="${t.tenSanPham()}">Tên</td>
-                                    <td th:text="${t.danhMuc()}">Danh mục</td>
-                                    <td th:text="${t.trangThai()}">Đang bán</td>
-                                    <td class="canh-phai" th:text="${t.tongNhap()}">0</td>
-                                    <td class="canh-phai" th:text="${t.trongKho()}">0</td>
-                                    <td class="canh-phai" th:text="${t.daXuat()}">0</td>
-                                    <td class="canh-phai" th:text="${t.daBan()}">0</td>
-                                    <td class="canh-phai" th:text="${t.dangBaoHanh()}">0</td>
-                                    <td class="canh-phai" th:text="${t.traVeKho()}">0</td>
-                                    <td class="canh-phai" th:text="${t.loiChoGuiHang()}">0</td>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="khoi">
-                        <div class="khoi__dau">
                             <h2>Máy đang bảo hành, đang gửi hãng</h2>
-                            <span class="chu-phu" th:text="${#lists.size(baoHanh)} + ' phiếu đang mở'"></span>
+                            <span class="chu-phu" th:text="${#lists.size(bc.baoHanh())} + ' phiếu đang mở'"></span>
                         </div>
-                        <p th:if="${#lists.isEmpty(baoHanh)}" class="chu-phu">Không có phiếu bảo hành nào đang mở.</p>
-                        <div class="cuon-ngang" th:if="${!#lists.isEmpty(baoHanh)}">
+                        <p th:if="${#lists.isEmpty(bc.baoHanh())}" class="chu-phu">Không có phiếu bảo hành nào đang mở.</p>
+                        <div class="cuon-ngang" th:if="${!#lists.isEmpty(bc.baoHanh())}">
                             <table class="bang-dl">
                                 <thead>
                                 <tr>
@@ -109,7 +141,7 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr th:each="p : ${baoHanh}">
+                                <tr th:each="p : ${bc.baoHanh()}">
                                     <td th:text="'#' + ${p.maPhieu}">#1</td>
                                     <td class="ma-mo" th:text="${p.serial != null} ? ${p.serial.soSerial} : ''">SERIAL</td>
                                     <td th:text="${p.serial != null} ? ${p.serial.sanPham.tenSanPham} : ''">Tên</td>

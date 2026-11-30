@@ -57,10 +57,9 @@ public class TongQuanBUS {
         if (quanLy || keToan) {
             ds.add(new OSo("Doanh thu tháng này", baoCaoBUS.doanhThuThangNay(), true, "/quan-tri/bao-cao/doanh-thu", false));
         }
-        if (thuKho || quanLy || keToan) {
+        if (thuKho || quanLy) {
             long n = baoCaoBUS.mauSapHet().size();
-            String lk = (thuKho || quanLy) ? "/quan-tri/kho/ton-kho" : "/quan-tri/bao-cao/ton-kho";
-            ds.add(new OSo("Mẫu sắp hết (≤ " + BaoCaoBUS.MUC_TON_TOI_THIEU + " máy)", n, false, lk, n > 0));
+            ds.add(new OSo("Mẫu sắp hết (≤ " + BaoCaoBUS.MUC_TON_TOI_THIEU + " máy)", n, false, "/quan-tri/kho/ton-kho", n > 0));
         }
         if (quanLy) {
             long n = sanPhamTruyVan.countByTrangThai(TrangThaiSanPham.CHUA_MO_BAN);

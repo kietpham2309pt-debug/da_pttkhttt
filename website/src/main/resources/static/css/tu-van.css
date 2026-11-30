@@ -1,0 +1,45 @@
+.tv{position:fixed; right:16px; bottom:16px; z-index:900; font-family:var(--chu-font)}
+.tv__bong{display:inline-flex; align-items:center; gap:8px; padding:12px 18px; border:1px solid var(--dong); background:var(--dong); color:#231A05; font:inherit; font-size:14px; font-weight:var(--dam-nhan); cursor:pointer}
+.tv__bong:hover{background:#D8BB92}
+.tv__so{min-width:20px; height:20px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; background:var(--do); color:#fff; font-size:12px; border-radius:10px}
+.tv__khung{position:absolute; right:0; bottom:calc(100% + 10px); width:min(360px, calc(100vw - 32px)); height:min(520px, calc(100vh - 110px)); display:flex; flex-direction:column; border:1px solid var(--vien-sang); background:var(--nen-noi)}
+.tv__khung[hidden]{display:none}
+.tv__dau{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-bottom:1px solid var(--vien)}
+.tv__dau b{display:block; font-size:14.5px; font-weight:var(--dam-nhan); color:var(--chu)}
+.tv__phu{display:block; margin-top:2px; font-size:12.5px; color:var(--chu-mo)}
+.tv__dong{width:32px; height:32px; border:1px solid var(--vien); background:none; color:var(--chu-nhat); font-size:18px; line-height:1; cursor:pointer}
+.tv__dong:hover{border-color:var(--dong); color:var(--chu)}
+.tv__mat{margin:0; padding:6px 14px; font-size:12.5px; color:var(--do); border-bottom:1px solid var(--vien)}
+.tv__than{flex:1; overflow-y:auto; padding:12px 14px; display:flex; flex-direction:column; gap:8px}
+.tv__chan{margin:0; padding:6px 14px 10px; font-size:11.5px; color:var(--chu-mo)}
+.tv__nhap{display:flex; gap:8px; align-items:flex-end; padding:10px 14px 4px; border-top:1px solid var(--vien)}
+.tv__nhap textarea{flex:1; min-width:0; resize:none; padding:9px 11px; border:1px solid var(--vien); background:var(--nen); color:var(--chu); font:inherit; font-size:14px; line-height:1.4}
+.tv__nhap textarea:focus{outline:none; border-color:var(--dong)}
+.tv__nhap .nut[disabled]{opacity:.5; cursor:not-allowed}
+
+.tv-tin{max-width:85%; align-self:flex-start}
+.tv-tin__ten{font-size:11.5px; color:var(--chu-mo); margin-bottom:3px}
+.tv-tin__noi{padding:8px 11px; border:1px solid var(--vien); background:var(--nen); color:var(--chu); font-size:14px; line-height:1.5; white-space:pre-line; overflow-wrap:anywhere}
+.tv-tin__noi a{color:var(--dong); text-decoration:underline}
+.tv-tin__gio{margin-top:3px; font-size:11px; color:var(--chu-mo)}
+.tv-tin--minh{align-self:flex-end; text-align:right}
+.tv-tin--minh .tv-tin__noi{border-color:var(--dong); background:rgba(203,170,125,.12); text-align:left}
+.tv-he-thong{align-self:center; max-width:92%; font-size:12.5px; color:var(--chu-mo); text-align:center}
+.tv-he-thong--loi{color:var(--do)}
+
+.qt-tv{display:grid; gap:16px; grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.qt-tv{grid-template-columns:300px minmax(0,1fr)}}
+.qt-tv__ds{border:1px solid var(--vien); background:var(--nen-noi); max-height:640px; overflow-y:auto}
+.qt-tv__muc{display:block; width:100%; padding:12px 14px; border:0; border-bottom:1px solid var(--vien); border-left:2px solid transparent; background:none; color:var(--chu-nhat); font:inherit; text-align:left; cursor:pointer}
+.qt-tv__muc:hover{background:var(--nen-luoi)}
+.qt-tv__muc.dang-chon{background:var(--nen-luoi); border-left-color:var(--dong)}
+.qt-tv__hang{display:flex; justify-content:space-between; align-items:center; gap:8px}
+.qt-tv__ten{font-size:14px; color:var(--chu); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qt-tv__cuoi{display:block; margin-top:4px; font-size:12.5px; color:var(--chu-mo); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qt-tv__tt{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; font-size:11.5px; color:var(--chu-mo)}
+.qt-tv__cham{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--vien-sang); margin-right:4px}
+.qt-tv__cham--on{background:#8FC79B}
+.qt-tv__khung{border:1px solid var(--vien); background:var(--nen-noi); display:flex; flex-direction:column; min-height:520px; max-height:640px}
+.qt-tv__khung .tv__than{min-height:300px}
+.qt-tv__trong{padding:24px; color:var(--chu-mo)}
+.tv [hidden], .qt-tv [hidden], .thong-bao[hidden], .tv__so[hidden]{display:none}

@@ -9,11 +9,13 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.huit.pttk.diengiadung.khodulieu.KhachHangDAO;
 import vn.edu.huit.pttk.diengiadung.khodulieu.NhanVienDAO;
 import vn.edu.huit.pttk.diengiadung.khodulieu.TaiKhoanDAO;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.g1.PhienDangNhapBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.KhachHang;
 import vn.edu.huit.pttk.diengiadung.thucthe.NhanVien;
 import vn.edu.huit.pttk.diengiadung.thucthe.TaiKhoan;
@@ -25,11 +27,48 @@ public class TaiKhoanBUS implements UserDetailsService {
     private final TaiKhoanDAO taiKhoanDAO;
     private final NhanVienDAO nhanVienDAO;
     private final KhachHangDAO khachHangDAO;
+    private final PasswordEncoder maHoa;
+    private final PhienDangNhapBUS phienBUS;
 
-    public TaiKhoanBUS(TaiKhoanDAO taiKhoanDAO, NhanVienDAO nhanVienDAO, KhachHangDAO khachHangDAO) {
+    public TaiKhoanBUS(TaiKhoanDAO taiKhoanDAO, NhanVienDAO nhanVienDAO, KhachHangDAO khachHangDAO, PasswordEncoder maHoa,
+                       PhienDangNhapBUS phienBUS) {
         this.taiKhoanDAO = taiKhoanDAO;
         this.nhanVienDAO = nhanVienDAO;
         this.khachHangDAO = khachHangDAO;
+        this.maHoa = maHoa;
+        this.phienBUS = phienBUS;
+    }
+
+    public static final int MAT_KHAU_TOI_THIEU = 6;
+    public static final int MAT_KHAU_TOI_DA = 64;
+
+    public static void kiemTraMatKhauMoi(String matKhauMoi, String nhapLai) {
+        if (matKhauMoi == null || matKhauMoi.length() < MAT_KHAU_TOI_THIEU) {
+            throw new LoiNghiepVu("Mật khẩu mới phải có ít nhất " + MAT_KHAU_TOI_THIEU + " ký tự.");
+        }
+        if (matKhauMoi.length() > MAT_KHAU_TOI_DA) {
+            throw new LoiNghiepVu("Mật khẩu mới tối đa " + MAT_KHAU_TOI_DA + " ký tự.");
+        }
+        if (!matKhauMoi.equals(nhapLai)) {
+            throw new LoiNghiepVu("Hai lần nhập mật khẩu mới không giống nhau.");
+        }
+    }
+
+    @Transactional
+    public int doiMatKhau(String matKhauCu, String matKhauMoi, String nhapLai, String phienDangDung) {
+        String ten = tenDangNhapHienTai().orElseThrow(() -> new LoiNghiepVu("Phiên đăng nhập đã hết hạn, mời đăng nhập lại."));
+        TaiKhoan tk = taiKhoanDAO.findByTenDangNhap(ten).orElseThrow(() -> new LoiNghiepVu("Không tìm thấy tài khoản."));
+        if (matKhauCu == null || !maHoa.matches(matKhauCu, tk.getMatKhau())) {
+            throw new LoiNghiepVu("Mật khẩu hiện tại không đúng.");
+        }
+        kiemTraMatKhauMoi(matKhauMoi, nhapLai);
+        if (maHoa.matches(matKhauMoi, tk.getMatKhau())) {
+            throw new LoiNghiepVu("Mật khẩu mới phải khác mật khẩu hiện tại.");
+        }
+        tk.setMatKhau(maHoa.encode(matKhauMoi));
+        tk.setPhaiDoiMatKhau(false);
+        taiKhoanDAO.save(tk);
+        return phienBUS.huyPhienKhac(ten, phienDangDung);
     }
 
     @Override
