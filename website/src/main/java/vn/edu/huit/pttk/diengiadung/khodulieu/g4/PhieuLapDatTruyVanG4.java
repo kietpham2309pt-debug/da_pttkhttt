@@ -9,7 +9,7 @@ import vn.edu.huit.pttk.diengiadung.thucthe.PhieuLapDat;
 
 public interface PhieuLapDatTruyVanG4 extends JpaRepository<PhieuLapDat, Long> {
 
-    @Query("select b from PhieuLapDat b where b.phieuGiao.maPhieuGiao = :ma")
+    @Query("select distinct b from PhieuLapDat b left join fetch b.may m left join fetch m.sanPham where b.phieuGiao.maPhieuGiao = :ma")
     Optional<PhieuLapDat> theoPhieuGiao(@Param("ma") Long maPhieuGiao);
 
     @Query("select count(b) from PhieuLapDat b where b.phieuGiao.donHang = :don")

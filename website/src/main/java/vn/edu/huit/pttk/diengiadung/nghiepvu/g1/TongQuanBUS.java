@@ -9,6 +9,7 @@ import vn.edu.huit.pttk.diengiadung.khodulieu.g12.KhoTruyVanG12;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g12.NhanVienTruyVanG12;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g12.SanPhamTruyVanG12;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.TaiKhoanBUS;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.g4.TienThuBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiDonHang;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiSanPham;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiTaiKhoan;
@@ -22,15 +23,18 @@ public class TongQuanBUS {
     private final NhanVienTruyVanG12 nhanVienTruyVan;
     private final SanPhamTruyVanG12 sanPhamTruyVan;
     private final BaoCaoBUS baoCaoBUS;
+    private final TienThuBUS tienThuBUS;
 
     public TongQuanBUS(TaiKhoanBUS taiKhoanBUS, DonHangTruyVanG12 donHangTruyVan, KhoTruyVanG12 khoTruyVan,
-                       NhanVienTruyVanG12 nhanVienTruyVan, SanPhamTruyVanG12 sanPhamTruyVan, BaoCaoBUS baoCaoBUS) {
+                       NhanVienTruyVanG12 nhanVienTruyVan, SanPhamTruyVanG12 sanPhamTruyVan, BaoCaoBUS baoCaoBUS,
+                       TienThuBUS tienThuBUS) {
         this.taiKhoanBUS = taiKhoanBUS;
         this.donHangTruyVan = donHangTruyVan;
         this.khoTruyVan = khoTruyVan;
         this.nhanVienTruyVan = nhanVienTruyVan;
         this.sanPhamTruyVan = sanPhamTruyVan;
         this.baoCaoBUS = baoCaoBUS;
+        this.tienThuBUS = tienThuBUS;
     }
 
     @Transactional(readOnly = true)
@@ -61,6 +65,10 @@ public class TongQuanBUS {
         if (quanLy) {
             long n = sanPhamTruyVan.countByTrangThai(TrangThaiSanPham.CHUA_MO_BAN);
             ds.add(new OSo("Mẫu chờ đặt giá", n, false, "/quan-tri/san-pham?trangThai=CHUA_MO_BAN", n > 0));
+        }
+        if (quanLy) {
+            long n = tienThuBUS.demKhoanLechChuaXem();
+            ds.add(new OSo("Khoản lệch tiền thu chưa xem", n, false, "/quan-tri/tien-thu/khoan-lech", n > 0));
         }
         if (banHang || quanLy || keToan) {
             long n = khoTruyVan.demDoiTraChoDuyet();

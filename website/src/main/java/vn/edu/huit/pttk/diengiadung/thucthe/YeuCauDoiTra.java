@@ -63,6 +63,22 @@ public class YeuCauDoiTra {
     @JoinTable(name = "ChiTietDoiTra", joinColumns = @JoinColumn(name = "maYeuCau"), inverseJoinColumns = @JoinColumn(name = "soSerial"))
     private Set<SanPhamSerial> serial = new LinkedHashSet<>();
 
+    private LocalDateTime ngayNhanMay;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "maNhanVienNhanMay")
+    private NhanVien nhanVienNhanMay;
+
+    private String cachHoanTien;
+
+    private LocalDateTime ngayHoanTien;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "maKeToanHoan")
+    private NhanVien keToanHoan;
+
+    private Boolean loiKhiChayThu;
+
     public Long getMaYeuCau() {
         return maYeuCau;
     }
@@ -205,6 +221,54 @@ public class YeuCauDoiTra {
 
     public void setSerial(Set<SanPhamSerial> serial) {
         this.serial = serial;
+    }
+
+    public LocalDateTime getNgayNhanMay() {
+        return ngayNhanMay;
+    }
+
+    public void setNgayNhanMay(LocalDateTime ngayNhanMay) {
+        this.ngayNhanMay = ngayNhanMay;
+    }
+
+    public NhanVien getNhanVienNhanMay() {
+        return nhanVienNhanMay;
+    }
+
+    public void setNhanVienNhanMay(NhanVien nhanVienNhanMay) {
+        this.nhanVienNhanMay = nhanVienNhanMay;
+    }
+
+    public String getCachHoanTien() {
+        return cachHoanTien;
+    }
+
+    public void setCachHoanTien(String cachHoanTien) {
+        this.cachHoanTien = cachHoanTien;
+    }
+
+    public LocalDateTime getNgayHoanTien() {
+        return ngayHoanTien;
+    }
+
+    public void setNgayHoanTien(LocalDateTime ngayHoanTien) {
+        this.ngayHoanTien = ngayHoanTien;
+    }
+
+    public NhanVien getKeToanHoan() {
+        return keToanHoan;
+    }
+
+    public void setKeToanHoan(NhanVien keToanHoan) {
+        this.keToanHoan = keToanHoan;
+    }
+
+    public Boolean getLoiKhiChayThu() {
+        return loiKhiChayThu;
+    }
+
+    public void setLoiKhiChayThu(Boolean loiKhiChayThu) {
+        this.loiKhiChayThu = loiKhiChayThu;
     }
 
 }

@@ -3,7 +3,7 @@
 <head th:replace="~{layout/khung :: dau('Phiếu giao hàng')}"></head>
 <body>
 <th:block th:replace="~{layout/khung :: dauTrang}"></th:block>
-<main th:with="p=${ct.phieu}, d=${ct.don}, bb=${ct.bienBan}, khaoSat=${ct.phieu.loaiViec.name() == 'KHAO_SAT'}">
+<main th:with="p=${ct.phieu}, d=${ct.don}, bb=${ct.bienBan}, khaoSat=${ct.phieu.loaiViec.name() == 'KHAO_SAT'}, ttp=${ct.phieu.trangThai.name()}">
     <link rel="stylesheet" href="/css/g4.css">
     <section class="muc muc--dau-trang">
         <div class="khung khung--rong">
@@ -15,27 +15,41 @@
                         <div>
                             <h1 th:text="'Phiếu giao PG' + ${p.maPhieuGiao} + ' · đơn ' + ${@dd.maDon(d.maDonHang)}">Phiếu giao</h1>
                             <p><span th:text="${p.loaiViec.nhan}"></span> ·
-                                <span class="the-nhan" th:classappend="${p.trangThai.name() == 'DA_GIAO'} ? 'the-nhan--ok' : (${p.trangThai.name() == 'KHONG_THANH_CONG'} ? 'the-nhan--do' : 'the-nhan--vang')" th:text="${p.trangThai.nhan}"></span></p>
+                                <span class="the-nhan" th:classappend="${ttp == 'DA_GIAO' or ttp == 'DA_KHAO_SAT'} ? 'the-nhan--ok' : (${ttp == 'KHONG_THANH_CONG'} ? 'the-nhan--do' : 'the-nhan--vang')" th:text="${p.trangThai.nhan}"></span></p>
                         </div>
                         <div class="qt-dau__nut">
-                            <a class="nut nut--nho" th:if="${quanLy and p.trangThai.name() == 'DA_PHAN_CONG'}" th:href="@{/quan-tri/giao-hang/phieu/{m}/doi-lich(m=${p.maPhieuGiao})}">Đổi lịch</a>
+                            <a class="nut nut--nho" th:if="${quanLy and ttp == 'DA_PHAN_CONG'}" th:href="@{/quan-tri/giao-hang/phieu/{m}/doi-lich(m=${p.maPhieuGiao})}">Đổi lịch</a>
+                            <a class="nut nut--nho" th:unless="${khaoSat}" th:href="@{/quan-tri/giao-hang/phieu/{m}/in(m=${p.maPhieuGiao})}" target="_blank" rel="noopener">In phiếu giao</a>
                             <a class="nut nut--nho" th:href="@{/quan-tri/giao-hang}">Về giao hàng</a>
                         </div>
                     </div>
                     <th:block th:replace="~{layout/khung :: thongBao}"></th:block>
+
+                    <div class="canh-bao" th:if="${ct.laNguoiDiCung and ttp == 'DA_PHAN_CONG'}" th:text="'Bạn đi cùng ' + ${p.nhanVienGiao.hoTen} + ' trong việc này; người phụ trách ghi biên bản và kết quả giao.'"></div>
+                    <div class="canh-bao" th:each="y : ${ct.yeuCauLoiChayThu}">
+                        <span th:text="'Máy ' + ${#strings.listJoin(y.serial.![soSerial], ', ')} + ' lỗi khi chạy thử: chờ thủ kho xuất máy cùng mẫu theo yêu cầu đổi máy #' + ${y.maYeuCau} + ', rồi lắp lại.'"></span>
+                        <a class="nut nut--nho" th:href="@{/quan-tri/doi-tra/{m}(m=${y.maYeuCau})}" sec:authorize="hasAnyRole('NV_BAN_HANG','QUAN_LY')">Xem yêu cầu</a>
+                    </div>
 
                     <div class="g4-hai-cot">
                         <div class="khoi">
                             <div class="khoi__dau"><h2>Lịch hẹn</h2></div>
                             <dl class="g4-tt">
                                 <dt>Người phụ trách</dt><dd th:text="${p.nhanVienGiao != null ? p.nhanVienGiao.hoTen : 'Đơn vị vận chuyển: ' + p.donViVanChuyen}"></dd>
+                                <dt th:if="${p.nhanVienDiCung != null}">Người đi cùng</dt><dd th:if="${p.nhanVienDiCung != null}" th:text="${p.nhanVienDiCung.hoTen}"></dd>
                                 <dt th:if="${p.maVanDon != null}">Mã vận đơn</dt><dd th:if="${p.maVanDon != null}" th:text="${p.maVanDon}"></dd>
                                 <dt>Ngày giờ hẹn</dt><dd th:text="${@dd.ngay(p.ngayHen)} + ' ' + ${p.gioBatDau} + '–' + ${p.gioKetThuc}"></dd>
                                 <dt>Người xếp lịch</dt><dd th:text="${p.nguoiPhanCong.hoTen}"></dd>
                                 <dt th:if="${p.lyDoTrungLich != null}">Lý do lưu khi trùng giờ</dt><dd th:if="${p.lyDoTrungLich != null}" th:text="${p.lyDoTrungLich}"></dd>
                                 <dt th:if="${p.lyDoKhongThanhCong != null}">Lý do không thành công</dt><dd th:if="${p.lyDoKhongThanhCong != null}" th:text="${p.lyDoKhongThanhCong}"></dd>
-                                <dt>Tiền thu khi giao</dt><dd th:text="${@dd.tien(p.tienThuKhiGiao)}"></dd>
-                                <dt>Kế toán xác nhận</dt><dd th:text="${p.keToanXacNhan != null ? p.keToanXacNhan.hoTen + ' lúc ' + @dd.ngayGio(p.thoiDiemXacNhanTien) : 'Chưa'}"></dd>
+                                <th:block th:if="${khaoSat}">
+                                    <dt>Kết quả khảo sát</dt><dd th:text="${p.ketQuaKhaoSat != null ? p.ketQuaKhaoSat : 'Chưa ghi'}"></dd>
+                                    <dt>Chỗ lắp</dt><dd th:text="${p.sanSangLap == null} ? 'Chưa khảo sát' : (${p.sanSangLap} ? 'Đã sẵn sàng lắp' : 'Chưa sẵn sàng')"></dd>
+                                </th:block>
+                                <th:block th:unless="${khaoSat}">
+                                    <dt>Tiền thu khi giao</dt><dd th:text="${@dd.tien(p.tienThuKhiGiao)}"></dd>
+                                    <dt>Kế toán xác nhận</dt><dd th:text="${p.keToanXacNhan != null ? p.keToanXacNhan.hoTen + ' lúc ' + @dd.ngayGio(p.thoiDiemXacNhanTien) : 'Chưa'}"></dd>
+                                </th:block>
                             </dl>
                         </div>
                         <div class="khoi">
@@ -53,38 +67,58 @@
                         </div>
                     </div>
 
-                    <div class="khoi">
+                    <div class="khoi" th:unless="${khaoSat}">
                         <div class="khoi__dau"><h2>Máy giao (đối chiếu serial với phiếu xuất kho)</h2></div>
                         <p th:if="${#lists.isEmpty(ct.phieuXuat)}">Đơn chưa có phiếu xuất kho: thủ kho chưa xuất máy.</p>
-                        <table class="bang-dl" th:unless="${#lists.isEmpty(ct.phieuXuat)}">
-                            <thead><tr><th>Phiếu xuất</th><th>Sản phẩm</th><th>Serial</th><th>Cần lắp</th><th>Trạng thái máy</th></tr></thead>
-                            <tbody>
-                            <th:block th:each="x : ${ct.phieuXuat}">
-                                <tr th:each="s : ${x.serial}">
-                                    <td class="ma-mo" th:text="'PX' + ${x.maPhieuXuat}"></td>
-                                    <td data-nhan="Sản phẩm" th:text="${s.sanPham.tenSanPham}"></td>
-                                    <td th:text="${s.soSerial}"></td>
-                                    <td th:text="${s.sanPham.canLapDat} ? 'Có' : 'Không'"></td>
-                                    <td th:text="${s.trangThai.nhan}"></td>
-                                </tr>
-                            </th:block>
-                            </tbody>
-                        </table>
+                        <div class="cuon-ngang" th:unless="${#lists.isEmpty(ct.phieuXuat)}">
+                            <table class="bang-dl">
+                                <thead><tr><th>Phiếu xuất</th><th>Sản phẩm</th><th>Serial</th><th>Cần lắp</th><th>Trạng thái máy</th></tr></thead>
+                                <tbody>
+                                <th:block th:each="x : ${ct.phieuXuat}">
+                                    <tr th:each="s : ${x.serial}">
+                                        <td class="ma-mo" th:text="'PX' + ${x.maPhieuXuat}"></td>
+                                        <td data-nhan="Sản phẩm" th:text="${s.sanPham.tenSanPham}"></td>
+                                        <td th:text="${s.soSerial}"></td>
+                                        <td th:text="${s.sanPham.canLapDat} ? 'Có' : 'Không'"></td>
+                                        <td th:text="${s.trangThai.nhan}"></td>
+                                    </tr>
+                                </th:block>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
                     <div class="khoi" th:if="${ct.canBienBan}">
                         <div class="khoi__dau"><h2>Biên bản lắp đặt</h2></div>
-                        <dl class="g4-tt" th:if="${bb != null}">
-                            <dt>Lập lúc</dt><dd th:text="${@dd.ngayGio(bb.ngayLap)}"></dd>
-                            <dt>Kết quả chạy thử</dt><dd th:text="${bb.ketQuaChayThu}"></dd>
-                            <dt>Tình trạng công trình</dt><dd th:text="${bb.tinhTrangCongTrinh}"></dd>
-                            <dt>Phát sinh</dt><dd th:text="${bb.phatSinh}"></dd>
-                            <dt>Phí lắp đặt</dt><dd th:text="${@dd.tien(bb.phiLapDat)}"></dd>
-                            <dt>Phí vật tư</dt><dd th:text="${@dd.tien(bb.phiVatTu)}"></dd>
-                            <dt>Khách đã ký</dt><dd th:text="${bb.khachDaKy} ? 'Đã ký' : 'Chưa ký'"></dd>
-                        </dl>
+                        <th:block th:if="${bb != null}">
+                            <dl class="g4-tt">
+                                <dt>Lập lúc</dt><dd th:text="${@dd.ngayGio(bb.ngayLap)}"></dd>
+                                <dt>Kết quả chạy thử</dt><dd th:text="${bb.ketQuaChayThu}"></dd>
+                                <dt>Tình trạng công trình</dt><dd th:text="${bb.tinhTrangCongTrinh != null ? bb.tinhTrangCongTrinh : 'Không ghi'}"></dd>
+                                <dt>Máy đã lắp</dt><dd th:text="${#lists.isEmpty(bb.may)} ? 'Chưa ghi' : ${#strings.listJoin(bb.may.![sanPham.model + ' · ' + soSerial], '; ')}"></dd>
+                                <dt>Phát sinh</dt><dd th:text="${bb.phatSinh != null ? bb.phatSinh + ' (' + @dd.tien(bb.phiPhatSinh) + ')' : 'Không có'}"></dd>
+                                <dt>Phí lắp đặt</dt><dd th:text="${@dd.tien(bb.phiLapDat)} + (${ct.mienPhiLap} ? ' (đơn trên 5 triệu, miễn công lắp)' : '')"></dd>
+                                <dt>Phí vật tư (gồm phát sinh)</dt><dd th:text="${@dd.tien(bb.phiVatTu)}"></dd>
+                                <dt>Khách đã ký</dt><dd th:text="${bb.khachDaKy} ? 'Đã ký' : 'Chưa ký'"></dd>
+                            </dl>
+                            <div class="cuon-ngang g4-tieu-de" th:unless="${#lists.isEmpty(bb.chiTiet)}">
+                                <table class="bang-dl">
+                                    <thead><tr><th>Công lắp, vật tư</th><th>Loại</th><th class="canh-phai">SL</th><th class="canh-phai">Đơn giá</th><th class="canh-phai">Thành tiền</th></tr></thead>
+                                    <tbody>
+                                    <tr th:each="c : ${bb.chiTiet}">
+                                        <td data-nhan="Mục" th:text="${c.mucLapDat.tenMuc}"></td>
+                                        <td th:text="${c.mucLapDat.loai.nhan}"></td>
+                                        <td class="canh-phai" th:text="${c.soLuong} + ' ' + ${c.mucLapDat.donVi}"></td>
+                                        <td class="canh-phai" th:text="${@dd.tien(c.donGia)}"></td>
+                                        <td class="canh-phai" th:text="${@dd.tien(c.donGia * c.soLuong)}"></td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </th:block>
                         <p th:if="${bb == null}">Chưa lập biên bản. Đơn có lắp phải lập biên bản (khách ký) trước khi báo hoàn thành.</p>
-                        <form th:if="${ct.duocCapNhat}" th:action="@{/quan-tri/giao-hang/phieu/{m}/bien-ban(m=${p.maPhieuGiao})}" method="post">
+
+                        <form th:if="${ct.duocCapNhat}" th:action="@{/quan-tri/giao-hang/phieu/{m}/bien-ban(m=${p.maPhieuGiao})}" method="post" class="g4-tieu-de">
                             <div class="o-nhap">
                                 <label for="ketQuaChayThu">Kết quả chạy thử</label>
                                 <input type="text" id="ketQuaChayThu" name="ketQuaChayThu" maxlength="255" th:value="${bb != null ? bb.ketQuaChayThu : ''}" placeholder="Chạy thử đủ các vùng nấu, hoạt động bình thường">
@@ -94,18 +128,39 @@
                                 <input type="text" id="tinhTrangCongTrinh" name="tinhTrangCongTrinh" maxlength="255" th:value="${bb != null ? bb.tinhTrangCongTrinh : ''}" placeholder="Tủ, mặt đá, nguồn điện, đường nước">
                             </div>
                             <div class="o-nhap">
-                                <label for="phatSinh">Phát sinh (việc, vật tư ngoài bảng giá đã báo giá khách)</label>
-                                <input type="text" id="phatSinh" name="phatSinh" maxlength="255" th:value="${bb != null ? bb.phatSinh : ''}">
+                                <span class="g4-nho">Máy đã lắp (đánh dấu theo serial trên máy)</span>
+                                <p th:if="${#lists.isEmpty(ct.mayDangGiao)}" class="goi-y">Không có máy đang giao (thủ kho chưa xuất kho).</p>
+                                <div class="g4-ds-tick">
+                                    <label th:each="s : ${ct.mayDangGiao}">
+                                        <input type="checkbox" name="serialLap" th:value="${s.soSerial}"
+                                               th:checked="${bb != null ? #sets.contains(ct.serialTrenBienBan, s.soSerial) : s.sanPham.canLapDat}">
+                                        <span th:text="${s.sanPham.tenSanPham} + ' · ' + ${s.soSerial}"></span>
+                                    </label>
+                                </div>
                             </div>
+                            <div class="cuon-ngang g4-tieu-de">
+                                <table class="bang-dl">
+                                    <thead><tr><th>Công lắp, vật tư theo bảng giá</th><th>Loại</th><th class="canh-phai">Đơn giá</th><th>Số lượng</th></tr></thead>
+                                    <tbody>
+                                    <tr th:each="b : ${ct.bangGia}">
+                                        <td data-nhan="Mục" th:text="${b.tenMuc} + (${b.dangDung} ? '' : ' (ngừng dùng)')"></td>
+                                        <td th:text="${b.loai.nhan}"></td>
+                                        <td class="canh-phai" th:text="${@dd.tien(b.donGia)} + ' / ' + ${b.donVi}"></td>
+                                        <td><input class="g4-o-so" type="number" min="0" max="999" step="1" th:name="'sl_' + ${b.maMuc}"
+                                                   th:value="${ct.soLuongMuc[b.maMuc]}" th:attr="aria-label='Số lượng ' + ${b.tenMuc}"></td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <span class="goi-y" th:text="${ct.mienPhiLap} ? 'Đơn nội thành trên 5 triệu: miễn công lắp, phí lắp ghi 0 đ; vật tư vẫn tính theo bảng giá.' : 'Phí lắp = tổng công lắp theo bảng giá; phần vượt mức đã tính trên đơn (' + ${@dd.tien(d.phiLapDat)} + ') được cộng vào số tiền gợi ý thu.'"></span>
                             <div class="hang-form">
                                 <div class="o-nhap">
-                                    <label for="phiLapDat">Phí lắp đặt (đồng)</label>
-                                    <input type="number" min="0" step="1000" id="phiLapDat" name="phiLapDat" th:value="${bb != null ? bb.phiLapDat : d.phiLapDat}">
-                                    <span class="goi-y">Miễn phí với đơn nội thành trên 5 triệu; còn lại thu 250.000 đ (mức chủ cửa hàng đặt trong khoảng 200–300 nghìn).</span>
+                                    <label for="phatSinh">Phát sinh ngoài bảng giá (đã báo giá khách)</label>
+                                    <input type="text" id="phatSinh" name="phatSinh" maxlength="255" th:value="${bb != null ? bb.phatSinh : ''}">
                                 </div>
                                 <div class="o-nhap">
-                                    <label for="phiVatTu">Phí vật tư phát sinh (đồng)</label>
-                                    <input type="number" min="0" step="1000" id="phiVatTu" name="phiVatTu" th:value="${bb != null ? bb.phiVatTu : 0}">
+                                    <label for="phiPhatSinh">Tiền phát sinh (đồng)</label>
+                                    <input type="number" min="0" step="1000" id="phiPhatSinh" name="phiPhatSinh" th:value="${bb != null ? bb.phiPhatSinh : 0}">
                                 </div>
                             </div>
                             <label class="g4-o-tick"><input type="checkbox" name="khachDaKy" value="true" th:checked="${bb != null and bb.khachDaKy}"> Khách đã ký biên bản lắp đặt</label>
@@ -113,26 +168,91 @@
                                 <button class="nut" type="submit" th:text="${bb == null} ? 'Lập biên bản' : 'Lưu biên bản'">Lập biên bản</button>
                             </div>
                         </form>
+
+                        <form th:if="${ct.duocCapNhat and !#lists.isEmpty(ct.mayDangGiao)}" th:action="@{/quan-tri/giao-hang/phieu/{m}/may-loi(m=${p.maPhieuGiao})}" method="post" class="g4-tieu-de">
+                            <h3 class="g4-nho">Máy lỗi khi chạy thử (không do lắp đặt)</h3>
+                            <div class="hang-form">
+                                <div class="o-nhap">
+                                    <label for="soSerialLoi">Máy bị lỗi</label>
+                                    <select id="soSerialLoi" name="soSerial">
+                                        <option value="">Chọn máy</option>
+                                        <option th:each="s : ${ct.mayDangGiao}" th:value="${s.soSerial}" th:text="${s.sanPham.model} + ' · ' + ${s.soSerial}"></option>
+                                    </select>
+                                </div>
+                                <div class="o-nhap">
+                                    <label for="moTaLoi">Lỗi khi chạy thử</label>
+                                    <input type="text" id="moTaLoi" name="moTaLoi" maxlength="200" placeholder="Vùng nấu trái không nhận nồi, báo lỗi E2">
+                                </div>
+                            </div>
+                            <span class="goi-y">Mang máy về cửa hàng: máy chuyển Trả về kho, hệ thống tạo yêu cầu đổi máy cùng mẫu cho thủ kho, phiếu ghi không thành công và đơn chờ hẹn lắp lại.</span>
+                            <div class="hang-nut">
+                                <button class="nut nut--do" type="submit">Máy lỗi khi chạy thử</button>
+                            </div>
+                        </form>
                     </div>
 
-                    <div class="khoi" th:if="${ct.duocCapNhat}">
+                    <div class="khoi" th:unless="${#lists.isEmpty(ct.lichSuDoiLich)}">
+                        <div class="khoi__dau"><h2>Lịch sử đổi lịch</h2></div>
+                        <div class="cuon-ngang">
+                            <table class="bang-dl">
+                                <thead><tr><th>Lúc đổi</th><th>Người đổi</th><th>Lịch cũ</th><th>Người giao cũ</th><th>Lý do</th></tr></thead>
+                                <tbody>
+                                <tr th:each="l : ${ct.lichSuDoiLich}">
+                                    <td th:text="${@dd.ngayGio(l.thoiDiem)}"></td>
+                                    <td th:text="${l.nguoiDoi.hoTen}"></td>
+                                    <td th:text="${@dd.ngay(l.ngayHenCu)} + ' ' + ${l.gioBatDauCu} + '–' + ${l.gioKetThucCu}"></td>
+                                    <td th:text="${l.nhanVienGiaoCu != null ? l.nhanVienGiaoCu.hoTen + (l.nhanVienDiCungCu != null ? ' + ' + l.nhanVienDiCungCu.hoTen : '') : 'Vận chuyển: ' + l.donViVanChuyenCu}"></td>
+                                    <td class="o-dai" th:text="${l.lyDo}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="khoi" th:if="${ct.duocCapNhat and khaoSat}">
+                        <div class="khoi__dau"><h2>Kết quả khảo sát lắp đặt</h2></div>
+                        <form th:action="@{/quan-tri/giao-hang/phieu/{m}/khao-sat(m=${p.maPhieuGiao})}" method="post">
+                            <div class="g4-ds-tick">
+                                <label><input type="radio" name="sanSangLap" value="true"> Chỗ lắp đã sẵn sàng (đủ số đo tủ, khoét đá, điện, nước)</label>
+                                <label><input type="radio" name="sanSangLap" value="false"> Chỗ lắp chưa sẵn sàng</label>
+                            </div>
+                            <div class="o-nhap">
+                                <label for="ketQuaKhaoSat">Kết quả khảo sát</label>
+                                <input type="text" id="ketQuaKhaoSat" name="ketQuaKhaoSat" maxlength="255" placeholder="Tủ rộng 600 mm, khoét đá 560 x 490 mm, ổ cắm riêng 32A">
+                            </div>
+                            <div class="hang-nut">
+                                <button class="nut nut--dac" type="submit">Ghi kết quả khảo sát</button>
+                            </div>
+                        </form>
+                        <form th:action="@{/quan-tri/giao-hang/phieu/{m}/khong-thanh-cong(m=${p.maPhieuGiao})}" method="post">
+                            <div class="o-nhap">
+                                <label for="lyDoKs">Không khảo sát được</label>
+                                <input type="text" id="lyDoKs" name="lyDo" maxlength="255" placeholder="Khách vắng nhà, hẹn lại">
+                            </div>
+                            <div class="hang-nut">
+                                <button class="nut nut--do" type="submit">Không thành công</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="khoi" th:if="${ct.duocCapNhat and !khaoSat}">
                         <div class="khoi__dau"><h2>Cập nhật kết quả</h2></div>
                         <form th:action="@{/quan-tri/giao-hang/phieu/{m}/da-giao(m=${p.maPhieuGiao})}" method="post">
-                            <div class="o-nhap" th:unless="${khaoSat}">
+                            <div class="o-nhap">
                                 <label for="tienThu" th:text="${p.donViVanChuyen != null} ? 'Tiền đơn vị vận chuyển thu hộ (đồng)' : 'Tiền thu khi giao (đồng)'">Tiền thu khi giao</label>
                                 <input type="number" min="0" step="1000" id="tienThu" name="tienThu" th:value="${ct.goiYThu}">
                                 <span class="goi-y" th:text="'Gợi ý: còn phải thu ' + ${@dd.tien(ct.conPhaiThu)} + (${bb != null} ? ' cộng phí vật tư và phí lắp phát sinh trên biên bản' : '') + '.'"></span>
                             </div>
                             <div class="hang-nut">
-                                <button class="nut nut--dac" type="submit" th:text="${khaoSat} ? 'Đã khảo sát xong' : 'Đã giao'">Đã giao</button>
+                                <button class="nut nut--dac" type="submit">Đã giao</button>
                             </div>
                         </form>
                         <form th:action="@{/quan-tri/giao-hang/phieu/{m}/khong-thanh-cong(m=${p.maPhieuGiao})}" method="post">
                             <div class="o-nhap">
                                 <label for="lyDo">Lý do không thành công</label>
-                                <input type="text" id="lyDo" name="lyDo" maxlength="255" placeholder="Khách từ chối nhận, chỗ lắp chưa sẵn sàng, máy lỗi khi chạy thử…">
+                                <input type="text" id="lyDo" name="lyDo" maxlength="255" placeholder="Khách từ chối nhận, chỗ lắp chưa sẵn sàng…">
                             </div>
-                            <label class="g4-o-tick" th:unless="${khaoSat}"><input type="checkbox" name="henGiaoLai" value="true"> Khách chỉ hẹn giao lại (đơn giữ trạng thái, chờ xếp lịch mới)</label>
+                            <label class="g4-o-tick"><input type="checkbox" name="henGiaoLai" value="true"> Khách chỉ hẹn giao lại (đơn giữ trạng thái, chờ xếp lịch mới)</label>
                             <div class="hang-nut">
                                 <button class="nut nut--do" type="submit">Không thành công</button>
                             </div>

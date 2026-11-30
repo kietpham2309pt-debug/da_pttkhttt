@@ -37,8 +37,8 @@
                     </div>
 
                     <div class="khoi">
-                        <p th:if="${#lists.isEmpty(ds) and chon == 'CHO_XAC_NHAN'}">Không có đơn chờ xác nhận.</p>
-                        <p th:if="${#lists.isEmpty(ds) and chon != 'CHO_XAC_NHAN'}">Không có đơn nào phù hợp.</p>
+                        <p th:if="${#lists.isEmpty(ds) and chon == 'CHO_XAC_NHAN' and pt.tongSo == 0}">Không có đơn chờ xác nhận.</p>
+                        <p th:if="${#lists.isEmpty(ds) and chon != 'CHO_XAC_NHAN' and pt.tongSo == 0}">Không có đơn nào phù hợp.</p>
                         <div class="cuon-ngang" th:unless="${#lists.isEmpty(ds)}">
                             <table class="bang-dl">
                                 <thead>
@@ -76,6 +76,7 @@
                                 </tbody>
                             </table>
                         </div>
+                        <th:block th:replace="~{quan-tri/g4/phan-trang :: thanh(${pt}, ${'/quan-tri/don-hang?trangThai=' + chon + (tuKhoa != null and !#strings.isEmpty(tuKhoa) ? '&tuKhoa=' + #uris.escapeQueryParam(tuKhoa) : '') + '&trang='})}"></th:block>
                     </div>
                 </div>
             </div>

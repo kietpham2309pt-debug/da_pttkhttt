@@ -56,13 +56,19 @@
                                         <span th:text="${y.loaiLyDo.nhan}"></span>
                                         <span class="the-nhan the-nhan--vang" th:if="${y.laNgoaiLe}">Ngoại lệ</span>
                                     </td>
-                                    <td th:text="${y.hinhThuc.nhan}"></td>
-                                    <td><span class="the-nhan" th:classappend="${y.trangThai.name() == 'CHO_DUYET'} ? 'the-nhan--vang' : (${y.trangThai.name() == 'TU_CHOI'} ? 'the-nhan--do' : (${y.trangThai.name() == 'HOAN_TAT'} ? 'the-nhan--ok' : ''))" th:text="${y.trangThai.nhan}"></span></td>
+                                    <td>
+                                        <span th:text="${y.hinhThuc.nhan}"></span>
+                                        <span class="the-nhan the-nhan--vang" th:if="${y.loiKhiChayThu}">Lỗi khi chạy thử</span>
+                                    </td>
+                                    <td><span class="the-nhan" th:classappend="${y.trangThai.name() == 'CHO_DUYET'} ? 'the-nhan--vang' : (${y.trangThai.name() == 'TU_CHOI'} ? 'the-nhan--do' : (${y.trangThai.name() == 'HOAN_TAT'} ? 'the-nhan--ok' : ''))" th:text="${y.trangThai.nhan}"></span>
+                                        <span class="g4-nho" th:if="${y.trangThai.name() == 'DA_DUYET'}" th:text="${y.ngayNhanMay != null} ? '· đã nhận máy' : '· chờ nhận máy'"></span>
+                                    </td>
                                     <td><div class="hang-thao-tac"><a class="nut nut--nho" th:href="@{/quan-tri/doi-tra/{m}(m=${y.maYeuCau})}">Chi tiết</a></div></td>
                                 </tr>
                                 </tbody>
                             </table>
                         </div>
+                        <th:block th:replace="~{quan-tri/g4/phan-trang :: thanh(${pt}, ${'/quan-tri/doi-tra?trangThai=' + chon + '&trang='})}"></th:block>
                     </div>
                 </div>
             </div>

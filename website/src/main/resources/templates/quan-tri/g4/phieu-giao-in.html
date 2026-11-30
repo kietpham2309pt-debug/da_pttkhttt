@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Phiếu giao PG' + ${pi.phieu.maPhieuGiao} + ' - Bep Nè'">Phiếu giao hàng</title>
+    <link rel="stylesheet" href="/css/g4-in.css">
+</head>
+<body th:with="p=${pi.phieu}, d=${pi.don}">
+<div class="hd">
+    <div class="hd__nut">
+        <button type="button" onclick="window.print()">In phiếu giao (2 liên)</button>
+        <a th:href="@{/quan-tri/giao-hang/phieu/{m}(m=${p.maPhieuGiao})}">Quay lại phiếu giao</a>
+    </div>
+
+    <section class="lien" th:each="l : ${lien}">
+        <p class="lien__nhan" th:text="${l}">Liên 1</p>
+        <header class="hd__dau">
+            <div>
+                <h1>Bep Nè</h1>
+                <p>140 Lê Trọng Tấn, phường Tây Thạnh, TP. Hồ Chí Minh</p>
+                <p>Điện thoại: 0339 999 999</p>
+            </div>
+            <div class="hd__so">
+                <h2>Phiếu giao hàng</h2>
+                <p>Số phiếu: <b th:text="'PG' + ${p.maPhieuGiao}">PG1</b></p>
+                <p>Đơn: <b th:text="${@dd.maDon(d.maDonHang)}">DH000001</b></p>
+                <p th:text="'Loại việc: ' + ${p.loaiViec.nhan}">Giao hàng</p>
+            </div>
+        </header>
+
+        <dl class="pg__tt">
+            <dt>Người nhận</dt><dd th:text="${d.hoTenNguoiNhan} + ' · ' + ${d.soDienThoaiNhan}"></dd>
+            <dt>Địa chỉ giao</dt><dd th:text="${d.diaChiGiao}"></dd>
+            <dt>Ngày giờ hẹn</dt><dd th:text="${@dd.ngay(p.ngayHen)} + ', ' + ${p.gioBatDau} + '–' + ${p.gioKetThuc}"></dd>
+            <dt>Người giao</dt><dd th:text="${p.nhanVienGiao != null ? pi.nguoiGiao : 'Đơn vị vận chuyển: ' + pi.nguoiGiao + (p.maVanDon != null ? ' · mã vận đơn ' + p.maVanDon : '')}"></dd>
+            <dt>Ghi chú đơn</dt><dd th:text="${d.ghiChu != null ? d.ghiChu : 'Không có'}"></dd>
+        </dl>
+
+        <table class="hd__bang">
+            <thead>
+            <tr>
+                <th>STT</th>
+                <th>Sản phẩm</th>
+                <th>Số serial (đối chiếu trên máy)</th>
+                <th class="phai">SL</th>
+                <th>Lắp đặt</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r, stt : ${pi.dong}">
+                <td th:text="${stt.count}">1</td>
+                <td>
+                    <span th:text="${r.ct.tenSanPhamLucBan}">Tên</span>
+                    <small th:text="'Model ' + ${r.ct.sanPham.model}">Model</small>
+                </td>
+                <td>
+                    <span th:if="${#lists.isEmpty(r.serial)}" class="hd__mo">Chưa xuất kho</span>
+                    <span class="hd__serial" th:each="s : ${r.serial}" th:text="${s}">SER-0001</span>
+                </td>
+                <td class="phai" th:text="${r.ct.soLuong}">1</td>
+                <td th:text="${d.canLapDat and r.ct.sanPham.canLapDat} ? 'Có' : 'Không'">Không</td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <td colspan="4" class="phai">Tổng giá trị đơn</td>
+                <td class="phai" th:text="${@dd.tien(d.tongTien)}">0 ₫</td>
+            </tr>
+            <tr class="hd__tong">
+                <th colspan="4" class="phai" th:text="${p.donViVanChuyen != null} ? 'Số tiền thu hộ' : 'Số tiền thu khi giao'">Số tiền thu khi giao</th>
+                <th class="phai" th:text="${@dd.tien(pi.conPhaiThu)}">0 ₫</th>
+            </tr>
+            </tfoot>
+        </table>
+
+        <p class="hd__ghi">Khách kiểm tra máy, số serial và tình trạng bên ngoài trước khi ký nhận. Đơn có lắp đặt ký thêm biên bản lắp đặt.</p>
+
+        <footer class="hd__ky">
+            <div><b>Khách nhận hàng</b><span>(Ký, ghi rõ họ tên)</span></div>
+            <div><b>Người giao hàng</b><span>(Ký, ghi rõ họ tên)</span></div>
+        </footer>
+    </section>
+</div>
+</body>
+</html>

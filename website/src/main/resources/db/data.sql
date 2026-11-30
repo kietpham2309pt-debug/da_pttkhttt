@@ -864,7 +864,7 @@ INSERT IGNORE INTO SanPhamSerial (soSerial, maSanPham, maChiTietNhap, ngayNhap, 
 ('LVS-KOC-001-0004', 24, 24, '2026-09-01 08:00:00', NULL, NULL, 'TRONG_KHO'),
 ('LVS-KOC-001-0005', 24, 24, '2026-09-01 08:00:00', NULL, NULL, 'TRONG_KHO'),
 ('LVS-KOC-001-0006', 24, 24, '2026-09-01 08:00:00', NULL, NULL, 'TRONG_KHO'),
-('LVS-CHE-001-0001', 25, 25, '2026-09-02 08:00:00', '2026-11-10 07:00:00', 3, 'DA_BAN'),
+('LVS-CHE-001-0001', 25, 25, '2026-09-02 08:00:00', '2026-11-10 07:00:00', 3, 'TRA_VE_KHO'),
 ('LVS-CHE-001-0002', 25, 25, '2026-09-02 08:00:00', NULL, NULL, 'TRONG_KHO'),
 ('LVS-CHE-001-0003', 25, 25, '2026-09-02 08:00:00', NULL, NULL, 'TRONG_KHO'),
 ('LVS-CHE-001-0004', 25, 25, '2026-09-02 08:00:00', NULL, NULL, 'TRONG_KHO'),
@@ -974,11 +974,15 @@ INSERT IGNORE INTO LichSuTrangThaiDon (maLichSu, maDonHang, trangThaiCu, trangTh
 
 INSERT IGNORE INTO GiaoDichThanhToan (maGiaoDich, maDonHang, loai, soTien, phuongThuc, maGiaoDichCong, trangThai, thoiDiem) VALUES
 (1, 1, 'COC', 1524000, 'Chuyển khoản qua cổng', 'MOCK-000001-COC', 'THANH_CONG', '2026-10-25 07:05:00'),
-(2, 2, 'COC', 1037000, 'Chuyển khoản qua cổng', 'MOCK-000002-COC', 'THANH_CONG', '2026-11-02 07:05:00'),
-(3, 3, 'COC', 2027000, 'Chuyển khoản qua cổng', 'MOCK-000003-COC', 'THANH_CONG', '2026-11-08 07:05:00'),
-(4, 4, 'COC', 2081000, 'Chuyển khoản qua cổng', 'MOCK-000004-COC', 'THANH_CONG', '2026-11-12 07:05:00'),
-(5, 5, 'COC', 1058000, 'Chuyển khoản qua cổng', 'MOCK-000005-COC', 'THANH_CONG', '2026-11-13 07:05:00'),
-(6, 7, 'COC', 2021000, 'Chuyển khoản qua cổng', 'MOCK-000007-COC', 'THANH_CONG', '2026-11-14 07:05:00');
+(2, 1, 'THANH_TOAN', 13716000, 'Tiền mặt khi giao', NULL, 'THANH_CONG', '2026-10-25 16:00:00'),
+(3, 2, 'COC', 1037000, 'Chuyển khoản qua cổng', 'MOCK-000002-COC', 'THANH_CONG', '2026-11-02 07:05:00'),
+(4, 2, 'THANH_TOAN', 9333000, 'Tiền mặt khi giao', NULL, 'THANH_CONG', '2026-11-02 16:00:00'),
+(5, 3, 'COC', 2027000, 'Chuyển khoản qua cổng', 'MOCK-000003-COC', 'THANH_CONG', '2026-11-08 07:05:00'),
+(6, 3, 'THANH_TOAN', 18243000, 'Tiền mặt khi giao', NULL, 'THANH_CONG', '2026-11-08 16:00:00'),
+(7, 4, 'COC', 2081000, 'Chuyển khoản qua cổng', 'MOCK-000004-COC', 'THANH_CONG', '2026-11-12 07:05:00'),
+(8, 5, 'COC', 1058000, 'Chuyển khoản qua cổng', 'MOCK-000005-COC', 'THANH_CONG', '2026-11-13 07:05:00'),
+(9, 7, 'COC', 2021000, 'Chuyển khoản qua cổng', 'MOCK-000007-COC', 'THANH_CONG', '2026-11-14 07:05:00'),
+(10, 3, 'HOAN_TIEN', 7170000, 'Tiền mặt', NULL, 'THANH_CONG', '2026-11-12 15:00:00');
 
 INSERT IGNORE INTO PhieuXuat (maPhieuXuat, maDonHang, ngayXuat, lyDoXuat, maThuKho) VALUES
 (1, 1, '2026-10-25 23:00:00', 'Xuất bán theo đơn', 4),
@@ -993,11 +997,53 @@ INSERT IGNORE INTO ChiTietPhieuXuat (maPhieuXuat, soSerial) VALUES
 (3, 'LVS-CHE-001-0001'),
 (4, 'BDT-KAF-001-0001');
 
-INSERT IGNORE INTO PhieuGiaoHang (maPhieuGiao, maDonHang, loaiViec, maNhanVienGiao, donViVanChuyen, maVanDon, ngayHen, gioBatDau, gioKetThuc, trangThai, tienThuKhiGiao, maKeToanXacNhan, thoiDiemXacNhanTien, maNguoiPhanCong) VALUES
-(1, 1, 'GIAO_LAP', 5, NULL, NULL, '2026-10-25', '14:00:00', '16:00:00', 'DA_GIAO', 13716000, 7, '2026-10-26 07:00:00', 2),
-(2, 2, 'GIAO_LAP', 5, NULL, NULL, '2026-11-02', '14:00:00', '16:00:00', 'DA_GIAO', 9333000, 7, '2026-11-03 07:00:00', 2),
-(3, 3, 'GIAO_LAP', 5, NULL, NULL, '2026-11-08', '14:00:00', '16:00:00', 'DA_GIAO', 18243000, 7, '2026-11-09 07:00:00', 2),
-(4, 4, 'GIAO_LAP', 5, NULL, NULL, '2026-11-12', '14:00:00', '16:00:00', 'DA_PHAN_CONG', 0, NULL, NULL, 2);
+INSERT IGNORE INTO KhoanLechTienThu (maKhoanLech, thoiDiem, maKeToan, tongPhaiThu, soTienNhan, soTienLech, ghiChu, maQuanLyXem, thoiDiemXem, ghiChuQuanLy) VALUES
+(1, '2026-11-03 07:00:00', 7, 9333000, 9283000, -50000, 'Nhân viên giao hàng nộp thiếu 50.000 đ, hẹn nộp bù hôm sau', NULL, NULL, NULL);
+
+INSERT IGNORE INTO PhieuGiaoHang (maPhieuGiao, maDonHang, loaiViec, maNhanVienGiao, donViVanChuyen, maVanDon, ngayHen, gioBatDau, gioKetThuc, trangThai, tienThuKhiGiao, maKeToanXacNhan, thoiDiemXacNhanTien, maNguoiPhanCong, maNhanVienDiCung, ketQuaKhaoSat, sanSangLap, maKhoanLech) VALUES
+(1, 1, 'GIAO_LAP', 5, NULL, NULL, '2026-10-25', '14:00:00', '16:00:00', 'DA_GIAO', 13716000, 7, '2026-10-26 07:00:00', 2, NULL, NULL, NULL, NULL),
+(2, 2, 'GIAO_LAP', 5, NULL, NULL, '2026-11-02', '14:00:00', '16:00:00', 'DA_GIAO', 9333000, 7, '2026-11-03 07:00:00', 2, NULL, NULL, NULL, 1),
+(3, 3, 'GIAO_LAP', 5, NULL, NULL, '2026-11-08', '14:00:00', '16:00:00', 'DA_GIAO', 18243000, 7, '2026-11-09 07:00:00', 2, NULL, NULL, NULL, NULL),
+(4, 4, 'GIAO_LAP', 5, NULL, NULL, '2026-11-12', '14:00:00', '16:00:00', 'DA_PHAN_CONG', 0, NULL, NULL, 2, 6, NULL, NULL, NULL),
+(5, 5, 'KHAO_SAT', 6, NULL, NULL, '2026-11-13', '09:00:00', '10:00:00', 'DA_KHAO_SAT', 0, NULL, NULL, 2, NULL, 'Tủ âm rộng 600 mm, cao 595 mm, có ổ cắm riêng; lắp được ngay', b'1', NULL);
+
+INSERT IGNORE INTO LichSuDoiLich (maLichSu, maPhieuGiao, thoiDiem, maNguoiDoi, ngayHenCu, gioBatDauCu, gioKetThucCu, maNhanVienGiaoCu, maNhanVienDiCungCu, donViVanChuyenCu, lyDo) VALUES
+(1, 4, '2026-11-11 16:00:00', 2, '2026-11-12', '09:00:00', '11:00:00', 5, NULL, NULL, 'Khách xin đổi sang buổi chiều; thêm người đi cùng vì bếp nặng');
+
+INSERT IGNORE INTO BangGiaLapDat (maMuc, tenMuc, loai, donVi, donGia, dangDung) VALUES
+(1, 'Công lắp bếp từ, bếp hồng ngoại âm', 'CONG_LAP', 'máy', 250000, b'1'),
+(2, 'Công lắp máy hút mùi', 'CONG_LAP', 'máy', 300000, b'1'),
+(3, 'Công lắp lò nướng, lò vi sóng âm tủ', 'CONG_LAP', 'máy', 250000, b'1'),
+(4, 'Công lắp máy rửa chén âm tủ', 'CONG_LAP', 'máy', 300000, b'1'),
+(5, 'Khoét lại mặt đá bếp', 'CONG_LAP', 'lần', 350000, b'1'),
+(6, 'Ống thoát khói máy hút mùi', 'VAT_TU', 'mét', 80000, b'1'),
+(7, 'Dây điện 4,0 mm²', 'VAT_TU', 'mét', 25000, b'1'),
+(8, 'Aptomat 32A', 'VAT_TU', 'cái', 180000, b'1'),
+(9, 'Bộ van khoá, ống cấp nước', 'VAT_TU', 'bộ', 120000, b'1'),
+(10, 'Ổ cắm âm tường cũ', 'VAT_TU', 'cái', 45000, b'0');
+
+INSERT IGNORE INTO PhieuLapDat (maPhieuLapDat, maPhieuGiao, ketQuaChayThu, tinhTrangCongTrinh, phatSinh, phiLapDat, phiVatTu, phiPhatSinh, khachDaKy, ngayLap) VALUES
+(1, 1, 'Chạy thử đủ chế độ cùng khách, máy hoạt động bình thường', 'Tủ, mặt đá, nguồn điện sẵn sàng', NULL, 0, 0, 0, b'1', '2026-10-25 16:00:00'),
+(2, 2, 'Chạy thử đủ chế độ cùng khách, máy hoạt động bình thường', 'Tủ, mặt đá, nguồn điện sẵn sàng', NULL, 0, 0, 0, b'1', '2026-11-02 16:00:00'),
+(3, 3, 'Chạy thử đủ chế độ cùng khách, máy hoạt động bình thường', 'Tủ, mặt đá, nguồn điện sẵn sàng', NULL, 0, 0, 0, b'1', '2026-11-08 16:00:00');
+
+INSERT IGNORE INTO ChiTietLapDat (maChiTiet, maPhieuLapDat, maMuc, soLuong, donGia) VALUES
+(1, 1, 1, 1, 250000),
+(2, 2, 2, 1, 300000),
+(3, 3, 3, 1, 250000),
+(4, 3, 4, 1, 300000);
+
+INSERT IGNORE INTO MayLapDat (maPhieuLapDat, soSerial) VALUES
+(1, 'BDT-BOS-001-0001'),
+(2, 'HM-BOS-001-0001'),
+(3, 'MRC-CHE-001-0001'),
+(3, 'LVS-CHE-001-0001');
+
+INSERT IGNORE INTO YeuCauDoiTra (maYeuCau, maDonHang, ngayYeuCau, loaiLyDo, lyDo, hinhThuc, tinhTrangMay, conSeal, phiKhauTru, soTienHoan, laNgoaiLe, ghiChuYKienChu, trangThai, maNhanVienTiepNhan, maNguoiDuyet, ngayDuyet, lyDoTuChoi, ngayNhanMay, maNhanVienNhanMay, cachHoanTien, ngayHoanTien, maKeToanHoan, loiKhiChayThu) VALUES
+(1, 3, '2026-11-12 10:00:00', 'KHONG_DUNG_MO_TA', 'Lò không có chế độ nướng đối lưu như mô tả trên website', 'TRA_HANG', 'Mất seal; Đã lắp; vỏ máy nguyên vẹn', b'0', 0, 7170000, b'0', NULL, 'HOAN_TAT', 3, 2, '2026-11-12 11:00:00', NULL, '2026-11-12 14:00:00', 3, 'Tiền mặt', '2026-11-12 15:00:00', 7, b'0');
+
+INSERT IGNORE INTO ChiTietDoiTra (maYeuCau, soSerial) VALUES
+(1, 'LVS-CHE-001-0001');
 
 INSERT IGNORE INTO KhuyenMai (maKhuyenMai, tenKhuyenMai, loai, maCode, kieuGiam, mucGiam, giamToiDa, donToiThieu, quaTang, ngayBatDau, ngayKetThuc, soLuotToiDa, soLuotDaDung, trangThai, maNguoiTao) VALUES
 (1, 'Giảm 500.000 đ cho đơn từ 10 triệu', 'MA_GIAM_GIA', 'GIAM500K', 'SO_TIEN', 500000, NULL, 10000000, NULL, '2026-10-31', '2026-12-14', 200, 0, 'DANG_CHAY', 2),

@@ -17,6 +17,8 @@
                             <p>
                                 <span class="the-nhan" th:classappend="${tt == 'CHO_DUYET'} ? 'the-nhan--vang' : (${tt == 'TU_CHOI'} ? 'the-nhan--do' : (${tt == 'HOAN_TAT'} ? 'the-nhan--ok' : ''))" th:text="${y.trangThai.nhan}"></span>
                                 <span class="the-nhan the-nhan--vang" th:if="${y.laNgoaiLe}">Ngoại lệ</span>
+                                <span class="the-nhan the-nhan--vang" th:if="${y.loiKhiChayThu}">Lỗi khi chạy thử</span>
+                                <span class="the-nhan" th:if="${tt == 'DA_DUYET'}" th:classappend="${y.ngayNhanMay != null} ? 'the-nhan--ok' : 'the-nhan--vang'" th:text="${y.ngayNhanMay != null} ? 'Đã nhận máy' : 'Chờ nhận máy'"></span>
                             </p>
                         </div>
                         <div class="qt-dau__nut"><a class="nut nut--nho" th:href="@{/quan-tri/doi-tra}">Về danh sách</a></div>
@@ -40,12 +42,16 @@
                                 <dt>Phí khấu trừ</dt><dd th:text="${@dd.tien(y.phiKhauTru)}"></dd>
                                 <dt>Số tiền hoàn</dt><dd th:text="${@dd.tien(y.soTienHoan)}"></dd>
                                 <dt th:if="${y.ghiChuYKienChu != null}">Ý kiến chủ cửa hàng</dt><dd th:if="${y.ghiChuYKienChu != null}" th:text="${y.ghiChuYKienChu}"></dd>
-                                <dt>Người duyệt</dt><dd th:text="${y.nguoiDuyet != null ? y.nguoiDuyet.hoTen + ' lúc ' + @dd.ngayGio(y.ngayDuyet) : 'Chưa duyệt'}"></dd>
+                                <dt>Người duyệt</dt><dd th:text="${y.nguoiDuyet != null ? y.nguoiDuyet.hoTen + ' lúc ' + @dd.ngayGio(y.ngayDuyet) : (y.loiKhiChayThu ? 'Không cần duyệt (máy lỗi khi chạy thử lúc lắp)' : 'Chưa duyệt')}"></dd>
+                                <dt>Nhận lại máy</dt><dd th:text="${y.ngayNhanMay != null ? (y.nhanVienNhanMay != null ? y.nhanVienNhanMay.hoTen : '') + ' lúc ' + @dd.ngayGio(y.ngayNhanMay) : 'Chưa nhận'}"></dd>
+                                <th:block th:if="${y.ngayHoanTien != null}">
+                                    <dt>Hoàn tiền</dt><dd th:text="${@dd.tien(y.soTienHoan)} + ' · ' + ${y.cachHoanTien} + ' · ' + ${y.keToanHoan != null ? y.keToanHoan.hoTen : ''} + ' lúc ' + ${@dd.ngayGio(y.ngayHoanTien)}"></dd>
+                                </th:block>
                                 <dt th:if="${y.lyDoTuChoi != null}">Lý do từ chối</dt><dd th:if="${y.lyDoTuChoi != null}" th:text="${y.lyDoTuChoi}"></dd>
                             </dl>
                         </div>
                         <div class="khoi">
-                            <div class="khoi__dau"><h2>Hoá đơn</h2><a class="nut nut--nho" sec:authorize="hasAnyRole('NV_BAN_HANG','QUAN_LY')" th:href="@{/quan-tri/don-hang/{m}(m=${d.maDonHang})}">Xem đơn</a></div>
+                            <div class="khoi__dau"><h2>Hoá đơn</h2><div class="hang-thao-tac" sec:authorize="hasAnyRole('NV_BAN_HANG','QUAN_LY')"><a class="nut nut--nho" th:href="@{/quan-tri/don-hang/{m}(m=${d.maDonHang})}">Xem đơn</a><a class="nut nut--nho" th:href="@{/quan-tri/don-hang/{m}/in(m=${d.maDonHang})}" target="_blank" rel="noopener">In hoá đơn</a></div></div>
                             <dl class="g4-tt">
                                 <dt>Đơn</dt><dd th:text="${@dd.maDon(d.maDonHang)} + ' · ' + ${d.trangThai.nhan}"></dd>
                                 <dt>Khách</dt><dd th:text="${d.hoTenNguoiNhan} + ' · ' + ${d.soDienThoaiNhan}"></dd>
@@ -87,7 +93,7 @@
                         <div class="khoi__dau"><h2>Duyệt yêu cầu</h2></div>
                         <div class="canh-bao" th:if="${y.laNgoaiLe}">Yêu cầu ngoại lệ: xin ý kiến chủ cửa hàng rồi ghi ý kiến vào ô bên dưới, duyệt hoặc từ chối theo ý chủ.</div>
                         <form th:action="@{/quan-tri/doi-tra/{m}/duyet(m=${y.maYeuCau})}" method="post">
-                            <input type="hidden" name="trangThaiLucMo" th:value="${tt}">
+                            <input type="hidden" name="trangThaiLucMo" th:value="${buoc}">
                             <div class="hang-form">
                                 <div class="o-nhap">
                                     <label for="hinhThucDuyet">Hướng xử lý</label>
@@ -111,7 +117,7 @@
                         </form>
                         <p class="goi-y" th:if="${y.loaiLyDo.name() == 'KHONG_DUNG_MO_TA'}">Hàng không đúng mô tả bắt buộc nhận lại: không có nút Từ chối, chỉ chọn đổi máy hoặc trả hàng theo ý khách.</p>
                         <form th:unless="${y.loaiLyDo.name() == 'KHONG_DUNG_MO_TA'}" th:action="@{/quan-tri/doi-tra/{m}/tu-choi(m=${y.maYeuCau})}" method="post">
-                            <input type="hidden" name="trangThaiLucMo" th:value="${tt}">
+                            <input type="hidden" name="trangThaiLucMo" th:value="${buoc}">
                             <div class="hang-form">
                                 <div class="o-nhap">
                                     <label for="lyDoTuChoi">Lý do từ chối</label>
@@ -128,11 +134,27 @@
                         </form>
                     </div>
 
-                    <div class="khoi" th:if="${keToan and tt == 'DA_DUYET' and y.hinhThuc.name() == 'TRA_HANG'}">
+                    <div class="khoi" th:if="${tt == 'DA_DUYET' and y.ngayNhanMay == null}">
+                        <div class="khoi__dau"><h2>Nhận lại máy của khách</h2></div>
+                        <p>Quản lý đã duyệt. Nhân viên bán hàng nhận lại máy, hoá đơn, phụ kiện từ khách rồi bấm "Đã nhận máy": máy chuyển sang Trả về kho và vào danh sách chờ thủ kho nhận về kho.</p>
+                        <form th:if="${banHang}" th:action="@{/quan-tri/doi-tra/{m}/nhan-may(m=${y.maYeuCau})}" method="post">
+                            <input type="hidden" name="trangThaiLucMo" th:value="${buoc}">
+                            <div class="hang-nut">
+                                <button class="nut nut--dac" type="submit">Đã nhận máy</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="khoi" th:if="${keToan and tt == 'DA_DUYET' and y.hinhThuc.name() == 'TRA_HANG' and y.ngayNhanMay == null}">
+                        <div class="khoi__dau"><h2>Hoàn tiền</h2></div>
+                        <p th:text="'Số tiền phải hoàn: ' + ${@dd.tien(y.soTienHoan)} + '. Chờ nhân viên bán hàng nhận lại máy của khách rồi mới hoàn tiền.'"></p>
+                    </div>
+
+                    <div class="khoi" th:if="${keToan and tt == 'DA_DUYET' and y.hinhThuc.name() == 'TRA_HANG' and y.ngayNhanMay != null}">
                         <div class="khoi__dau"><h2>Hoàn tiền</h2></div>
                         <p th:text="'Số tiền phải hoàn: ' + ${@dd.tien(y.soTienHoan)} + ' (giá máy ' + ${@dd.tien(ct.tongGia)} + ' trừ phí khấu trừ ' + ${@dd.tien(y.phiKhauTru)} + '). Hoàn theo cách khách đã trả: ' + ${#strings.setJoin(ct.cachDaTra, ', ')} + '.'"></p>
                         <form th:action="@{/quan-tri/doi-tra/{m}/hoan-tien(m=${y.maYeuCau})}" method="post">
-                            <input type="hidden" name="trangThaiLucMo" th:value="${tt}">
+                            <input type="hidden" name="trangThaiLucMo" th:value="${buoc}">
                             <div class="hang-form">
                                 <div class="o-nhap">
                                     <label for="cachHoan">Cách hoàn</label>
@@ -154,16 +176,18 @@
 
                     <div class="khoi" th:if="${tt == 'DA_DUYET' and y.hinhThuc.name() == 'DOI_MAY'}">
                         <div class="khoi__dau"><h2>Đổi máy</h2></div>
-                        <p>Đã ghi chú cho thủ kho xuất một máy cùng mẫu cho đơn (thủ kho lập phiếu xuất máy đổi ở phần Xuất kho). Máy mới ở trạng thái Đã xuất cho tới khi nhân viên bán hàng bấm "Đã giao máy đổi".</p>
-                        <p th:if="${#lists.isEmpty(ct.phieuXuatMayDoi)}">Chưa có phiếu xuất máy đổi.</p>
+                        <p>Yêu cầu đã duyệt nằm trong danh sách "Yêu cầu đổi máy chờ xuất" của thủ kho: thủ kho lập phiếu xuất một máy cùng mẫu cho đơn, chọn serial mới.
+                            <span th:if="${y.loiKhiChayThu}">Máy mới được lắp lại theo phiếu giao mới của đơn và chuyển Đã bán khi báo "Đã giao".</span>
+                            <span th:unless="${y.loiKhiChayThu}">Máy mới ở trạng thái Đã xuất cho tới khi nhân viên bán hàng bấm "Đã giao máy đổi".</span></p>
+                        <p th:if="${#lists.isEmpty(ct.phieuXuatMayDoi)}" class="the-nhan the-nhan--vang">Thủ kho chưa xuất máy đổi.</p>
                         <ul class="g4-ds" th:unless="${#lists.isEmpty(ct.phieuXuatMayDoi)}">
                             <li th:each="x : ${ct.phieuXuatMayDoi}">
                                 <span th:text="'PX' + ${x.maPhieuXuat} + ' · ' + ${@dd.ngayGio(x.ngayXuat)} + ': '"></span>
                                 <span th:each="s, i : ${x.serial}" th:text="${s.soSerial} + ' (' + ${s.trangThai.nhan} + ')' + (${i.last} ? '' : ', ')"></span>
                             </li>
                         </ul>
-                        <form th:if="${banHang}" th:action="@{/quan-tri/doi-tra/{m}/giao-may-doi(m=${y.maYeuCau})}" method="post">
-                            <input type="hidden" name="trangThaiLucMo" th:value="${tt}">
+                        <form th:if="${banHang and !y.loiKhiChayThu and y.ngayNhanMay != null}" th:action="@{/quan-tri/doi-tra/{m}/giao-may-doi(m=${y.maYeuCau})}" method="post">
+                            <input type="hidden" name="trangThaiLucMo" th:value="${buoc}">
                             <div class="hang-nut">
                                 <button class="nut nut--dac" type="submit">Đã giao máy đổi</button>
                             </div>

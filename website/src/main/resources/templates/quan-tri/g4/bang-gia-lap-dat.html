@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/khung :: dau('Bảng giá công lắp, vật tư')}"></head>
+<body>
+<th:block th:replace="~{layout/khung :: dauTrang}"></th:block>
+<main>
+    <link rel="stylesheet" href="/css/g4.css">
+    <section class="muc muc--dau-trang">
+        <div class="khung khung--rong">
+            <nav th:replace="~{layout/quan-tri :: duongDan('Bảng giá công lắp, vật tư')}"></nav>
+            <div class="qt">
+                <nav th:replace="~{layout/quan-tri :: menu('giao-hang')}"></nav>
+                <div>
+                    <div class="qt-dau">
+                        <div>
+                            <h1>Bảng giá công lắp, vật tư</h1>
+                            <p>Nhân viên giao hàng – kỹ thuật chọn số lượng theo bảng giá khi lập biên bản lắp đặt; hệ thống tự tính phí lắp và phí vật tư.</p>
+                        </div>
+                        <div class="qt-dau__nut"><a class="nut nut--nho" th:href="@{/quan-tri/giao-hang}">Về giao hàng</a></div>
+                    </div>
+                    <th:block th:replace="~{layout/khung :: thongBao}"></th:block>
+
+                    <div class="khoi">
+                        <p th:if="${#lists.isEmpty(ds)}">Bảng giá chưa có mục nào.</p>
+                        <div class="cuon-ngang" th:unless="${#lists.isEmpty(ds)}">
+                            <table class="bang-dl">
+                                <thead><tr><th>Mục</th><th>Loại</th><th>Đơn vị</th><th class="canh-phai">Đơn giá</th><th>Trạng thái</th><th class="canh-phai" th:if="${quanLy}">Thao tác</th></tr></thead>
+                                <tbody>
+                                <tr th:each="b : ${ds}">
+                                    <td data-nhan="Mục" th:text="${b.tenMuc}"></td>
+                                    <td th:text="${b.loai.nhan}"></td>
+                                    <td th:text="${b.donVi}"></td>
+                                    <td class="canh-phai" th:text="${@dd.tien(b.donGia)}"></td>
+                                    <td><span class="the-nhan" th:classappend="${b.dangDung} ? 'the-nhan--ok' : 'the-nhan--tat'" th:text="${b.dangDung} ? 'Đang dùng' : 'Ngừng dùng'"></span></td>
+                                    <td th:if="${quanLy}"><div class="hang-thao-tac"><a class="nut nut--nho" th:href="@{/quan-tri/giao-hang/bang-gia(sua=${b.maMuc})}">Sửa</a></div></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="goi-y">Công lắp được miễn với đơn nội thành trên 5 triệu đồng; vật tư luôn tính theo bảng giá. Việc, vật tư ngoài bảng giá ghi ở ô Phát sinh của biên bản sau khi báo giá khách.</p>
+                    </div>
+
+                    <div class="khoi" th:if="${quanLy}" th:with="b=${muc}">
+                        <div class="khoi__dau"><h2 th:text="${b != null} ? 'Sửa mục: ' + ${b.tenMuc} : 'Thêm mục'">Thêm mục</h2></div>
+                        <form th:action="@{/quan-tri/giao-hang/bang-gia}" method="post">
+                            <input type="hidden" name="maMuc" th:if="${b != null}" th:value="${b.maMuc}">
+                            <div class="hang-form">
+                                <div class="o-nhap">
+                                    <label for="tenMuc">Tên mục</label>
+                                    <input type="text" id="tenMuc" name="tenMuc" maxlength="120" th:value="${b != null ? b.tenMuc : ''}" placeholder="Công lắp bếp âm">
+                                </div>
+                                <div class="o-nhap">
+                                    <label for="loai">Loại</label>
+                                    <select id="loai" name="loai">
+                                        <option th:each="l : ${dsLoai}" th:value="${l.name()}" th:text="${l.nhan}" th:selected="${b != null and b.loai == l}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="hang-form">
+                                <div class="o-nhap">
+                                    <label for="donVi">Đơn vị tính</label>
+                                    <input type="text" id="donVi" name="donVi" maxlength="20" th:value="${b != null ? b.donVi : ''}" placeholder="máy, mét, cái">
+                                </div>
+                                <div class="o-nhap">
+                                    <label for="donGia">Đơn giá (đồng)</label>
+                                    <input type="number" id="donGia" name="donGia" min="0" step="1000" th:value="${b != null ? b.donGia : ''}">
+                                </div>
+                            </div>
+                            <label class="g4-o-tick"><input type="checkbox" name="dangDung" value="true" th:checked="${b == null or b.dangDung}"> Đang dùng (hiện trên biên bản lắp đặt)</label>
+                            <div class="hang-nut">
+                                <button class="nut nut--dac" type="submit" th:text="${b != null} ? 'Lưu mục' : 'Thêm mục'">Thêm mục</button>
+                                <a class="nut" th:if="${b != null}" th:href="@{/quan-tri/giao-hang/bang-gia}">Huỷ sửa</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block th:replace="~{layout/khung :: chanTrang}"></th:block>
+</body>
+</html>
