@@ -111,6 +111,23 @@
                                 </div>
                             </div>
                         </details>
+                        <details class="loc__nhom" th:each="nhom, i : ${boLocThongSo}" th:open="${i.index < 3 or #strings.contains(#strings.listJoin(loc.ts, '|'), nhom.ten() + '::')}">
+                            <summary>
+                                <span th:text="${nhom.ten()}">Thông số</span>
+                                <svg class="ic" aria-hidden="true"><use xlink:href="#ic-chevron"/></svg>
+                            </summary>
+                            <ul class="loc__ds kh-loc-ts">
+                                <li th:each="g : ${nhom.giaTri()}">
+                                    <label class="loc__muc">
+                                        <input type="checkbox" name="ts" th:value="${g.ma()}" th:checked="${#lists.contains(loc.ts, g.ma())}">
+                                        <span class="loc__o" aria-hidden="true"></span>
+                                        <span class="loc__ten" th:text="${g.giaTri()}">Giá trị</span>
+                                        <span class="loc__dem" th:text="${g.soMau()}">1</span>
+                                    </label>
+                                </li>
+                            </ul>
+                        </details>
+                        <p class="chu-phu" th:if="${danhMucChon == null}" style="margin-top:12px">Chọn một danh mục để lọc thêm theo thông số kỹ thuật.</p>
                         <button type="submit" class="nut nut--dac">Áp dụng bộ lọc</button>
                         <p class="loc__ve" th:if="${loc.coLoc}"><a th:href="${duongDanBoLoc}">Bỏ lọc</a></p>
                         <p class="loc__ve"><a href="/so-sanh">So sánh mẫu máy</a></p>

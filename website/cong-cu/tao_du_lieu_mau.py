@@ -103,8 +103,15 @@ def main():
     out.append(chen("NhanVien", ["maNhanVien", "hoTen", "soDienThoai", "maTaiKhoan"], [(t[0], t[2], t[3], t[0]) for t in tk if t[4] != ["KHACH_HANG"]]))
     out.append(chen("KhachHang", ["maKhachHang", "hoTen", "soDienThoai", "email", "ngayDangKy", "maTaiKhoan"],
                     [(1, "Nguyễn Văn An", "0912000001", "an.nguyen@example.com", goc.strftime("%Y-%m-%d %H:%M:%S"), 8)]))
-    out.append(chen("DiaChiGiaoHang", ["maDiaChi", "maKhachHang", "hoTenNguoiNhan", "soDienThoai", "diaChi", "noiThanh", "macDinh"],
-                    [(1, 1, "Nguyễn Văn An", "0912000001", "140 Lê Trọng Tấn, Tây Thạnh, Tân Phú, TP.HCM", True, True)]))
+    out.append(chen("KhuVucGiao", ["maKhuVuc", "tenKhuVuc", "moTa", "noiThanh", "phiGiao", "mienPhiTu", "thuTu"], [
+        ("NOI_THANH", "Nội thành TP. Hồ Chí Minh", "Cửa hàng tự giao và lắp đặt.", True, 0, None, 1),
+        ("MIEN_NAM", "Các tỉnh miền Nam", "Gửi đơn vị vận chuyển, 2 – 3 ngày, cửa hàng không lắp đặt.", False, 250000, 20000000, 2),
+        ("MIEN_TRUNG", "Miền Trung, Tây Nguyên", "Gửi đơn vị vận chuyển, 3 – 5 ngày, cửa hàng không lắp đặt.", False, 400000, 30000000, 3),
+        ("MIEN_BAC", "Miền Bắc", "Gửi đơn vị vận chuyển, 4 – 6 ngày, cửa hàng không lắp đặt.", False, 500000, 40000000, 4)]))
+    out.append(chen("DiaChiGiaoHang", ["maDiaChi", "maKhachHang", "hoTenNguoiNhan", "soDienThoai", "diaChi", "quanHuyen", "tinhThanh",
+                                       "maKhuVuc", "noiThanh", "macDinh"],
+                    [(1, 1, "Nguyễn Văn An", "0912000001", "140 Lê Trọng Tấn, Tây Thạnh", "Tân Phú", "TP. Hồ Chí Minh", "NOI_THANH", True, True),
+                     (2, 1, "Nguyễn Thị Hoa", "0912000011", "25 Trần Phú, Phường 4", "TP. Vũng Tàu", "Bà Rịa – Vũng Tàu", "MIEN_NAM", False, False)]))
 
     out.append(chen("DanhMuc", ["maDanhMuc", "tenDanhMuc", "thuTu"], [(l["ma_loai"], l["ten_loai"], l["id"]) for l in loai.values()]))
     out.append(chen("ThuongHieu", ["maThuongHieu", "tenThuongHieu", "xuatXu"], [(t["id"], t["ten_thuong_hieu"], t["xuat_xu"]) for t in th]))
@@ -115,12 +122,17 @@ def main():
     sp_ds, ts_ds, ma_ts = [], [], 0
     for s in sp:
         thong_so = [p.split(":", 1) for p in (s["thong_so_ky_thuat"] or "").split("; ") if ":" in p]
+        bang_ts = dict((a.strip(), b.strip()) for a, b in thong_so)
+        nhan = None
+        if bang_ts.get("Điện/chu trình (kWh)") and bang_ts.get("Số bộ (place settings)"):
+            moi_bo = float(bang_ts["Điện/chu trình (kWh)"].replace(",", ".")) / int(bang_ts["Số bộ (place settings)"])
+            nhan = "5 sao" if moi_bo <= 0.05 else ("4 sao" if moi_bo <= 0.06 else "3 sao")
         kieu_lap = dict((a.strip(), b.strip()) for a, b in thong_so).get("Kiểu lắp", "")
         loai_ma = loai[s["loai_san_pham_id"]]["ma_loai"]
         can_lap = loai_ma in ("bep-dien-tu", "bep-hong-ngoai", "hut-mui") or "Âm" in kieu_lap
         model = dict((a.strip(), b.strip()) for a, b in thong_so).get("Model", s["ma_san_pham"])
         sp_ds.append((s["id"], s["ten_san_pham"], model, loai_ma, s["thuong_hieu_id"], s["gia_khuyen_mai"] or s["gia_ban"],
-                      s["gia_ban"], s["bao_hanh_thang"] or 12, can_lap, s["mo_ta"], s["hinh_anh"],
+                      s["gia_ban"], s["bao_hanh_thang"] or 12, can_lap, s["mo_ta"], s["hinh_anh"], nhan,
                       "DANG_BAN" if s["dang_ban"] else "NGUNG_BAN", goc.strftime("%Y-%m-%d %H:%M:%S"),
                       3 if loai_ma in ("bep-dien-tu", "hut-mui") else 2))
         for a, b in thong_so:
@@ -129,7 +141,7 @@ def main():
             ma_ts += 1
             ts_ds.append((ma_ts, s["id"], a.strip()[:80], b.strip()[:120]))
     out.append(chen("SanPham", ["maSanPham", "tenSanPham", "model", "maDanhMuc", "maThuongHieu", "giaBan", "giaNiemYet", "thoiHanBaoHanh",
-                                "canLapDat", "moTa", "anh", "trangThai", "ngayTao", "tonToiThieu"], sp_ds))
+                                "canLapDat", "moTa", "anh", "nhanNangLuong", "trangThai", "ngayTao", "tonToiThieu"], sp_ds))
     out.append(chen("ThongSoKyThuat", ["maThongSo", "maSanPham", "tenThongSo", "giaTri"], ts_ds))
 
     pn, ctpn, serial = [], [], []
@@ -246,12 +258,17 @@ def main():
                                       "gioKetThuc", "trangThai", "tienThuKhiGiao", "maKeToanXacNhan", "thoiDiemXacNhanTien", "maNguoiPhanCong"], pg))
     hom_nay = bay_gio.date()
     out.append(chen("KhuyenMai", ["maKhuyenMai", "tenKhuyenMai", "loai", "maCode", "kieuGiam", "mucGiam", "giamToiDa", "donToiThieu", "quaTang",
-                                  "ngayBatDau", "ngayKetThuc", "soLuotToiDa", "soLuotDaDung", "trangThai", "maNguoiTao"], [
+                                  "ngayBatDau", "ngayKetThuc", "soLuotToiDa", "soLuotDaDung", "trangThai", "maNguoiTao", "maThuongHieu"], [
         (1, "Giảm 500.000 đ cho đơn từ 10 triệu", "MA_GIAM_GIA", "GIAM500K", "SO_TIEN", 500000, None, 10000000, None,
-         str(hom_nay - timedelta(days=14)), str(hom_nay + timedelta(days=30)), 200, 0, "DANG_CHAY", 2),
+         str(hom_nay - timedelta(days=14)), str(hom_nay + timedelta(days=30)), 200, 0, "DANG_CHAY", 2, None),
         (2, "Tuần lễ bếp từ: giảm 5%", "GIAM_THEO_SAN_PHAM", None, "PHAN_TRAM", 5, 1000000, 0, "Bộ nồi inox 3 món",
-         str(hom_nay - timedelta(days=3)), str(hom_nay + timedelta(days=11)), None, 0, "DANG_CHAY", 2)]))
-    out.append(chen("KhuyenMaiSanPham", ["maKhuyenMai", "maSanPham"], [(2, s["id"]) for s in sp if s["loai_san_pham_id"] == 1]))
+         str(hom_nay - timedelta(days=3)), str(hom_nay + timedelta(days=11)), None, 0, "DANG_CHAY", 2, None),
+        (3, "Mã Bosch: giảm 300.000 đ cho máy Bosch", "MA_GIAM_GIA", "BOSCH300K", "SO_TIEN", 300000, None, 0, None,
+         str(hom_nay - timedelta(days=7)), str(hom_nay + timedelta(days=30)), 50, 0, "DANG_CHAY", 2, 1),
+        (4, "Mã máy rửa chén: giảm 8%", "MA_GIAM_GIA", "RUACHEN8", "PHAN_TRAM", 8, 2000000, 0, None,
+         str(hom_nay - timedelta(days=7)), str(hom_nay + timedelta(days=30)), 100, 0, "DANG_CHAY", 2, None)]))
+    out.append(chen("KhuyenMaiSanPham", ["maKhuyenMai", "maSanPham"], [(2, s["id"]) for s in sp if s["loai_san_pham_id"] == 1]
+                    + [(4, s["id"]) for s in sp if loai[s["loai_san_pham_id"]]["ma_loai"] == "rua-chen"]))
     ncc_sp = []
     for x in sp:
         chinh = (x["id"] % len(ncc)) + 1
@@ -307,6 +324,14 @@ def main():
         (2, "DIEU_CHINH_NHAP", (mau_sai["id"] % len(ncc)) + 1, None, "Ghi nhầm serial khi nhập, đọc lại tem trên máy", "2026-09-05 09:00:00", 4)]))
     out.append(chen("ChiTietDieuChinh", ["maChiTietDieuChinh", "maPhieuDieuChinh", "soSerial", "thaoTac"], [
         (1, 1, serial_hao_hut, "BO"), (2, 2, serial_sai, "BO"), (3, 2, serial_dung, "THEM")]))
+    out.append(chen("YeuThich", ["maKhachHang", "maSanPham", "ngayThem"], [
+        (1, 14, (bay_gio - timedelta(days=4)).strftime("%Y-%m-%d %H:%M:%S")),
+        (1, 26, (bay_gio - timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S"))]))
+    dong_y = [(1, "DIEU_KHOAN_BAO_MAT", 1, None, goc.strftime("%Y-%m-%d %H:%M:%S"))]
+    for r in dh:
+        for muc in ("DIEU_KIEN_GIAO_DICH", "XU_LY_DU_LIEU"):
+            dong_y.append((len(dong_y) + 1, muc, r[1], r[0], r[8]))
+    out.append(chen("LanDongY", ["maLanDongY", "mucDich", "maKhachHang", "maDonHang", "thoiDiem"], dong_y))
     io.open(RA, "w", encoding="utf-8", newline="\n").write("".join(out))
     print("san pham", len(sp_ds), "thong so", len(ts_ds), "serial", len(serial), "don", len(dh))
 

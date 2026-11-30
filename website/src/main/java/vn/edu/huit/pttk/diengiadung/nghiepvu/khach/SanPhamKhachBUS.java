@@ -1,12 +1,15 @@
 package vn.edu.huit.pttk.diengiadung.nghiepvu.khach;
 
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -30,6 +33,8 @@ import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiSanPham;
 public class SanPhamKhachBUS {
 
     public static final int SO_MOI_TRANG = 12;
+    public static final int SO_GIA_TRI_LOC_TOI_DA = 6;
+    public static final int DO_DAI_GIA_TRI_LOC_TOI_DA = 30;
 
     private final SanPhamTruyVanKhach sanPhamTV;
     private final KhachHangTruyVanKhach khachTV;
@@ -88,6 +93,13 @@ public class SanPhamKhachBUS {
             if (loc.getGiaDen() != null) {
                 p.add(cb.lessThanOrEqualTo(r.get("giaBan"), loc.getGiaDen()));
             }
+            for (Map.Entry<String, Set<String>> nhom : loc.thongSoTheoTen().entrySet()) {
+                Subquery<Long> sq = q.subquery(Long.class);
+                Root<ThongSoKyThuat> t = sq.from(ThongSoKyThuat.class);
+                sq.select(t.get("maThongSo")).where(cb.equal(t.get("sanPham"), r), cb.equal(t.get("tenThongSo"), nhom.getKey()),
+                        t.get("giaTri").in(nhom.getValue()));
+                p.add(cb.exists(sq));
+            }
             if (loc.getTuKhoa() != null) {
                 String mau = "%" + loc.getTuKhoa().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
                 p.add(cb.or(cb.like(r.get("tenSanPham"), mau, '\\'), cb.like(r.get("model"), mau, '\\')));
@@ -106,6 +118,35 @@ public class SanPhamKhachBUS {
             trang = sanPhamTV.findAll(dieuKien, PageRequest.of(loc.getTrang() - 1, SO_MOI_TRANG, sapXep));
         }
         return new PageImpl<>(giaBUS.dongThe(trang.getContent()), trang.getPageable(), trang.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public List<NhomThongSo> boLocThongSo(String maDanhMuc) {
+        if (maDanhMuc == null) {
+            return List.of();
+        }
+        Map<String, List<GiaTriLoc>> theoTen = new LinkedHashMap<>();
+        for (Object[] dong : sanPhamTV.thongSoCuaDanhMuc(maDanhMuc, TrangThaiSanPham.DANG_BAN)) {
+            String ten = (String) dong[0];
+            String gt = (String) dong[1];
+            theoTen.computeIfAbsent(ten, k -> new ArrayList<>()).add(new GiaTriLoc(gt, ten + LocSanPham.NOI + gt, ((Number) dong[2]).longValue()));
+        }
+        List<NhomThongSo> kq = new ArrayList<>();
+        for (Map.Entry<String, List<GiaTriLoc>> e : theoTen.entrySet()) {
+            int soGiaTri = e.getValue().size();
+            long nhieuNhat = e.getValue().stream().mapToLong(GiaTriLoc::soMau).max().orElse(0);
+            boolean ngan = e.getValue().stream().allMatch(g -> g.giaTri().length() <= DO_DAI_GIA_TRI_LOC_TOI_DA);
+            if (soGiaTri >= 2 && soGiaTri <= SO_GIA_TRI_LOC_TOI_DA && nhieuNhat >= 2 && ngan) {
+                kq.add(new NhomThongSo(e.getKey(), e.getValue()));
+            }
+        }
+        return kq;
+    }
+
+    public record NhomThongSo(String ten, List<GiaTriLoc> giaTri) {
+    }
+
+    public record GiaTriLoc(String giaTri, String ma, long soMau) {
     }
 
     @Transactional(readOnly = true)

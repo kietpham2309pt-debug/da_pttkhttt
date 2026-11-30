@@ -15,6 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g1.LoiNhapLieu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g2.BieuMauKhuyenMai;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.g2.QuanTriDanhMucBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g2.QuanTriKhuyenMaiBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g2.QuanTriSanPhamBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.KhuyenMai;
@@ -25,8 +26,10 @@ public class QuanTriKhuyenMaiController {
 
     private final QuanTriKhuyenMaiBUS bus;
     private final QuanTriSanPhamBUS sanPhamBUS;
+    private final QuanTriDanhMucBUS danhMucBUS;
 
-    public QuanTriKhuyenMaiController(QuanTriKhuyenMaiBUS bus, QuanTriSanPhamBUS sanPhamBUS) {
+    public QuanTriKhuyenMaiController(QuanTriKhuyenMaiBUS bus, QuanTriSanPhamBUS sanPhamBUS, QuanTriDanhMucBUS danhMucBUS) {
+        this.danhMucBUS = danhMucBUS;
         this.bus = bus;
         this.sanPhamBUS = sanPhamBUS;
     }
@@ -108,6 +111,7 @@ public class QuanTriKhuyenMaiController {
         model.addAttribute("giaiDoan", giaiDoan);
         model.addAttribute("chiSuaHan", QuanTriKhuyenMaiBUS.DANG_CHAY.equals(giaiDoan) && bm.getMaKhuyenMai() != null);
         model.addAttribute("dsSanPham", sanPhamBUS.sanPhamChoKhuyenMai());
+        model.addAttribute("dsThuongHieu", danhMucBUS.thuongHieu());
         if (!model.containsAttribute("loiO")) {
             model.addAttribute("loiO", new HashMap<String, String>());
         }

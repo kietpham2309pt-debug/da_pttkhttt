@@ -9,12 +9,32 @@ public class TheSanPham {
     private final long giamMoiChiec;
     private final KhuyenMai khuyenMai;
     private final int tonKhaDung;
+    private final double diemSao;
+    private final long soDanhGia;
 
-    public TheSanPham(SanPham sanPham, long giamMoiChiec, KhuyenMai khuyenMai, int tonKhaDung) {
+    public TheSanPham(SanPham sanPham, long giamMoiChiec, KhuyenMai khuyenMai, int tonKhaDung, double diemSao, long soDanhGia) {
         this.sanPham = sanPham;
         this.giamMoiChiec = giamMoiChiec;
         this.khuyenMai = khuyenMai;
         this.tonKhaDung = tonKhaDung;
+        this.diemSao = diemSao;
+        this.soDanhGia = soDanhGia;
+    }
+
+    public long getSoDanhGia() {
+        return soDanhGia;
+    }
+
+    public boolean isCoDanhGia() {
+        return soDanhGia > 0;
+    }
+
+    public String getDiemHienThi() {
+        return String.format("%.1f", Math.round(diemSao * 10) / 10.0).replace('.', ',');
+    }
+
+    public int getPhanTramSao() {
+        return (int) Math.round(diemSao * 20);
     }
 
     public SanPham getSanPham() {

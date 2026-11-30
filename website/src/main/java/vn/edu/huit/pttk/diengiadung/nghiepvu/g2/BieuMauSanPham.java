@@ -14,7 +14,16 @@ public class BieuMauSanPham {
     private boolean canLapDat;
     private String moTa;
     private String anh;
+    private String nhanNangLuong;
     private List<DongThongSo> thongSo = new ArrayList<>();
+
+    public String getNhanNangLuong() {
+        return nhanNangLuong;
+    }
+
+    public void setNhanNangLuong(String nhanNangLuong) {
+        this.nhanNangLuong = nhanNangLuong;
+    }
 
     public Long getMaSanPham() {
         return maSanPham;

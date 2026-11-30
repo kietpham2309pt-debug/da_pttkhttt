@@ -7,11 +7,21 @@ public class DongGio {
     private final TheSanPham the;
     private final int soLuong;
     private final boolean lapDat;
+    private final boolean boKhuyenMai;
 
     public DongGio(TheSanPham the, int soLuong, boolean lapDat) {
+        this(the, soLuong, lapDat, false);
+    }
+
+    public DongGio(TheSanPham the, int soLuong, boolean lapDat, boolean boKhuyenMai) {
         this.the = the;
         this.soLuong = soLuong;
         this.lapDat = lapDat;
+        this.boKhuyenMai = boKhuyenMai;
+    }
+
+    public DongGio boKhuyenMaiMau() {
+        return new DongGio(the, soLuong, lapDat, true);
     }
 
     public TheSanPham getThe() {
@@ -39,7 +49,15 @@ public class DongGio {
     }
 
     public long getGiam() {
+        return boKhuyenMai ? 0 : getGiamTheoMau();
+    }
+
+    public long getGiamTheoMau() {
         return the.getGiamMoiChiec() * soLuong;
+    }
+
+    public boolean isBoKhuyenMai() {
+        return boKhuyenMai && getGiamTheoMau() > 0;
     }
 
     public String getLoi() {

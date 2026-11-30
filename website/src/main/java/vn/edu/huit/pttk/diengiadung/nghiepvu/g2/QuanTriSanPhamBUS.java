@@ -78,6 +78,7 @@ public class QuanTriSanPhamBUS {
         bm.setCanLapDat(Boolean.TRUE.equals(sp.getCanLapDat()));
         bm.setMoTa(sp.getMoTa());
         bm.setAnh(sp.getAnh());
+        bm.setNhanNangLuong(sp.getNhanNangLuong());
         List<BieuMauSanPham.DongThongSo> ds = new ArrayList<>();
         for (ThongSoKyThuat ts : sp.getThongSo()) {
             ds.add(new BieuMauSanPham.DongThongSo(ts.getTenThongSo(), ts.getGiaTri()));
@@ -132,6 +133,10 @@ public class QuanTriSanPhamBUS {
         if (bm.getThoiHanBaoHanh() == null || bm.getThoiHanBaoHanh() < 0 || bm.getThoiHanBaoHanh() > 120) {
             loi.put("thoiHanBaoHanh", "Thời hạn bảo hành là số tháng từ 0 đến 120.");
         }
+        String nhanNangLuong = cat(bm.getNhanNangLuong());
+        if (nhanNangLuong.length() > 60) {
+            loi.put("nhanNangLuong", "Nhãn năng lượng tối đa 60 ký tự.");
+        }
         String anh = cat(bm.getAnh());
         if (anh.length() > 255) {
             loi.put("anh", "Đường dẫn ảnh tối đa 255 ký tự.");
@@ -177,6 +182,7 @@ public class QuanTriSanPhamBUS {
         String moTa = cat(bm.getMoTa());
         sp.setMoTa(moTa.isEmpty() ? null : moTa);
         sp.setAnh(anh.isEmpty() ? null : anh);
+        sp.setNhanNangLuong(nhanNangLuong.isEmpty() ? null : nhanNangLuong);
         if (themMoi) {
             sp.setTrangThai(TrangThaiSanPham.CHUA_MO_BAN);
             sp.setNgayTao(LocalDateTime.now());

@@ -36,6 +36,8 @@ ENUM = {
     "TrangThaiGuiHang": [("DANG_GUI", "Đang ở hãng"), ("DA_NHAN_VE", "Đã nhận về")],
     "LoaiDieuChinh": [("DIEU_CHINH_NHAP", "Điều chỉnh phiếu nhập"), ("HAO_HUT", "Biên bản hao hụt")],
     "ThaoTacDieuChinh": [("THEM", "Thêm serial"), ("BO", "Bỏ serial")],
+    "MucDichDongY": [("DIEU_KHOAN_BAO_MAT", "Điều khoản sử dụng và Chính sách bảo mật"), ("DIEU_KIEN_GIAO_DICH", "Điều kiện giao dịch"),
+                     ("XU_LY_DU_LIEU", "Dùng dữ liệu để giao hàng, lắp đặt, bảo hành"), ("NHAN_TIN_KHUYEN_MAI", "Nhận tin khuyến mãi")],
 }
 
 E = [
@@ -50,16 +52,20 @@ E = [
     ("KhachHang", [("maKhachHang", "Long", "auto")], [
         ("hoTen", "String", {}), ("soDienThoai", "String", {}), ("email", "String", {}), ("ngayDangKy", "LocalDateTime", {}),
         ("taiKhoan", "O2O:TaiKhoan:maTaiKhoan", {})]),
+    ("KhuVucGiao", [("maKhuVuc", "String", "id")], [
+        ("tenKhuVuc", "String", {}), ("moTa", "String", {}), ("noiThanh", "Boolean", {}), ("phiGiao", "Long", {}),
+        ("mienPhiTu", "Long", {}), ("thuTu", "Integer", {})]),
     ("DiaChiGiaoHang", [("maDiaChi", "Long", "auto")], [
         ("khachHang", "M2O:KhachHang:maKhachHang", {}), ("hoTenNguoiNhan", "String", {}), ("soDienThoai", "String", {}),
-        ("diaChi", "String", {}), ("noiThanh", "Boolean", {}), ("macDinh", "Boolean", {})]),
+        ("diaChi", "String", {}), ("quanHuyen", "String", {}), ("tinhThanh", "String", {}),
+        ("khuVuc", "M2O:KhuVucGiao:maKhuVuc", {}), ("noiThanh", "Boolean", {}), ("macDinh", "Boolean", {})]),
     ("DanhMuc", [("maDanhMuc", "String", "id")], [("tenDanhMuc", "String", {}), ("thuTu", "Integer", {})]),
     ("ThuongHieu", [("maThuongHieu", "Long", "auto")], [("tenThuongHieu", "String", {}), ("xuatXu", "String", {})]),
     ("SanPham", [("maSanPham", "Long", "auto")], [
         ("tenSanPham", "String", {}), ("model", "String", {}), ("danhMuc", "M2O:DanhMuc:maDanhMuc", {}),
         ("thuongHieu", "M2O:ThuongHieu:maThuongHieu", {}), ("giaBan", "Long", {}), ("giaNiemYet", "Long", {}),
         ("thoiHanBaoHanh", "Integer", {}), ("canLapDat", "Boolean", {}), ("moTa", "TEXT", {}), ("anh", "String", {}),
-        ("trangThai", "TrangThaiSanPham", {}), ("ngayTao", "LocalDateTime", {}), ("tonToiThieu", "Integer", {}),
+        ("nhanNangLuong", "String", {}), ("trangThai", "TrangThaiSanPham", {}), ("ngayTao", "LocalDateTime", {}), ("tonToiThieu", "Integer", {}),
         ("thongSo", "O2M:ThongSoKyThuat:sanPham", {})]),
     ("ThongSoKyThuat", [("maThongSo", "Long", "auto")], [
         ("sanPham", "M2O:SanPham:maSanPham", {}), ("tenThongSo", "String", {}), ("giaTri", "String", {})]),
@@ -71,6 +77,7 @@ E = [
         ("mucGiam", "Long", {}), ("giamToiDa", "Long", {}), ("donToiThieu", "Long", {}), ("quaTang", "String", {}),
         ("ngayBatDau", "LocalDate", {}), ("ngayKetThuc", "LocalDate", {}), ("soLuotToiDa", "Integer", {}),
         ("soLuotDaDung", "Integer", {}), ("trangThai", "TrangThaiKhuyenMai", {}), ("nguoiTao", "M2O:NhanVien:maNguoiTao", {}),
+        ("thuongHieu", "M2O:ThuongHieu:maThuongHieu", {}),
         ("sanPham", "M2M:SanPham:KhuyenMaiSanPham:maKhuyenMai:maSanPham", {})]),
     ("DonHang", [("maDonHang", "Long", "auto")], [
         ("khachHang", "M2O:KhachHang:maKhachHang", {}), ("hoTenNguoiNhan", "String", {}), ("soDienThoaiNhan", "String", {}),
@@ -165,6 +172,11 @@ E = [
     ("ChiTietDieuChinh", [("maChiTietDieuChinh", "Long", "auto")], [
         ("phieuDieuChinh", "M2O:PhieuDieuChinh:maPhieuDieuChinh", {}), ("serial", "M2O:SanPhamSerial:soSerial", {}),
         ("thaoTac", "ThaoTacDieuChinh", {})]),
+    ("YeuThich", [("khachHang", "M2O:KhachHang:maKhachHang", "idrel"), ("sanPham", "M2O:SanPham:maSanPham", "idrel")], [
+        ("ngayThem", "LocalDateTime", {})]),
+    ("LanDongY", [("maLanDongY", "Long", "auto")], [
+        ("mucDich", "MucDichDongY", {}), ("khachHang", "M2O:KhachHang:maKhachHang", {}), ("donHang", "M2O:DonHang:maDonHang", {}),
+        ("thoiDiem", "LocalDateTime", {})]),
 ]
 
 ID_TYPES = {"Long": "Long", "String": "String"}

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.huit.pttk.diengiadung.khodulieu.khach.KhachHangTruyVanKhach;
 import vn.edu.huit.pttk.diengiadung.khodulieu.khach.KhuyenMaiTruyVanKhach;
 import vn.edu.huit.pttk.diengiadung.khodulieu.khach.TonKhoTruyVanKhach;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
@@ -29,10 +30,12 @@ public class GiaBUS {
 
     private final KhuyenMaiTruyVanKhach khuyenMaiTV;
     private final TonKhoTruyVanKhach tonKhoTV;
+    private final KhachHangTruyVanKhach khachTV;
 
-    public GiaBUS(KhuyenMaiTruyVanKhach khuyenMaiTV, TonKhoTruyVanKhach tonKhoTV) {
+    public GiaBUS(KhuyenMaiTruyVanKhach khuyenMaiTV, TonKhoTruyVanKhach tonKhoTV, KhachHangTruyVanKhach khachTV) {
         this.khuyenMaiTV = khuyenMaiTV;
         this.tonKhoTV = tonKhoTV;
+        this.khachTV = khachTV;
     }
 
     public static String anhCua(SanPham sp) {
@@ -102,14 +105,24 @@ public class GiaBUS {
     @Transactional(readOnly = true)
     public List<TheSanPham> dongThe(Collection<SanPham> dsSanPham) {
         Map<Long, KhuyenMai> km = khuyenMaiDangApDung(dsSanPham);
-        Map<Long, Integer> ton = tonKhaDung(dsSanPham.stream().map(SanPham::getMaSanPham).toList());
+        List<Long> dsMa = dsSanPham.stream().map(SanPham::getMaSanPham).toList();
+        Map<Long, Integer> ton = tonKhaDung(dsMa);
+        Map<Long, Object[]> sao = new HashMap<>();
+        if (!dsMa.isEmpty()) {
+            for (Object[] dong : khachTV.tongSao(dsMa)) {
+                sao.put((Long) dong[0], dong);
+            }
+        }
         List<TheSanPham> ds = new ArrayList<>();
         for (SanPham sp : dsSanPham) {
             KhuyenMai k = km.get(sp.getMaSanPham());
             long giam = k == null || sp.getGiaBan() == null ? 0 : giamMoiChiec(k, sp.getGiaBan());
             sp.getThuongHieu().getTenThuongHieu();
             sp.getDanhMuc().getTenDanhMuc();
-            ds.add(new TheSanPham(sp, giam, k, ton.getOrDefault(sp.getMaSanPham(), 0)));
+            Object[] s = sao.get(sp.getMaSanPham());
+            double diem = s == null ? 0 : ((Number) s[1]).doubleValue();
+            long so = s == null ? 0 : ((Number) s[2]).longValue();
+            ds.add(new TheSanPham(sp, giam, k, ton.getOrDefault(sp.getMaSanPham(), 0), diem, so));
         }
         return ds;
     }
@@ -137,6 +150,30 @@ public class GiaBUS {
             throw new LoiNghiepVu("Mã này áp cho đơn từ " + DinhDangTien.tien(km.getDonToiThieu()) + " trở lên.");
         }
         return km;
+    }
+
+    public static boolean maApChoSanPham(KhuyenMai ma, SanPham sp) {
+        if (ma.getThuongHieu() != null && (sp.getThuongHieu() == null
+                || !ma.getThuongHieu().getMaThuongHieu().equals(sp.getThuongHieu().getMaThuongHieu()))) {
+            return false;
+        }
+        return ma.getSanPham().isEmpty() || ma.getSanPham().stream().anyMatch(x -> x.getMaSanPham().equals(sp.getMaSanPham()));
+    }
+
+    public static String phamViMa(KhuyenMai ma) {
+        boolean theoHieu = ma.getThuongHieu() != null;
+        boolean theoMau = !ma.getSanPham().isEmpty();
+        if (!theoHieu && !theoMau) {
+            return "mọi mẫu máy";
+        }
+        StringBuilder sb = new StringBuilder();
+        if (theoMau) {
+            sb.append(ma.getSanPham().size()).append(" mẫu máy chọn sẵn");
+        }
+        if (theoHieu) {
+            sb.append(theoMau ? " của thương hiệu " : "các mẫu máy thương hiệu ").append(ma.getThuongHieu().getTenThuongHieu());
+        }
+        return sb.toString();
     }
 
     public static long phiLapDat(boolean coLap, long giaTriSauGiam) {

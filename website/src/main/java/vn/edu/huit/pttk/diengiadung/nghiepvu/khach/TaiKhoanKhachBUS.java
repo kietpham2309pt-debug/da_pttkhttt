@@ -9,9 +9,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.huit.pttk.diengiadung.khodulieu.DanhGiaDAO;
 import vn.edu.huit.pttk.diengiadung.khodulieu.DiaChiGiaoHangDAO;
+import vn.edu.huit.pttk.diengiadung.khodulieu.KhuVucGiaoDAO;
 import vn.edu.huit.pttk.diengiadung.khodulieu.TaiKhoanDAO;
 import vn.edu.huit.pttk.diengiadung.khodulieu.VaiTroDAO;
 import vn.edu.huit.pttk.diengiadung.khodulieu.khach.DonHangTruyVanKhach;
+import vn.edu.huit.pttk.diengiadung.khodulieu.khach.DongYTruyVanKhach;
 import vn.edu.huit.pttk.diengiadung.khodulieu.khach.KhachHangTruyVanKhach;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.thucthe.ChiTietDonHang;
@@ -19,6 +21,9 @@ import vn.edu.huit.pttk.diengiadung.thucthe.DanhGia;
 import vn.edu.huit.pttk.diengiadung.thucthe.DiaChiGiaoHang;
 import vn.edu.huit.pttk.diengiadung.thucthe.DonHang;
 import vn.edu.huit.pttk.diengiadung.thucthe.KhachHang;
+import vn.edu.huit.pttk.diengiadung.thucthe.KhuVucGiao;
+import vn.edu.huit.pttk.diengiadung.thucthe.LanDongY;
+import vn.edu.huit.pttk.diengiadung.thucthe.MucDichDongY;
 import vn.edu.huit.pttk.diengiadung.thucthe.TaiKhoan;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiDonHang;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiTaiKhoan;
@@ -34,9 +39,14 @@ public class TaiKhoanKhachBUS {
     private final DanhGiaDAO danhGiaDAO;
     private final DonHangTruyVanKhach donHangTV;
     private final PasswordEncoder maHoa;
+    private final KhuVucGiaoDAO khuVucDAO;
+    private final DongYTruyVanKhach dongYTV;
 
     public TaiKhoanKhachBUS(TaiKhoanDAO taiKhoanDAO, VaiTroDAO vaiTroDAO, KhachHangTruyVanKhach khachTV, DiaChiGiaoHangDAO diaChiDAO,
-                            DanhGiaDAO danhGiaDAO, DonHangTruyVanKhach donHangTV, PasswordEncoder maHoa) {
+                            DanhGiaDAO danhGiaDAO, DonHangTruyVanKhach donHangTV, PasswordEncoder maHoa, KhuVucGiaoDAO khuVucDAO,
+                            DongYTruyVanKhach dongYTV) {
+        this.khuVucDAO = khuVucDAO;
+        this.dongYTV = dongYTV;
         this.taiKhoanDAO = taiKhoanDAO;
         this.vaiTroDAO = vaiTroDAO;
         this.khachTV = khachTV;
@@ -75,7 +85,17 @@ public class TaiKhoanKhachBUS {
         kh.setNgayDangKy(LocalDateTime.now());
         kh.setTaiKhoan(tk);
         khachTV.save(kh);
+        LanDongY dy = new LanDongY();
+        dy.setMucDich(MucDichDongY.DIEU_KHOAN_BAO_MAT);
+        dy.setKhachHang(kh);
+        dy.setThoiDiem(kh.getNgayDangKy());
+        dongYTV.save(dy);
         return loi;
+    }
+
+    @Transactional(readOnly = true)
+    public List<LanDongY> lanDongY(KhachHang kh) {
+        return dongYTV.cuaKhach(kh.getMaKhachHang());
     }
 
     @Transactional
@@ -114,15 +134,26 @@ public class TaiKhoanKhachBUS {
     }
 
     @Transactional
-    public void luuDiaChi(KhachHang kh, Long maDiaChi, String hoTen, String soDienThoai, String diaChi, Boolean noiThanh, boolean macDinh) {
+    public void luuDiaChi(KhachHang kh, Long maDiaChi, String hoTen, String soDienThoai, String diaChi, String quanHuyen, String tinhThanh,
+                          String maKhuVuc, boolean macDinh) {
         if (hoTen == null || hoTen.trim().length() < 2 || hoTen.trim().length() > 60) {
             throw new LoiNghiepVu("Họ tên người nhận cần từ 2 tới 60 ký tự.");
         }
         if (soDienThoai == null || !soDienThoai.trim().matches("^0\\d{9}$")) {
             throw new LoiNghiepVu("Số điện thoại gồm 10 chữ số và bắt đầu bằng số 0.");
         }
-        if (diaChi == null || diaChi.isBlank() || diaChi.trim().length() > 255) {
-            throw new LoiNghiepVu("Địa chỉ không được để trống và không dài quá 255 ký tự.");
+        if (diaChi == null || diaChi.isBlank() || diaChi.trim().length() > 160) {
+            throw new LoiNghiepVu("Địa chỉ cụ thể (số nhà, đường, phường xã) không được để trống và không dài quá 160 ký tự.");
+        }
+        if (quanHuyen == null || quanHuyen.isBlank() || quanHuyen.trim().length() > 60) {
+            throw new LoiNghiepVu("Quận, huyện không được để trống và không dài quá 60 ký tự.");
+        }
+        if (tinhThanh == null || tinhThanh.isBlank() || tinhThanh.trim().length() > 60) {
+            throw new LoiNghiepVu("Tỉnh, thành phố không được để trống và không dài quá 60 ký tự.");
+        }
+        KhuVucGiao khuVuc = maKhuVuc == null ? null : khuVucDAO.findById(maKhuVuc).orElse(null);
+        if (khuVuc == null) {
+            throw new LoiNghiepVu("Bạn chọn khu vực giao hàng của địa chỉ.");
         }
         DiaChiGiaoHang dc;
         if (maDiaChi == null) {
@@ -136,7 +167,10 @@ public class TaiKhoanKhachBUS {
         dc.setHoTenNguoiNhan(hoTen.trim());
         dc.setSoDienThoai(soDienThoai.trim());
         dc.setDiaChi(diaChi.trim());
-        dc.setNoiThanh(!Boolean.FALSE.equals(noiThanh));
+        dc.setQuanHuyen(quanHuyen.trim());
+        dc.setTinhThanh(tinhThanh.trim());
+        dc.setKhuVuc(khuVuc);
+        dc.setNoiThanh(Boolean.TRUE.equals(khuVuc.getNoiThanh()));
         dc.setMacDinh(laMacDinh);
         if (laMacDinh) {
             for (DiaChiGiaoHang khac : tatCa) {

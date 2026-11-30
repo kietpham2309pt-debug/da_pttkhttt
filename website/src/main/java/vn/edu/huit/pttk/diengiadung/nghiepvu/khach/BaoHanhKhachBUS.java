@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.edu.huit.pttk.diengiadung.khodulieu.khach.HauMaiTruyVanKhach;
 import vn.edu.huit.pttk.diengiadung.khodulieu.khach.TonKhoTruyVanKhach;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.g5.BaoHanhBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.PhieuBaoHanh;
 import vn.edu.huit.pttk.diengiadung.thucthe.SanPhamSerial;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiSerial;
@@ -59,13 +60,18 @@ public class BaoHanhKhachBUS {
     private KetQuaBaoHanh dong(SanPhamSerial may) {
         int thang = may.getSanPham().getThoiHanBaoHanh() == null ? 0 : may.getSanPham().getThoiHanBaoHanh();
         LocalDate ngayBan = may.getNgayBan().toLocalDate();
-        LocalDate han = ngayBan.plusMonths(thang);
+        LocalDate hanGoc = ngayBan.plusMonths(thang);
         List<PhieuBaoHanh> phieu = hauMaiTV.phieuBaoHanh(may.getSoSerial());
+        long oHang = BaoHanhBUS.soNgayOHang(phieu);
+        LocalDate han = hanGoc.plusDays(oHang);
         Long maDon = may.getDonHangBan() == null ? null : may.getDonHangBan().getMaDonHang();
         boolean daTraLai = may.getTrangThai() != TrangThaiSerial.DA_BAN && may.getTrangThai() != TrangThaiSerial.DANG_BAO_HANH;
-        return new KetQuaBaoHanh(may.getSoSerial(), may.getSanPham().getTenSanPham(), may.getSanPham().getModel(),
+        KetQuaBaoHanh kq = new KetQuaBaoHanh(may.getSoSerial(), may.getSanPham().getTenSanPham(), may.getSanPham().getModel(),
                 may.getSanPham().getThuongHieu().getTenThuongHieu(), maDon, ngayBan, thang, han,
                 !daTraLai && !LocalDate.now().isAfter(han), daTraLai, may.getTrangThai().getNhan(), phieu);
+        kq.hanGoc = hanGoc;
+        kq.soNgayOHang = oHang;
+        return kq;
     }
 
     public static class KetQuaBaoHanh {
@@ -82,6 +88,16 @@ public class BaoHanhKhachBUS {
         private final boolean daTraLai;
         private final String trangThaiMay;
         private final List<PhieuBaoHanh> phieu;
+        private LocalDate hanGoc;
+        private long soNgayOHang;
+
+        public LocalDate getHanGoc() {
+            return hanGoc;
+        }
+
+        public long getSoNgayOHang() {
+            return soNgayOHang;
+        }
 
         public KetQuaBaoHanh(String soSerial, String tenSanPham, String model, String thuongHieu, Long maDon, LocalDate ngayBan,
                              int thoiHanThang, LocalDate hanBaoHanh, boolean conHan, boolean daTraLai, String trangThaiMay,

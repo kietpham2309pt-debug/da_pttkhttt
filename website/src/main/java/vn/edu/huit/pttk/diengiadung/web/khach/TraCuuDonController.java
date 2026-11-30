@@ -17,6 +17,7 @@ import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.DonHangKhachBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.PhienKhach;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.QuyenDonKhach;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.ThongTinDon;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.TuHuyDonQuaHan;
 
 @Controller
 public class TraCuuDonController {
@@ -24,8 +25,10 @@ public class TraCuuDonController {
     private final DonHangKhachBUS donHangKhachBUS;
     private final PhienKhach phien;
     private final QuyenDonKhach quyen;
+    private final TuHuyDonQuaHan tuHuy;
 
-    public TraCuuDonController(DonHangKhachBUS donHangKhachBUS, PhienKhach phien, QuyenDonKhach quyen) {
+    public TraCuuDonController(DonHangKhachBUS donHangKhachBUS, PhienKhach phien, QuyenDonKhach quyen, TuHuyDonQuaHan tuHuy) {
+        this.tuHuy = tuHuy;
         this.donHangKhachBUS = donHangKhachBUS;
         this.phien = phien;
         this.quyen = quyen;
@@ -99,6 +102,7 @@ public class TraCuuDonController {
         }
         model.addAttribute("tt", tt);
         model.addAttribute("don", tt.getDon());
+        model.addAttribute("hanThanhToan", tuHuy.hanThanhToan(tt.getDon()));
         return "khach/chi-tiet-don";
     }
 

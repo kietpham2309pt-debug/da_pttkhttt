@@ -9,13 +9,15 @@ import vn.edu.huit.pttk.diengiadung.thucthe.PhuongThucThanhToan;
 
 public class PhieuDatHang implements Serializable {
 
+    public static final String KHU_VUC_NOI_THANH = "NOI_THANH";
+
     private String hoTen;
     private String soDienThoai;
     private String email;
     private String tinhThanh;
     private String quanHuyen;
     private String diaChi;
-    private Boolean noiThanh = Boolean.TRUE;
+    private String khuVuc = KHU_VUC_NOI_THANH;
     private String ghiChu;
     private String phuongThuc = PhuongThucThanhToan.TIEN_MAT_KHI_NHAN.name();
     private String maGiamGia;
@@ -41,9 +43,13 @@ public class PhieuDatHang implements Serializable {
         if (maDiaChi == null) {
             if (trong(tinhThanh)) {
                 loi.put("tinhThanh", "Bạn chưa nhập tỉnh hoặc thành phố.");
+            } else if (tinhThanh.trim().length() > 60) {
+                loi.put("tinhThanh", "Tỉnh, thành phố dài quá 60 ký tự.");
             }
             if (trong(quanHuyen)) {
                 loi.put("quanHuyen", "Bạn chưa nhập quận hoặc huyện.");
+            } else if (quanHuyen.trim().length() > 60) {
+                loi.put("quanHuyen", "Quận, huyện dài quá 60 ký tự.");
             }
             if (trong(diaChi)) {
                 loi.put("diaChi", "Bạn chưa nhập địa chỉ.");
@@ -51,8 +57,8 @@ public class PhieuDatHang implements Serializable {
                 loi.put("diaChi", "Địa chỉ dài quá 160 ký tự.");
             }
         }
-        if (noiThanh == null) {
-            loi.put("noiThanh", "Bạn chưa chọn khu vực giao hàng.");
+        if (trong(khuVuc)) {
+            loi.put("khuVuc", "Bạn chưa chọn khu vực giao hàng.");
         }
         if (ghiChu != null && ghiChu.length() > 300) {
             loi.put("ghiChu", "Ghi chú dài quá 300 ký tự.");
@@ -66,10 +72,20 @@ public class PhieuDatHang implements Serializable {
     }
 
     public String diaChiDayDu() {
-        if (maDiaChi != null || trong(tinhThanh)) {
-            return diaChi == null ? "" : diaChi.trim();
+        return ghepDiaChi(diaChi, quanHuyen, tinhThanh);
+    }
+
+    public static String ghepDiaChi(String diaChi, String quanHuyen, String tinhThanh) {
+        StringBuilder sb = new StringBuilder(diaChi == null ? "" : diaChi.trim());
+        for (String phan : new String[]{quanHuyen, tinhThanh}) {
+            if (!trong(phan)) {
+                if (sb.length() > 0) {
+                    sb.append(", ");
+                }
+                sb.append(phan.trim());
+            }
         }
-        return diaChi.trim() + ", " + quanHuyen.trim() + ", " + tinhThanh.trim();
+        return sb.toString();
     }
 
     private static boolean trong(String s) {
@@ -124,12 +140,12 @@ public class PhieuDatHang implements Serializable {
         this.diaChi = diaChi;
     }
 
-    public Boolean getNoiThanh() {
-        return noiThanh;
+    public String getKhuVuc() {
+        return khuVuc;
     }
 
-    public void setNoiThanh(Boolean noiThanh) {
-        this.noiThanh = noiThanh;
+    public void setKhuVuc(String khuVuc) {
+        this.khuVuc = khuVuc;
     }
 
     public String getGhiChu() {

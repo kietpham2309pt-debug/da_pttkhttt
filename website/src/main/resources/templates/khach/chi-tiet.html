@@ -37,6 +37,11 @@
                     <p class="ct__hieu" th:text="${t.hieu}">Hãng</p>
                     <h1 class="ct__ten" th:text="${t.ten}">Tên</h1>
                     <p class="chu-phu">Model: <span th:text="${sp.model}">model</span></p>
+                    <p class="ct__sao sp__sao" th:if="${t.coDanhGia}">
+                        <span class="sp__sao-nen" aria-hidden="true">★★★★★<span class="sp__sao-day" th:style="|width:${t.phanTramSao}%|">★★★★★</span></span>
+                        <b th:text="${t.diemHienThi}">4,5</b>
+                        <a href="#tab-danh-gia" th:text="|${t.soDanhGia} đánh giá|">2 đánh giá</a>
+                    </p>
                     <div class="ct__gia" th:if="${t.giaBan != null}">
                         <b th:text="${@dd.tien(t.giaHienTai)}">0 ₫</b>
                         <del th:if="${t.giaGach != null}" th:text="${@dd.tien(t.giaGach)}">0 ₫</del>
@@ -49,6 +54,7 @@
                     </p>
                     <ul class="ct__noi-bat">
                         <li th:text="|Bảo hành chính hãng ${sp.thoiHanBaoHanh} tháng|">Bảo hành</li>
+                        <li th:if="${sp.nhanNangLuong != null}">Nhãn năng lượng: <b th:text="${sp.nhanNangLuong}">5 sao</b></li>
                         <li th:if="${sp.canLapDat}">Máy cần lắp đặt: miễn phí lắp nội thành cho đơn từ 5.000.000 ₫, đơn nhỏ hơn thu 250.000 ₫</li>
                         <li th:unless="${sp.canLapDat}">Không cần lắp đặt, dùng ngay khi nhận</li>
                         <li th:if="${t.khuyenMai != null}">
@@ -83,6 +89,14 @@
                         </form>
                         <a class="nut nut--nho" href="/so-sanh" th:if="${!dangSoSanh.isEmpty()}" th:text="|Xem so sánh (${dangSoSanh.size()})|">Xem so sánh</a>
                     </div>
+                    <form class="ct__yeu-thich" method="post" th:action="@{/yeu-thich/{m}(m=${t.ma})}" sec:authorize="!isAuthenticated() or hasRole('KHACH_HANG')"
+                          th:with="daThich=${dsYeuThich.contains(t.ma)}">
+                        <input type="hidden" name="ve" th:value="|/san-pham/${t.ma}|">
+                        <button type="submit" class="nut-chu" th:classappend="${daThich} ? 'dang-chon'" th:attr="aria-pressed=${daThich}">
+                            <svg th:replace="~{khach/manh :: icTim}"></svg>
+                            <span th:text="${daThich} ? 'Đã có trong danh sách yêu thích (bấm để bỏ)' : 'Thêm vào danh sách yêu thích'">Thêm vào danh sách yêu thích</span>
+                        </button>
+                    </form>
 
                     <ul class="cam-ket">
                         <li>
@@ -123,6 +137,7 @@
                     <tr><th scope="row">Nhóm hàng</th><td th:text="${sp.danhMuc.tenDanhMuc}">Nhóm</td></tr>
                     <tr><th scope="row">Model</th><td th:text="${sp.model}">Model</td></tr>
                     <tr th:each="ts : ${ct.thongSo}"><th scope="row" th:text="${ts.tenThongSo}">Tên</th><td th:text="${ts.giaTri}">Giá trị</td></tr>
+                    <tr th:if="${sp.nhanNangLuong != null}"><th scope="row">Nhãn năng lượng</th><td th:text="${sp.nhanNangLuong}">5 sao</td></tr>
                     <tr><th scope="row">Bảo hành</th><td th:text="|${sp.thoiHanBaoHanh} tháng chính hãng|">Bảo hành</td></tr>
                     <tr><th scope="row">Cần lắp đặt</th><td th:text="${sp.canLapDat} ? 'Có' : 'Không'">Có</td></tr>
                     </tbody>
@@ -156,5 +171,6 @@
     </section>
 </main>
 <th:block th:replace="~{layout/khung :: chanTrang}"></th:block>
+<script src="/js/gio-hang-bay.js"></script>
 </body>
 </html>

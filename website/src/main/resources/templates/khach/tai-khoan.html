@@ -28,8 +28,21 @@
                         <div class="kh-dong-nut">
                             <button type="submit" class="nut nut--dac">Lưu hồ sơ</button>
                             <a class="nut" href="/doi-mat-khau">Đổi mật khẩu</a>
+                            <a class="nut" href="/yeu-thich">Sản phẩm yêu thích</a>
                         </div>
                     </form>
+                    <div class="kh-the">
+                        <h2>Các lần đồng ý của bạn</h2>
+                        <p class="chu-phu" th:if="${dsDongY.isEmpty()}">Chưa có lần đồng ý nào được ghi.</p>
+                        <ul class="kh-dong-y" th:unless="${dsDongY.isEmpty()}">
+                            <li th:each="dy : ${dsDongY}">
+                                <b th:text="${dy.mucDich.nhan}">Mục đích</b><br>
+                                <span th:text="${@dd.ngayGio(dy.thoiDiem)}">ngày</span>
+                                <th:block th:if="${dy.donHang != null}"> · đơn <span th:text="${@dd.maDon(dy.donHang.maDonHang)}">DH</span></th:block>
+                                <th:block th:if="${dy.donHang == null}"> · lúc đăng ký tài khoản</th:block>
+                            </li>
+                        </ul>
+                    </div>
                     <form class="kh-the" method="post" th:action="@{/dang-xuat}">
                         <h2>Phiên đăng nhập</h2>
                         <button type="submit" class="nut">Đăng xuất</button>
@@ -43,43 +56,58 @@
                         <div class="kh-dg" th:each="dc : ${soDiaChi}">
                             <b th:text="|${dc.hoTenNguoiNhan} · ${dc.soDienThoai}|">Tên</b>
                             <span class="the-nhan the-nhan--ok" th:if="${dc.macDinh}">Mặc định</span>
-                            <p th:text="|${dc.diaChi} (${dc.noiThanh ? 'nội thành' : 'đi tỉnh'})|">Địa chỉ</p>
+                            <p><span th:replace="~{khach/manh :: diaChiSo(${dc})}"></span>
+                                <th:block th:text="|(${dc.khuVuc != null ? dc.khuVuc.tenKhuVuc : (dc.noiThanh ? 'nội thành' : 'đi tỉnh')})|"></th:block></p>
                             <div class="hang-thao-tac">
                                 <a class="nut nut--nho" th:href="@{/tai-khoan(suaDiaChi=${dc.maDiaChi})}">Sửa</a>
                                 <form method="post" th:action="@{/tai-khoan/dia-chi/{m}/mac-dinh(m=${dc.maDiaChi})}" th:unless="${dc.macDinh}">
                                     <button type="submit" class="nut nut--nho">Đặt mặc định</button>
                                 </form>
-                                <form method="post" th:action="@{/tai-khoan/dia-chi/{m}/xoa(m=${dc.maDiaChi})}">
+                                <form method="post" th:action="@{/tai-khoan/dia-chi/{m}/xoa(m=${dc.maDiaChi})}"
+                                      th:data-xac-nhan="|Xoá địa chỉ của ${dc.hoTenNguoiNhan} khỏi sổ địa chỉ?|" onsubmit="return confirm(this.dataset.xacNhan);">
                                     <button type="submit" class="nut nut--nho nut--do">Xoá</button>
                                 </form>
                             </div>
                         </div>
                     </div>
-                    <form class="kh-the" method="post"
+                    <form class="kh-the" method="post" th:with="n=${nhapDiaChi}"
                           th:action="${diaChiSua != null} ? @{/tai-khoan/dia-chi/{m}(m=${diaChiSua.maDiaChi})} : @{/tai-khoan/dia-chi}">
                         <h2 th:text="${diaChiSua != null} ? 'Sửa địa chỉ' : 'Thêm địa chỉ'">Thêm địa chỉ</h2>
                         <div class="o-doi">
                             <div class="o-nhap">
                                 <label for="dcTen">Họ tên người nhận</label>
                                 <input type="text" id="dcTen" name="hoTenNguoiNhan" maxlength="60" required
-                                       th:value="${diaChiSua != null} ? ${diaChiSua.hoTenNguoiNhan} : ${kh.hoTen}">
+                                       th:value="${diaChiSua != null} ? ${diaChiSua.hoTenNguoiNhan} : (${n != null} ? ${n[0]} : ${kh.hoTen})">
                             </div>
                             <div class="o-nhap">
                                 <label for="dcSdt">Số điện thoại</label>
                                 <input id="dcSdt" name="soDienThoai" type="tel" maxlength="10" required
-                                       th:value="${diaChiSua != null} ? ${diaChiSua.soDienThoai} : ${kh.soDienThoai}">
+                                       th:value="${diaChiSua != null} ? ${diaChiSua.soDienThoai} : (${n != null} ? ${n[1]} : ${kh.soDienThoai})">
+                            </div>
+                        </div>
+                        <div class="o-doi">
+                            <div class="o-nhap">
+                                <label for="dcTinh">Tỉnh / Thành phố</label>
+                                <input type="text" id="dcTinh" name="tinhThanh" maxlength="60" required autocomplete="address-level1"
+                                       th:value="${diaChiSua != null} ? ${diaChiSua.tinhThanh} : (${n != null} ? ${n[4]} : '')">
+                            </div>
+                            <div class="o-nhap">
+                                <label for="dcQuan">Quận / Huyện</label>
+                                <input type="text" id="dcQuan" name="quanHuyen" maxlength="60" required autocomplete="address-level2"
+                                       th:value="${diaChiSua != null} ? ${diaChiSua.quanHuyen} : (${n != null} ? ${n[3]} : '')">
                             </div>
                         </div>
                         <div class="o-nhap">
-                            <label for="dcDiaChi">Địa chỉ đầy đủ</label>
-                            <input type="text" id="dcDiaChi" name="diaChi" maxlength="255" required th:value="${diaChiSua != null} ? ${diaChiSua.diaChi} : ''"
-                                   placeholder="Số nhà, đường, phường, quận, tỉnh">
+                            <label for="dcDiaChi">Địa chỉ cụ thể</label>
+                            <input type="text" id="dcDiaChi" name="diaChi" maxlength="160" required autocomplete="street-address"
+                                   th:value="${diaChiSua != null} ? ${diaChiSua.diaChi} : (${n != null} ? ${n[2]} : '')"
+                                   placeholder="Số nhà, tên đường, phường xã">
                         </div>
-                        <div class="o-nhap">
-                            <label for="dcKv">Khu vực</label>
-                            <select id="dcKv" name="noiThanh">
-                                <option value="true" th:selected="${diaChiSua == null or diaChiSua.noiThanh}">Nội thành TP. Hồ Chí Minh</option>
-                                <option value="false" th:selected="${diaChiSua != null and !diaChiSua.noiThanh}">Tỉnh khác</option>
+                        <div class="o-nhap" th:with="kvChon=${diaChiSua != null} ? (${diaChiSua.khuVuc != null} ? ${diaChiSua.khuVuc.maKhuVuc} : (${diaChiSua.noiThanh} ? 'NOI_THANH' : '')) : (${n != null} ? ${n[5]} : 'NOI_THANH')">
+                            <label for="dcKv">Khu vực giao hàng</label>
+                            <select id="dcKv" name="khuVuc" required>
+                                <option value="" th:selected="${kvChon == null or kvChon == ''}">Chọn khu vực</option>
+                                <option th:each="kv : ${dsKhuVuc}" th:value="${kv.maKhuVuc}" th:text="${kv.tenKhuVuc}" th:selected="${kvChon == kv.maKhuVuc}">Khu vực</option>
                             </select>
                         </div>
                         <label class="kh-o-tich">
@@ -112,7 +140,14 @@
                             <td data-nhan="Tổng tiền" th:text="${@dd.tien(d.tongTien)}">0</td>
                             <td data-nhan="Thanh toán" th:text="${d.trangThaiThanhToan.nhan}">TT</td>
                             <td data-nhan="Trạng thái"><span th:replace="~{khach/manh :: nhanDon(${d.trangThai})}"></span></td>
-                            <td><a class="nut nut--nho" th:href="@{/tra-cuu-don/{m}(m=${d.maDonHang})}">Xem</a></td>
+                            <td>
+                                <div class="kh-hang-nut">
+                                    <a class="nut nut--nho" th:href="@{/tra-cuu-don/{m}(m=${d.maDonHang})}">Xem</a>
+                                    <form method="post" th:action="@{/tai-khoan/don/{m}/mua-lai(m=${d.maDonHang})}" th:if="${d.trangThai.name() == 'HOAN_THANH'}">
+                                        <button type="submit" class="nut nut--nho">Mua lại</button>
+                                    </form>
+                                </div>
+                            </td>
                         </tr>
                         </tbody>
                     </table>

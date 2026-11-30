@@ -9,15 +9,18 @@ import java.util.Locale;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.huit.pttk.diengiadung.khodulieu.ThuongHieuDAO;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g12.KhuyenMaiTruyVanG12;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g12.SanPhamTruyVanG12;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.TaiKhoanBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g1.LoiNhapLieu;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.GiaBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.KhuyenMai;
 import vn.edu.huit.pttk.diengiadung.thucthe.KieuGiam;
 import vn.edu.huit.pttk.diengiadung.thucthe.LoaiKhuyenMai;
 import vn.edu.huit.pttk.diengiadung.thucthe.SanPham;
+import vn.edu.huit.pttk.diengiadung.thucthe.ThuongHieu;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiKhuyenMai;
 
 @Service
@@ -33,9 +36,11 @@ public class QuanTriKhuyenMaiBUS {
     private final SanPhamTruyVanG12 sanPhamTruyVan;
     private final QuanTriSanPhamBUS sanPhamBUS;
     private final TaiKhoanBUS taiKhoanBUS;
+    private final ThuongHieuDAO thuongHieuDAO;
 
     public QuanTriKhuyenMaiBUS(KhuyenMaiTruyVanG12 truyVan, SanPhamTruyVanG12 sanPhamTruyVan, QuanTriSanPhamBUS sanPhamBUS,
-                               TaiKhoanBUS taiKhoanBUS) {
+                               TaiKhoanBUS taiKhoanBUS, ThuongHieuDAO thuongHieuDAO) {
+        this.thuongHieuDAO = thuongHieuDAO;
         this.truyVan = truyVan;
         this.sanPhamTruyVan = sanPhamTruyVan;
         this.sanPhamBUS = sanPhamBUS;
@@ -65,7 +70,9 @@ public class QuanTriKhuyenMaiBUS {
     public List<DongKhuyenMai> danhSach() {
         List<DongKhuyenMai> ds = new ArrayList<>();
         for (KhuyenMai km : truyVan.layTatCa()) {
-            ds.add(new DongKhuyenMai(km, nhanTrangThai(km), giaiDoan(km), km.getNguoiTao().getHoTen()));
+            String phamVi = km.getLoai() == LoaiKhuyenMai.MA_GIAM_GIA ? "Áp cho " + GiaBUS.phamViMa(km)
+                    : "Áp cho " + km.getSanPham().size() + " mẫu máy";
+            ds.add(new DongKhuyenMai(km, nhanTrangThai(km), giaiDoan(km), km.getNguoiTao().getHoTen(), phamVi));
         }
         return ds;
     }
@@ -97,6 +104,7 @@ public class QuanTriKhuyenMaiBUS {
         bm.setNgayKetThuc(km.getNgayKetThuc());
         bm.setSoLuotToiDa(km.getSoLuotToiDa());
         bm.setSanPham(km.getSanPham().stream().map(SanPham::getMaSanPham).toList());
+        bm.setThuongHieu(km.getThuongHieu() == null ? null : km.getThuongHieu().getMaThuongHieu());
         return bm;
     }
 
@@ -172,7 +180,25 @@ public class QuanTriKhuyenMaiBUS {
         }
         String maCode = null;
         List<SanPham> sanPham = new ArrayList<>();
+        ThuongHieu thuongHieu = null;
         if (loai == LoaiKhuyenMai.MA_GIAM_GIA) {
+            if (!bm.getSanPham().isEmpty()) {
+                sanPham = sanPhamTruyVan.findAllById(new LinkedHashSet<>(bm.getSanPham()));
+            }
+            if (bm.getThuongHieu() != null) {
+                thuongHieu = thuongHieuDAO.findById(bm.getThuongHieu()).orElse(null);
+                if (thuongHieu == null) {
+                    loi.putIfAbsent("thuongHieu", "Thương hiệu không tồn tại.");
+                } else if (!sanPham.isEmpty()) {
+                    Long maTh = thuongHieu.getMaThuongHieu();
+                    List<String> khac = sanPham.stream().filter(sp -> !sp.getThuongHieu().getMaThuongHieu().equals(maTh))
+                            .map(SanPham::getTenSanPham).toList();
+                    if (!khac.isEmpty()) {
+                        loi.putIfAbsent("sanPham", "Mẫu máy không thuộc thương hiệu đã chọn nên mã không bao giờ áp được: "
+                                + String.join("; ", khac) + ".");
+                    }
+                }
+            }
             maCode = cat(bm.getMaCode()).toUpperCase(Locale.ROOT);
             if (maCode.isEmpty()) {
                 loi.putIfAbsent("maCode", "Nhập mã giảm giá.");
@@ -251,6 +277,7 @@ public class QuanTriKhuyenMaiBUS {
         km.setSoLuotToiDa(bm.getSoLuotToiDa());
         km.getSanPham().clear();
         km.getSanPham().addAll(sanPham);
+        km.setThuongHieu(thuongHieu);
         if (themMoi) {
             km.setSoLuotDaDung(0);
             km.setTrangThai(TrangThaiKhuyenMai.DANG_CHAY);
@@ -310,6 +337,6 @@ public class QuanTriKhuyenMaiBUS {
         return s == null ? "" : s.trim();
     }
 
-    public record DongKhuyenMai(KhuyenMai km, String trangThai, String giaiDoan, String nguoiTao) {
+    public record DongKhuyenMai(KhuyenMai km, String trangThai, String giaiDoan, String nguoiTao, String phamVi) {
     }
 }

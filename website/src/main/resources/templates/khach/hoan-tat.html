@@ -60,6 +60,7 @@
             <div class="kh-the" style="margin-top:18px">
                 <p>Bạn tra cứu đơn bất cứ lúc nào ở mục <a href="/tra-cuu-don" style="color:var(--dong)">Tra cứu đơn</a>
                     bằng số điện thoại <b th:text="${don.soDienThoaiNhan}">SĐT</b> và mã đơn <b th:text="${@dd.maDon(don.maDonHang)}">mã</b>.</p>
+                <p class="goi-y" th:if="${hanThanhToan != null}" th:text="|Đơn chọn thanh toán trực tuyến: nếu chưa thanh toán trước ${@dd.ngayGio(hanThanhToan)} (${soGioTuHuy} giờ sau khi đặt), hệ thống tự huỷ đơn.|">Hạn</p>
                 <p th:if="${tt.phaiCoc}" class="goi-y">Đơn chưa đặt cọc. Bạn thanh toán cọc ngay để giữ đơn; nếu chưa trả, nhân viên sẽ trao đổi khi gọi xác nhận.</p>
             </div>
             <div class="hoa-don__nut">
