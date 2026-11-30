@@ -98,6 +98,7 @@
                             <div><dt>Cách thanh toán</dt><dd th:text="${don.phuongThucThanhToan.nhan}">Cách</dd></div>
                             <div><dt>Thanh toán</dt><dd th:text="${don.trangThaiThanhToan.nhan}">TT</dd></div>
                         </dl>
+                        <p class="goi-y" th:if="${hanThanhToan != null}" th:text="|Đơn chọn thanh toán trực tuyến: nếu chưa thanh toán trước ${@dd.ngayGio(hanThanhToan)} (${soGioTuHuy} giờ sau khi đặt), hệ thống tự huỷ đơn.|">Hạn</p>
                         <div class="kh-dong-nut">
                             <a class="nut nut--dac" th:if="${tt.coTheThanhToan}" th:href="@{/thanh-toan/{m}(m=${don.maDonHang})}">Thanh toán ngay</a>
                         </div>

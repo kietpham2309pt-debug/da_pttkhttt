@@ -30,6 +30,7 @@
                 <div class="thong-bao thong-bao--loi" role="alert" th:if="${param.tamKhoa}">Sai mật khẩu 5 lần liên tiếp, tài khoản tạm khoá 15 phút.</div>
                 <div class="thong-bao thong-bao--loi" role="alert" th:if="${param.daKhoa}">Tài khoản đã bị khoá, liên hệ cửa hàng.</div>
                 <div class="thong-bao thong-bao--ok" role="status" th:if="${param.daDangKy}">Đăng ký xong, mời bạn đăng nhập.</div>
+                <div class="thong-bao" role="status" th:if="${param.yeuThich}">Mời bạn đăng nhập tài khoản khách hàng để lưu sản phẩm yêu thích. Chưa có tài khoản? <a href="/dang-ky">Đăng ký</a></div>
                 <form th:action="@{/dang-nhap}" method="post">
                     <input type="hidden" name="tiep" th:value="${param.tiep}">
                     <div class="o-nhap">

@@ -20,6 +20,14 @@ public class DiaChiGiaoHang {
 
     private String diaChi;
 
+    private String quanHuyen;
+
+    private String tinhThanh;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "maKhuVuc")
+    private KhuVucGiao khuVuc;
+
     private Boolean noiThanh;
 
     private Boolean macDinh;
@@ -62,6 +70,30 @@ public class DiaChiGiaoHang {
 
     public void setDiaChi(String diaChi) {
         this.diaChi = diaChi;
+    }
+
+    public String getQuanHuyen() {
+        return quanHuyen;
+    }
+
+    public void setQuanHuyen(String quanHuyen) {
+        this.quanHuyen = quanHuyen;
+    }
+
+    public String getTinhThanh() {
+        return tinhThanh;
+    }
+
+    public void setTinhThanh(String tinhThanh) {
+        this.tinhThanh = tinhThanh;
+    }
+
+    public KhuVucGiao getKhuVuc() {
+        return khuVuc;
+    }
+
+    public void setKhuVuc(KhuVucGiao khuVuc) {
+        this.khuVuc = khuVuc;
     }
 
     public Boolean getNoiThanh() {

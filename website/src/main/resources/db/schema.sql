@@ -48,16 +48,32 @@ CREATE TABLE IF NOT EXISTS KhachHang (
     CONSTRAINT fk_KhachHang_TaiKhoan FOREIGN KEY (maTaiKhoan) REFERENCES TaiKhoan (maTaiKhoan)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS KhuVucGiao (
+    maKhuVuc VARCHAR(20) NOT NULL,
+    tenKhuVuc VARCHAR(80) NOT NULL,
+    moTa VARCHAR(255) NULL,
+    noiThanh BIT(1) NOT NULL DEFAULT b'0',
+    phiGiao BIGINT NOT NULL DEFAULT 0,
+    mienPhiTu BIGINT NULL,
+    thuTu INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (maKhuVuc),
+    CONSTRAINT ck_KhuVucGiao_phi CHECK (phiGiao >= 0 AND (mienPhiTu IS NULL OR mienPhiTu > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS DiaChiGiaoHang (
     maDiaChi BIGINT NOT NULL AUTO_INCREMENT,
     maKhachHang BIGINT NOT NULL,
     hoTenNguoiNhan VARCHAR(100) NOT NULL,
     soDienThoai VARCHAR(15) NOT NULL,
     diaChi VARCHAR(255) NOT NULL,
+    quanHuyen VARCHAR(60) NULL,
+    tinhThanh VARCHAR(60) NULL,
+    maKhuVuc VARCHAR(20) NULL,
     noiThanh BIT(1) NOT NULL DEFAULT b'1',
     macDinh BIT(1) NOT NULL DEFAULT b'0',
     PRIMARY KEY (maDiaChi),
-    CONSTRAINT fk_DiaChi_KhachHang FOREIGN KEY (maKhachHang) REFERENCES KhachHang (maKhachHang)
+    CONSTRAINT fk_DiaChi_KhachHang FOREIGN KEY (maKhachHang) REFERENCES KhachHang (maKhachHang),
+    CONSTRAINT fk_DiaChi_KhuVuc FOREIGN KEY (maKhuVuc) REFERENCES KhuVucGiao (maKhuVuc)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS DanhMuc (
@@ -88,6 +104,7 @@ CREATE TABLE IF NOT EXISTS SanPham (
     canLapDat BIT(1) NOT NULL DEFAULT b'0',
     moTa TEXT NULL,
     anh VARCHAR(255) NULL,
+    nhanNangLuong VARCHAR(60) NULL,
     trangThai VARCHAR(20) NOT NULL DEFAULT 'CHUA_MO_BAN',
     ngayTao DATETIME NOT NULL,
     PRIMARY KEY (maSanPham),
@@ -138,9 +155,11 @@ CREATE TABLE IF NOT EXISTS KhuyenMai (
     soLuotDaDung INT NOT NULL DEFAULT 0,
     trangThai VARCHAR(15) NOT NULL DEFAULT 'DANG_CHAY',
     maNguoiTao BIGINT NOT NULL,
+    maThuongHieu BIGINT NULL,
     PRIMARY KEY (maKhuyenMai),
     UNIQUE KEY uq_KhuyenMai_maCode (maCode),
     CONSTRAINT fk_KhuyenMai_NhanVien FOREIGN KEY (maNguoiTao) REFERENCES NhanVien (maNhanVien),
+    CONSTRAINT fk_KhuyenMai_ThuongHieu FOREIGN KEY (maThuongHieu) REFERENCES ThuongHieu (maThuongHieu),
     CONSTRAINT ck_KhuyenMai_loai CHECK (loai IN ('GIAM_THEO_SAN_PHAM','MA_GIAM_GIA')),
     CONSTRAINT ck_KhuyenMai_kieu CHECK (kieuGiam IN ('PHAN_TRAM','SO_TIEN')),
     CONSTRAINT ck_KhuyenMai_trangThai CHECK (trangThai IN ('DANG_CHAY','TAM_DUNG')),
@@ -457,4 +476,27 @@ CREATE TABLE IF NOT EXISTS PhieuBaoHanh (
     CONSTRAINT fk_BaoHanh_NhanVien FOREIGN KEY (maNhanVien) REFERENCES NhanVien (maNhanVien),
     CONSTRAINT ck_BaoHanh_trangThai CHECK (trangThai IN ('DA_TIEP_NHAN','DA_GUI_HANG','DA_NHAN_VE','DA_TRA_KHACH')),
     CONSTRAINT ck_BaoHanh_lanThu CHECK (lanThu >= 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS YeuThich (
+    maKhachHang BIGINT NOT NULL,
+    maSanPham BIGINT NOT NULL,
+    ngayThem DATETIME NOT NULL,
+    PRIMARY KEY (maKhachHang, maSanPham),
+    CONSTRAINT fk_YeuThich_KhachHang FOREIGN KEY (maKhachHang) REFERENCES KhachHang (maKhachHang),
+    CONSTRAINT fk_YeuThich_SanPham FOREIGN KEY (maSanPham) REFERENCES SanPham (maSanPham)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS LanDongY (
+    maLanDongY BIGINT NOT NULL AUTO_INCREMENT,
+    mucDich VARCHAR(30) NOT NULL,
+    maKhachHang BIGINT NULL,
+    maDonHang BIGINT NULL,
+    thoiDiem DATETIME NOT NULL,
+    PRIMARY KEY (maLanDongY),
+    KEY ix_LanDongY_khach (maKhachHang),
+    CONSTRAINT fk_LanDongY_KhachHang FOREIGN KEY (maKhachHang) REFERENCES KhachHang (maKhachHang),
+    CONSTRAINT fk_LanDongY_DonHang FOREIGN KEY (maDonHang) REFERENCES DonHang (maDonHang),
+    CONSTRAINT ck_LanDongY_mucDich CHECK (mucDich IN ('DIEU_KHOAN_BAO_MAT','DIEU_KIEN_GIAO_DICH','XU_LY_DU_LIEU','NHAN_TIN_KHUYEN_MAI')),
+    CONSTRAINT ck_LanDongY_chu CHECK (maKhachHang IS NOT NULL OR maDonHang IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

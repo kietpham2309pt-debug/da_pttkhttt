@@ -102,8 +102,18 @@
                                     <span class="loi-nhap" th:if="${loiO['ngayKetThuc']}" th:text="${loiO['ngayKetThuc']}"></span>
                                 </div>
                             </div>
+                            <div class="o-nhap" id="oThuongHieu">
+                                <label for="thuongHieu">Thương hiệu áp dụng của mã</label>
+                                <select id="thuongHieu" name="thuongHieu" th:disabled="${khoaKhac}">
+                                    <option value="">Mọi thương hiệu</option>
+                                    <option th:each="th : ${dsThuongHieu}" th:value="${th.maThuongHieu}" th:text="${th.tenThuongHieu}"
+                                            th:selected="${bm.thuongHieu == th.maThuongHieu}">Hãng</option>
+                                </select>
+                                <span class="goi-y">Mã chỉ giảm trên tiền các mẫu máy thuộc phạm vi; để trống cả thương hiệu và sản phẩm thì mã áp cho cả đơn.</span>
+                                <span class="loi-nhap" th:if="${loiO['thuongHieu']}" th:text="${loiO['thuongHieu']}"></span>
+                            </div>
                             <div class="o-nhap" id="oSanPham">
-                                <label>Sản phẩm áp dụng</label>
+                                <label id="nhanSanPham">Sản phẩm áp dụng</label>
                                 <div class="ds-tich ds-tich--cuon">
                                     <label class="o-tich" th:each="sp : ${dsSanPham}">
                                         <input type="checkbox" name="sanPham" th:value="${sp.maSanPham}"
@@ -140,7 +150,8 @@
         function capNhat() {
             const laMa = loai.value === 'MA_GIAM_GIA';
             document.getElementById('oMaCode').style.display = laMa ? '' : 'none';
-            document.getElementById('oSanPham').style.display = laMa ? 'none' : '';
+            document.getElementById('oThuongHieu').style.display = laMa ? '' : 'none';
+            document.getElementById('nhanSanPham').textContent = laMa ? 'Sản phẩm áp dụng của mã (không chọn: mọi sản phẩm)' : 'Sản phẩm áp dụng';
         }
         loai.addEventListener('change', capNhat);
         capNhat();

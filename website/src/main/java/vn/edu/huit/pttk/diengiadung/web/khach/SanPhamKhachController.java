@@ -47,6 +47,7 @@ public class SanPhamKhachController {
         model.addAttribute("dsDanhMuc", dsDanhMuc);
         model.addAttribute("dsThuongHieu", sanPhamBUS.thuongHieu());
         model.addAttribute("danhMucChon", dm);
+        model.addAttribute("boLocThongSo", sanPhamBUS.boLocThongSo(loc.getDanhMuc()));
         UriComponentsBuilder b = UriComponentsBuilder.fromPath("/san-pham");
         if (loc.getDanhMuc() != null) {
             b.queryParam("danhMuc", loc.getDanhMuc());
@@ -62,6 +63,9 @@ public class SanPhamKhachController {
         }
         if (loc.getGiaDen() != null) {
             b.queryParam("giaDen", loc.getGiaDen());
+        }
+        for (String ts : loc.getTs()) {
+            b.queryParam("ts", ts);
         }
         b.queryParam("sapXep", loc.getSapXep());
         String goc = b.encode().build().toUriString();

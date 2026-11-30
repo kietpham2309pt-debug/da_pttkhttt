@@ -11,8 +11,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.GioHang;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.TaiKhoanBUS;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.DatHangBUS;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.DinhDangTien;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.DonHangKhachBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.FormDangKy;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.TaiKhoanKhachBUS;
@@ -24,8 +27,13 @@ public class TaiKhoanKhachController {
     private final TaiKhoanBUS taiKhoanBUS;
     private final TaiKhoanKhachBUS taiKhoanKhachBUS;
     private final DonHangKhachBUS donHangKhachBUS;
+    private final DatHangBUS datHangBUS;
+    private final GioHang gio;
 
-    public TaiKhoanKhachController(TaiKhoanBUS taiKhoanBUS, TaiKhoanKhachBUS taiKhoanKhachBUS, DonHangKhachBUS donHangKhachBUS) {
+    public TaiKhoanKhachController(TaiKhoanBUS taiKhoanBUS, TaiKhoanKhachBUS taiKhoanKhachBUS, DonHangKhachBUS donHangKhachBUS,
+                                   DatHangBUS datHangBUS, GioHang gio) {
+        this.datHangBUS = datHangBUS;
+        this.gio = gio;
         this.taiKhoanBUS = taiKhoanBUS;
         this.taiKhoanKhachBUS = taiKhoanKhachBUS;
         this.donHangKhachBUS = donHangKhachBUS;
@@ -65,6 +73,8 @@ public class TaiKhoanKhachController {
         model.addAttribute("soDiaChi", taiKhoanKhachBUS.soDiaChi(kh));
         model.addAttribute("dsDon", donHangKhachBUS.donCuaKhach(kh));
         model.addAttribute("canDanhGia", taiKhoanKhachBUS.canDanhGia(kh));
+        model.addAttribute("dsKhuVuc", datHangBUS.dsKhuVuc());
+        model.addAttribute("dsDongY", taiKhoanKhachBUS.lanDongY(kh));
         if (suaDiaChi != null) {
             try {
                 model.addAttribute("diaChiSua", taiKhoanKhachBUS.diaChiCuaKhach(kh, suaDiaChi));
@@ -89,18 +99,41 @@ public class TaiKhoanKhachController {
 
     @PostMapping({"/tai-khoan/dia-chi", "/tai-khoan/dia-chi/{ma}"})
     public String luuDiaChi(@PathVariable(required = false) Long ma, @RequestParam String hoTenNguoiNhan, @RequestParam String soDienThoai,
-                            @RequestParam String diaChi, @RequestParam(defaultValue = "true") Boolean noiThanh,
+                            @RequestParam String diaChi, @RequestParam(required = false) String quanHuyen,
+                            @RequestParam(required = false) String tinhThanh, @RequestParam(required = false) String khuVuc,
                             @RequestParam(defaultValue = "false") boolean macDinh, RedirectAttributes ra) {
         try {
-            taiKhoanKhachBUS.luuDiaChi(batBuocKhach(), ma, hoTenNguoiNhan, soDienThoai, diaChi, noiThanh, macDinh);
+            taiKhoanKhachBUS.luuDiaChi(batBuocKhach(), ma, hoTenNguoiNhan, soDienThoai, diaChi, quanHuyen, tinhThanh, khuVuc, macDinh);
             ra.addFlashAttribute("thongBao", ma == null ? "Đã thêm địa chỉ vào sổ." : "Đã sửa địa chỉ.");
         } catch (LoiNghiepVu e) {
             ra.addFlashAttribute("loi", e.getMessage());
             if (ma != null) {
                 return "redirect:/tai-khoan?suaDiaChi=" + ma + "#so-dia-chi";
             }
+            ra.addFlashAttribute("nhapDiaChi", new String[]{hoTenNguoiNhan, soDienThoai, diaChi, quanHuyen, tinhThanh, khuVuc});
         }
         return "redirect:/tai-khoan#so-dia-chi";
+    }
+
+    @PostMapping("/tai-khoan/don/{ma}/mua-lai")
+    public String muaLai(@PathVariable Long ma, RedirectAttributes ra) {
+        try {
+            DatHangBUS.MuaLai kq = datHangBUS.muaLai(gio, batBuocKhach(), ma);
+            if (kq.getDaThem().isEmpty()) {
+                ra.addFlashAttribute("loi", "Chưa thêm được mẫu máy nào của đơn " + DinhDangTien.maDon(ma) + " vào giỏ: "
+                        + String.join("; ", kq.getBoQua()) + ".");
+                return "redirect:/tai-khoan#don-cua-toi";
+            }
+            String tb = "Đã thêm vào giỏ từ đơn " + DinhDangTien.maDon(ma) + ": " + String.join("; ", kq.getDaThem()) + ".";
+            if (!kq.getBoQua().isEmpty()) {
+                tb += " Không thêm được: " + String.join("; ", kq.getBoQua()) + ".";
+            }
+            ra.addFlashAttribute("thongBao", tb);
+            return "redirect:/gio-hang";
+        } catch (LoiNghiepVu e) {
+            ra.addFlashAttribute("loi", e.getMessage());
+            return "redirect:/tai-khoan#don-cua-toi";
+        }
     }
 
     @PostMapping("/tai-khoan/dia-chi/{ma}/xoa")
@@ -127,26 +160,37 @@ public class TaiKhoanKhachController {
 
     @GetMapping("/danh-gia")
     public String danhGia(@RequestParam(required = false) Long maSanPham, Model model) {
-        KhachHang kh = batBuocKhach();
-        model.addAttribute("canDanhGia", taiKhoanKhachBUS.canDanhGia(kh).stream()
-                .filter(x -> maSanPham == null || x.getMaSanPham().equals(maSanPham)).toList());
-        return "khach/danh-gia";
+        return hienDanhGia(model, batBuocKhach(), maSanPham, null, null, null, null);
     }
 
     @PostMapping("/danh-gia")
     public String guiDanhGia(@RequestParam Long maDon, @RequestParam Long maSanPham, @RequestParam(required = false) Integer soSao,
-                             @RequestParam(required = false) String noiDung, RedirectAttributes ra) {
+                             @RequestParam(required = false) String noiDung, @RequestParam(required = false) Long loc,
+                             Model model, RedirectAttributes ra) {
+        KhachHang kh = batBuocKhach();
+        String loi;
         try {
-            taiKhoanKhachBUS.danhGia(batBuocKhach(), maDon, maSanPham, soSao, noiDung);
+            taiKhoanKhachBUS.danhGia(kh, maDon, maSanPham, soSao, noiDung);
             ra.addFlashAttribute("thongBao", "Cảm ơn bạn đã đánh giá.");
             return "redirect:/san-pham/" + maSanPham;
         } catch (LoiNghiepVu e) {
-            ra.addFlashAttribute("loi", e.getMessage());
-            return "redirect:/danh-gia";
+            loi = e.getMessage();
         } catch (DataIntegrityViolationException e) {
-            ra.addFlashAttribute("loi", "Bạn đã đánh giá sản phẩm này cho đơn này rồi.");
-            return "redirect:/danh-gia";
+            loi = "Bạn đã đánh giá sản phẩm này cho đơn này rồi.";
         }
+        model.addAttribute("loi", loi);
+        return hienDanhGia(model, kh, loc, maDon + "-" + maSanPham, loi, soSao, noiDung);
+    }
+
+    private String hienDanhGia(Model model, KhachHang kh, Long loc, String khungLoi, String loi, Integer soSao, String noiDung) {
+        model.addAttribute("canDanhGia", taiKhoanKhachBUS.canDanhGia(kh).stream()
+                .filter(x -> loc == null || x.getMaSanPham().equals(loc)).toList());
+        model.addAttribute("loc", loc);
+        model.addAttribute("khungLoi", khungLoi);
+        model.addAttribute("loiKhung", loi);
+        model.addAttribute("giuSao", soSao);
+        model.addAttribute("giuNoiDung", noiDung);
+        return "khach/danh-gia";
     }
 
     private KhachHang batBuocKhach() {

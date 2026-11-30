@@ -1,10 +1,14 @@
 package vn.edu.huit.pttk.diengiadung.web.khach;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.GioHang;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
@@ -24,7 +28,7 @@ public class GioHangKhachController {
 
     @GetMapping("/gio-hang")
     public String xem(Model model) {
-        model.addAttribute("bang", datHangBUS.tinh(gio, true, null));
+        model.addAttribute("bang", datHangBUS.tinh(gio, null, null));
         model.addAttribute("nguongMienPhiLap", GiaBUS.NGUONG_MIEN_PHI_LAP);
         model.addAttribute("phiLapDonNho", GiaBUS.PHI_LAP_DON_NHO);
         model.addAttribute("nguongCoc", GiaBUS.NGUONG_COC);
@@ -43,6 +47,31 @@ public class GioHangKhachController {
             return "redirect:/san-pham/" + maSanPham;
         }
         return muaNgay != null ? "redirect:/dat-hang" : "redirect:/gio-hang";
+    }
+
+    @PostMapping(value = "/gio-hang/them", headers = "X-Requested-With=XMLHttpRequest")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> themKhongChuyenTrang(@RequestParam Long maSanPham, @RequestParam(defaultValue = "1") String soLuong,
+                                                                     @RequestParam(defaultValue = "false") boolean lapDat) {
+        Map<String, Object> kq = new LinkedHashMap<>();
+        try {
+            int so;
+            try {
+                so = Integer.parseInt(soLuong.trim());
+            } catch (NumberFormatException e) {
+                throw new LoiNghiepVu("Số lượng phải là số nguyên từ 1 trở lên.");
+            }
+            datHangBUS.themVaoGio(gio, maSanPham, so, lapDat);
+            kq.put("ok", true);
+            kq.put("thongBao", "Đã thêm vào giỏ hàng.");
+            kq.put("soMon", gio.getTongSoLuong());
+            return ResponseEntity.ok(kq);
+        } catch (LoiNghiepVu e) {
+            kq.put("ok", false);
+            kq.put("loi", e.getMessage());
+            kq.put("soMon", gio.getTongSoLuong());
+            return ResponseEntity.badRequest().body(kq);
+        }
     }
 
     @PostMapping("/gio-hang/sua")

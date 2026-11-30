@@ -22,6 +22,15 @@ public class BieuMauKhuyenMai {
     private LocalDate ngayKetThuc;
     private Integer soLuotToiDa;
     private List<Long> sanPham = new ArrayList<>();
+    private Long thuongHieu;
+
+    public Long getThuongHieu() {
+        return thuongHieu;
+    }
+
+    public void setThuongHieu(Long thuongHieu) {
+        this.thuongHieu = thuongHieu;
+    }
     private String lyDoDuoiGiaNhap;
 
     public Long getMaKhuyenMai() {

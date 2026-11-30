@@ -57,7 +57,8 @@
                                     <span class="o-chon__o" aria-hidden="true"></span>
                                     <span class="o-chon__chu">
                                         <b th:text="|${dc.hoTenNguoiNhan} · ${dc.soDienThoai}|">Tên</b>
-                                        <span th:text="|${dc.diaChi} (${dc.noiThanh ? 'nội thành' : 'đi tỉnh'})${dc.macDinh ? ' · mặc định' : ''}|">Địa chỉ</span>
+                                        <span><span th:replace="~{khach/manh :: diaChiSo(${dc})}"></span>
+                                            <th:block th:text="|(${dc.khuVuc != null ? dc.khuVuc.tenKhuVuc : (dc.noiThanh ? 'nội thành' : 'đi tỉnh')})${dc.macDinh ? ' · mặc định' : ''}|"></th:block></span>
                                     </span>
                                 </label>
                                 <label class="o-chon">
@@ -111,18 +112,16 @@
                         </label>
 
                         <h2 class="dat__nhom">Khu vực giao hàng</h2>
+                        <p class="goi-y" th:if="${daDangNhap and !soDiaChi.isEmpty()}">Chọn địa chỉ trong sổ thì khu vực lấy theo địa chỉ đó.</p>
                         <div class="o-chon__ds">
-                            <label class="o-chon">
-                                <input type="radio" name="noiThanh" value="true" th:checked="${phieu.noiThanh == null or phieu.noiThanh}">
+                            <label class="o-chon" th:each="kv : ${dsKhuVuc}">
+                                <input type="radio" name="khuVuc" th:value="${kv.maKhuVuc}" th:checked="${phieu.khuVuc == kv.maKhuVuc}">
                                 <span class="o-chon__o" aria-hidden="true"></span>
-                                <span class="o-chon__chu"><b>Nội thành TP. Hồ Chí Minh</b><span>Cửa hàng tự giao và lắp đặt.</span></span>
-                            </label>
-                            <label class="o-chon">
-                                <input type="radio" name="noiThanh" value="false" th:checked="${phieu.noiThanh != null and !phieu.noiThanh}">
-                                <span class="o-chon__o" aria-hidden="true"></span>
-                                <span class="o-chon__chu"><b>Tỉnh khác</b><span>Đơn gửi đơn vị vận chuyển, cửa hàng không lắp đặt.</span></span>
+                                <span class="o-chon__chu"><b th:text="${kv.tenKhuVuc}">Khu vực</b>
+                                    <span th:text="|${kv.moTa} ${kv.phiGiao == 0 ? 'Miễn phí giao.' : 'Phí giao ' + @dd.tien(kv.phiGiao) + (kv.mienPhiTu != null ? ', miễn phí cho đơn từ ' + @dd.tien(kv.mienPhiTu) + '.' : '.')}|">Mô tả</span></span>
                             </label>
                         </div>
+                        <span class="loi-nhap" th:if="${loiO['khuVuc'] != null}" th:text="${loiO['khuVuc']}"></span>
 
                         <th:block th:if="${bang.coMonCanLap}">
                             <h2 class="dat__nhom">Lắp đặt</h2>
@@ -163,6 +162,7 @@
                                 <input type="text" id="maGiamGia" th:field="*{maGiamGia}" maxlength="30">
                                 <span class="loi-nhap" th:if="${loiO['maGiamGia'] != null}" th:text="${loiO['maGiamGia']}"></span>
                                 <span class="goi-y" th:if="${bang.maGiam != null}" th:text="|Đang áp mã ${bang.maGiam.maCode}: ${bang.maGiam.tenKhuyenMai}|">Mã</span>
+                                <span class="goi-y">Mỗi đơn chỉ nhận một khuyến mãi giảm giá: hệ thống tự chọn mức có lợi hơn giữa mã và khuyến mãi theo mẫu máy.</span>
                             </div>
                             <div class="o-nhap">
                                 <label>&nbsp;</label>
@@ -184,7 +184,7 @@
                             <div><dt th:text="|Tiền hàng (${bang.soMon} món)|">Tiền hàng</dt><dd th:text="${@dd.tien(bang.tienHang)}">0</dd></div>
                             <div th:if="${bang.giamSanPham > 0}"><dt>Khuyến mãi sản phẩm</dt><dd th:text="|-${@dd.tien(bang.giamSanPham)}|">0</dd></div>
                             <div th:if="${bang.giamMa > 0}"><dt th:text="|Mã ${bang.maGiam.maCode}|">Mã</dt><dd th:text="|-${@dd.tien(bang.giamMa)}|">0</dd></div>
-                            <div><dt>Phí giao hàng</dt><dd><span class="tong__mien">Miễn phí</span></dd></div>
+                            <div th:replace="~{khach/manh :: dongPhiGiao(${bang})}"></div>
                             <div>
                                 <dt>Phí lắp đặt</dt>
                                 <dd>
@@ -193,6 +193,7 @@
                                 </dd>
                             </div>
                         </dl>
+                        <p class="kh-ghi-ma" th:if="${bang.ghiChuMa != null}" th:text="${bang.ghiChuMa}">Ghi chú mã</p>
                         <p class="tong__cong"><span>Tổng cộng</span><b th:text="${@dd.tien(bang.tongTien)}">0 ₫</b></p>
                         <p class="tong__ghi" th:if="${bang.tienCoc > 0}" th:text="|Tiền cọc phải trả trực tuyến: ${@dd.tien(bang.tienCoc)}|">Cọc</p>
                         <button type="submit" name="nut" value="xemLai" class="nut nut--dac tong__dat" th:disabled="${bang.coLoi}">Xem lại đơn</button>

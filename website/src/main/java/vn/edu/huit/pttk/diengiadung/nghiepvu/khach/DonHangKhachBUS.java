@@ -1,5 +1,8 @@
 package vn.edu.huit.pttk.diengiadung.nghiepvu.khach;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceContext;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -36,6 +39,9 @@ public class DonHangKhachBUS {
     private final HauMaiTruyVanKhach hauMaiTV;
     private final KhuyenMaiTruyVanKhach khuyenMaiTV;
     private final DonHangBUS donHangBUS;
+
+    @PersistenceContext
+    private EntityManager em;
 
     public DonHangKhachBUS(DonHangTruyVanKhach donHangTV, GiaoDichTruyVanKhach giaoDichTV, HauMaiTruyVanKhach hauMaiTV,
                            KhuyenMaiTruyVanKhach khuyenMaiTV, DonHangBUS donHangBUS) {
@@ -124,6 +130,7 @@ public class DonHangKhachBUS {
         if (!daCo.isEmpty()) {
             return daCo.get(0);
         }
+        khoaDon(maDon);
         ThongTinDon tt = thongTin(maDon);
         if (tt == null) {
             throw new LoiNghiepVu("Không tìm thấy đơn hàng.");
@@ -177,6 +184,7 @@ public class DonHangKhachBUS {
         if (ly.length() > 200) {
             throw new LoiNghiepVu("Lý do huỷ dài quá 200 ký tự.");
         }
+        khoaDon(maDon);
         ThongTinDon tt = thongTin(maDon);
         if (tt == null) {
             throw new LoiNghiepVu("Không tìm thấy đơn hàng.");
@@ -203,10 +211,38 @@ public class DonHangKhachBUS {
             don.setTrangThaiThanhToan(TrangThaiThanhToan.DA_HOAN_TIEN);
             donHangTV.save(don);
         }
+        traLuotMa(don);
+    }
+
+    @Transactional
+    public boolean tuHuyQuaHan(Long maDon, LocalDateTime moc, long soGio) {
+        DonHang don = khoaDon(maDon);
+        if (don == null || don.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN
+                || don.getPhuongThucThanhToan() != PhuongThucThanhToan.CONG_THANH_TOAN
+                || don.getTrangThaiThanhToan() != TrangThaiThanhToan.CHUA_THANH_TOAN
+                || !don.getNgayDat().isBefore(moc)) {
+            return false;
+        }
+        boolean coTra = giaoDichTV.findByDonHang_MaDonHangOrderByThoiDiemAsc(maDon).stream()
+                .anyMatch(g -> g.getTrangThai() == TrangThaiGiaoDich.THANH_CONG && g.getLoai() != LoaiGiaoDich.HOAN_TIEN);
+        if (coTra) {
+            return false;
+        }
+        String lyDo = "Quá " + soGio + " giờ chưa thanh toán trực tuyến, hệ thống tự huỷ";
+        don.setLyDoHuy(lyDo);
+        donHangBUS.doiTrangThai(don, TrangThaiDonHang.DA_HUY, null, "Hệ thống tự huỷ: " + lyDo.toLowerCase());
+        traLuotMa(don);
+        return true;
+    }
+
+    private DonHang khoaDon(Long maDon) {
+        return em.find(DonHang.class, maDon, LockModeType.PESSIMISTIC_WRITE);
+    }
+
+    private void traLuotMa(DonHang don) {
         KhuyenMai km = don.getKhuyenMai();
-        if (km != null && km.getLoai() == LoaiKhuyenMai.MA_GIAM_GIA && km.getSoLuotDaDung() != null && km.getSoLuotDaDung() > 0) {
-            km.setSoLuotDaDung(km.getSoLuotDaDung() - 1);
-            khuyenMaiTV.save(km);
+        if (km != null && km.getLoai() == LoaiKhuyenMai.MA_GIAM_GIA) {
+            khuyenMaiTV.traLuot(km.getMaKhuyenMai());
         }
     }
 }

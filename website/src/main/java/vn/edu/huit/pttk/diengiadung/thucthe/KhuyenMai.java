@@ -51,6 +51,10 @@ public class KhuyenMai {
     @JoinColumn(name = "maNguoiTao")
     private NhanVien nguoiTao;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "maThuongHieu")
+    private ThuongHieu thuongHieu;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "KhuyenMaiSanPham", joinColumns = @JoinColumn(name = "maKhuyenMai"), inverseJoinColumns = @JoinColumn(name = "maSanPham"))
     private Set<SanPham> sanPham = new LinkedHashSet<>();
@@ -173,6 +177,14 @@ public class KhuyenMai {
 
     public void setNguoiTao(NhanVien nguoiTao) {
         this.nguoiTao = nguoiTao;
+    }
+
+    public ThuongHieu getThuongHieu() {
+        return thuongHieu;
+    }
+
+    public void setThuongHieu(ThuongHieu thuongHieu) {
+        this.thuongHieu = thuongHieu;
     }
 
     public Set<SanPham> getSanPham() {

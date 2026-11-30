@@ -45,7 +45,12 @@
                     <dt>Mã đơn</dt><dd th:text="${@dd.maDon(kq.maDon)}">DH</dd>
                     <dt>Ngày bán</dt><dd th:text="${@dd.ngay(kq.ngayBan)}">ngày</dd>
                     <dt>Thời hạn bảo hành</dt><dd th:text="|${kq.thoiHanThang} tháng|">36 tháng</dd>
-                    <dt>Hạn bảo hành</dt><dd th:text="${@dd.ngay(kq.hanBaoHanh)}">ngày</dd>
+                    <dt>Hạn bảo hành</dt>
+                    <dd>
+                        <span th:text="${@dd.ngay(kq.hanBaoHanh)}">ngày</span>
+                        <span class="chu-phu" th:if="${kq.soNgayOHang > 0}"
+                              th:text="|(hạn gốc ${@dd.ngay(kq.hanGoc)}, cộng ${kq.soNgayOHang} ngày máy nằm ở hãng bảo hành)|">cộng ngày</span>
+                    </dd>
                     <dt>Tình trạng</dt>
                     <dd>
                         <span th:class="${kq.conHan} ? 'the-nhan the-nhan--ok' : 'the-nhan the-nhan--do'" th:text="${kq.daTraLai} ? 'Máy đã trả lại cửa hàng (đổi trả), không còn bảo hành' : (${kq.conHan} ? 'Còn hạn bảo hành' : 'Hết hạn bảo hành')">Còn hạn</span>

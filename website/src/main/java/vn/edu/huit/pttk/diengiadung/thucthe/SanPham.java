@@ -40,6 +40,8 @@ public class SanPham {
 
     private String anh;
 
+    private String nhanNangLuong;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     private TrangThaiSanPham trangThai;
@@ -135,6 +137,14 @@ public class SanPham {
 
     public void setAnh(String anh) {
         this.anh = anh;
+    }
+
+    public String getNhanNangLuong() {
+        return nhanNangLuong;
+    }
+
+    public void setNhanNangLuong(String nhanNangLuong) {
+        this.nhanNangLuong = nhanNangLuong;
     }
 
     public TrangThaiSanPham getTrangThai() {

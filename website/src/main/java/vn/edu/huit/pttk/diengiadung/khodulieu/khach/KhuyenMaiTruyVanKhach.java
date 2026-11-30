@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import vn.edu.huit.pttk.diengiadung.thucthe.KhuyenMai;
@@ -16,4 +17,12 @@ public interface KhuyenMaiTruyVanKhach extends JpaRepository<KhuyenMai, Long> {
     List<KhuyenMai> dangChay(@Param("loai") LoaiKhuyenMai loai, @Param("tt") TrangThaiKhuyenMai trangThai, @Param("hom") LocalDate homNay);
 
     Optional<KhuyenMai> findFirstByMaCodeIgnoreCaseAndLoai(String maCode, LoaiKhuyenMai loai);
+
+    @Modifying(flushAutomatically = true)
+    @Query("update KhuyenMai k set k.soLuotDaDung = k.soLuotDaDung + 1 where k.maKhuyenMai = :ma")
+    int congLuot(@Param("ma") Long maKhuyenMai);
+
+    @Modifying(flushAutomatically = true)
+    @Query("update KhuyenMai k set k.soLuotDaDung = k.soLuotDaDung - 1 where k.maKhuyenMai = :ma and k.soLuotDaDung > 0")
+    int traLuot(@Param("ma") Long maKhuyenMai);
 }

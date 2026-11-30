@@ -17,6 +17,7 @@
                             <p>Chương trình chủ cửa hàng đã duyệt: giảm theo sản phẩm hoặc mã giảm giá, kèm quà tặng.</p>
                         </div>
                         <div class="qt-dau__nut">
+                            <a class="nut nut--nho" href="/quan-tri/khuyen-mai/phi-giao">Phí giao hàng</a>
                             <a class="nut nut--dac nut--nho" href="/quan-tri/khuyen-mai/them">Thêm chương trình</a>
                         </div>
                     </div>
@@ -53,7 +54,10 @@
                                         <span class="chu-phu" th:if="${km.giamToiDa != null}" th:text="'tối đa ' + ${@dd.tien(km.giamToiDa)}"></span>
                                         <br th:if="${km.quaTang != null}"><span class="chu-phu" th:if="${km.quaTang != null}" th:text="'Quà: ' + ${km.quaTang}"></span>
                                     </td>
-                                    <td th:text="${km.donToiThieu != null and km.donToiThieu > 0} ? 'Đơn từ ' + ${@dd.tien(km.donToiThieu)} : 'Không'">Không</td>
+                                    <td>
+                                        <span th:text="${km.donToiThieu != null and km.donToiThieu > 0} ? 'Đơn từ ' + ${@dd.tien(km.donToiThieu)} : 'Không'">Không</span>
+                                        <br><span class="chu-phu" th:text="${d.phamVi()}">Phạm vi</span>
+                                    </td>
                                     <td th:text="${@dd.ngay(km.ngayBatDau)} + ' – ' + ${@dd.ngay(km.ngayKetThuc)}">01/11 – 30/11</td>
                                     <td class="canh-giua" th:text="${km.soLuotDaDung} + (${km.soLuotToiDa != null} ? ' / ' + ${km.soLuotToiDa} : '')">0</td>
                                     <td class="canh-giua">

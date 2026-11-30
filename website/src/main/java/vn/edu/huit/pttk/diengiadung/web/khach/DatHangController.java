@@ -1,6 +1,7 @@
 package vn.edu.huit.pttk.diengiadung.web.khach;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Controller;
@@ -21,6 +22,7 @@ import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.PhienKhach;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.PhieuDatHang;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.QuyenDonKhach;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.ThongTinDon;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.khach.TuHuyDonQuaHan;
 import vn.edu.huit.pttk.diengiadung.thucthe.DonHang;
 import vn.edu.huit.pttk.diengiadung.thucthe.KhachHang;
 
@@ -33,9 +35,11 @@ public class DatHangController {
     private final DonHangKhachBUS donHangKhachBUS;
     private final TaiKhoanBUS taiKhoanBUS;
     private final QuyenDonKhach quyen;
+    private final TuHuyDonQuaHan tuHuy;
 
     public DatHangController(GioHang gio, PhienKhach phien, DatHangBUS datHangBUS, DonHangKhachBUS donHangKhachBUS,
-                             TaiKhoanBUS taiKhoanBUS, QuyenDonKhach quyen) {
+                             TaiKhoanBUS taiKhoanBUS, QuyenDonKhach quyen, TuHuyDonQuaHan tuHuy) {
+        this.tuHuy = tuHuy;
         this.gio = gio;
         this.phien = phien;
         this.datHangBUS = datHangBUS;
@@ -76,13 +80,19 @@ public class DatHangController {
         datHangBUS.dienTuDiaChiDaLuu(phieu, kh);
         phien.setBanNhap(phieu);
         Map<String, String> loi = new LinkedHashMap<>();
-        BangTinh bang = datHangBUS.tinh(gio, Boolean.TRUE.equals(phieu.getNoiThanh()), phieu.getMaGiamGia());
+        BangTinh bang = datHangBUS.tinh(gio, phieu.getKhuVuc(), phieu.getMaGiamGia());
         if (bang.getLoiMa() != null) {
             loi.put("maGiamGia", bang.getLoiMa());
         }
+        if (bang.getKhuVuc() == null) {
+            loi.put("khuVuc", "Bạn chưa chọn khu vực giao hàng.");
+        }
         if ("apMa".equals(nut)) {
+            loi.keySet().retainAll(List.of("maGiamGia"));
             if (bang.getLoiMa() == null && bang.getMaGiam() != null) {
                 model.addAttribute("thongBao", "Đã áp mã " + bang.getMaGiam().getMaCode() + ". Mỗi đơn chỉ dùng một mã, mã mới sẽ thay mã cũ.");
+            } else if (bang.getLoiMa() == null && bang.getGhiChuMa() != null) {
+                model.addAttribute("thongBao", bang.getGhiChuMa());
             }
             return hienForm(model, phieu, loi, kh);
         }
@@ -105,8 +115,8 @@ public class DatHangController {
         if (phieu == null || !phieu.kiemTra().isEmpty()) {
             return "redirect:/dat-hang";
         }
-        BangTinh bang = datHangBUS.tinh(gio, Boolean.TRUE.equals(phieu.getNoiThanh()), phieu.getMaGiamGia());
-        if (bang.isCoLoi() || bang.getLoiMa() != null) {
+        BangTinh bang = datHangBUS.tinh(gio, phieu.getKhuVuc(), phieu.getMaGiamGia());
+        if (bang.isCoLoi() || bang.getLoiMa() != null || bang.getKhuVuc() == null) {
             return "redirect:/dat-hang";
         }
         return hienXacNhan(model, phieu, bang);
@@ -143,7 +153,7 @@ public class DatHangController {
         if (gio.isTrong()) {
             return "redirect:/gio-hang";
         }
-        BangTinh bang = datHangBUS.tinh(gio, Boolean.TRUE.equals(phieu.getNoiThanh()), phieu.getMaGiamGia());
+        BangTinh bang = datHangBUS.tinh(gio, phieu.getKhuVuc(), phieu.getMaGiamGia());
         model.addAttribute("dongYQuangCao", dongYQuangCao);
         return hienXacNhan(model, phieu, bang);
     }
@@ -159,15 +169,17 @@ public class DatHangController {
         }
         model.addAttribute("tt", tt);
         model.addAttribute("don", tt.getDon());
+        model.addAttribute("hanThanhToan", tuHuy.hanThanhToan(tt.getDon()));
         return "khach/hoan-tat";
     }
 
     private String hienForm(Model model, PhieuDatHang phieu, Map<String, String> loi, KhachHang kh) {
-        BangTinh bang = datHangBUS.tinh(gio, Boolean.TRUE.equals(phieu.getNoiThanh()), loi.containsKey("maGiamGia") ? null : phieu.getMaGiamGia());
+        BangTinh bang = datHangBUS.tinh(gio, phieu.getKhuVuc(), loi.containsKey("maGiamGia") ? null : phieu.getMaGiamGia());
         model.addAttribute("phieu", phieu);
         model.addAttribute("bang", bang);
         model.addAttribute("loiO", loi);
         model.addAttribute("soDiaChi", datHangBUS.soDiaChi(kh));
+        model.addAttribute("dsKhuVuc", datHangBUS.dsKhuVuc());
         model.addAttribute("daDangNhap", kh != null);
         if (!loi.isEmpty() && !model.containsAttribute("loi")) {
             model.addAttribute("loi", "Bạn kiểm tra lại các ô báo đỏ bên dưới.");
