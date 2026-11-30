@@ -458,3 +458,51 @@ CREATE TABLE IF NOT EXISTS PhieuBaoHanh (
     CONSTRAINT ck_BaoHanh_trangThai CHECK (trangThai IN ('DA_TIEP_NHAN','DA_GUI_HANG','DA_NHAN_VE','DA_TRA_KHACH')),
     CONSTRAINT ck_BaoHanh_lanThu CHECK (lanThu >= 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS LichSuSerial (
+    maLichSu BIGINT NOT NULL AUTO_INCREMENT,
+    soSerial VARCHAR(50) NOT NULL,
+    trangThaiCu VARCHAR(25) NOT NULL,
+    trangThaiMoi VARCHAR(25) NOT NULL,
+    thoiDiem DATETIME NOT NULL,
+    PRIMARY KEY (maLichSu),
+    KEY ix_LichSuSerial_thoiDiem (thoiDiem),
+    CONSTRAINT fk_LichSuSerial_Serial FOREIGN KEY (soSerial) REFERENCES SanPhamSerial (soSerial),
+    CONSTRAINT ck_LichSuSerial_cu CHECK (trangThaiCu IN ('TRONG_KHO','DA_XUAT','DA_BAN','DANG_BAO_HANH','TRA_VE_KHO','LOI_CHO_GUI_HANG')),
+    CONSTRAINT ck_LichSuSerial_moi CHECK (trangThaiMoi IN ('TRONG_KHO','DA_XUAT','DA_BAN','DANG_BAO_HANH','TRA_VE_KHO','LOI_CHO_GUI_HANG'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS PhienTuVan (
+    maPhien BIGINT NOT NULL AUTO_INCREMENT,
+    maKhachHang BIGINT NULL,
+    maPhienKhach VARCHAR(64) NULL,
+    hoTenKhach VARCHAR(100) NULL,
+    soDienThoai VARCHAR(15) NULL,
+    trangThai VARCHAR(20) NOT NULL DEFAULT 'TU_DONG',
+    maNhanVien BIGINT NULL,
+    soChuaDocNhanVien INT NOT NULL DEFAULT 0,
+    soChuaDocKhach INT NOT NULL DEFAULT 0,
+    ngayTao DATETIME NOT NULL,
+    capNhatLuc DATETIME NOT NULL,
+    PRIMARY KEY (maPhien),
+    UNIQUE KEY uq_PhienTuVan_maPhienKhach (maPhienKhach),
+    KEY ix_PhienTuVan_capNhatLuc (capNhatLuc),
+    CONSTRAINT fk_PhienTuVan_KhachHang FOREIGN KEY (maKhachHang) REFERENCES KhachHang (maKhachHang),
+    CONSTRAINT fk_PhienTuVan_NhanVien FOREIGN KEY (maNhanVien) REFERENCES NhanVien (maNhanVien),
+    CONSTRAINT ck_PhienTuVan_trangThai CHECK (trangThai IN ('TU_DONG','CHO_NHAN_VIEN','DANG_TU_VAN')),
+    CONSTRAINT ck_PhienTuVan_nguoi CHECK (maKhachHang IS NOT NULL OR maPhienKhach IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS TinNhanTuVan (
+    maTinNhan BIGINT NOT NULL AUTO_INCREMENT,
+    maPhien BIGINT NOT NULL,
+    nguoiGui VARCHAR(15) NOT NULL,
+    maNhanVien BIGINT NULL,
+    noiDung VARCHAR(1000) NOT NULL,
+    thoiDiem DATETIME NOT NULL,
+    PRIMARY KEY (maTinNhan),
+    KEY ix_TinNhanTuVan_phien (maPhien, maTinNhan),
+    CONSTRAINT fk_TinNhanTuVan_Phien FOREIGN KEY (maPhien) REFERENCES PhienTuVan (maPhien),
+    CONSTRAINT fk_TinNhanTuVan_NhanVien FOREIGN KEY (maNhanVien) REFERENCES NhanVien (maNhanVien),
+    CONSTRAINT ck_TinNhanTuVan_nguoiGui CHECK (nguoiGui IN ('KHACH','NHAN_VIEN','TU_DONG','HE_THONG'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

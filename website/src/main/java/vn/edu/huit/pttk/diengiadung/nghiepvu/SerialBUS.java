@@ -2,13 +2,16 @@ package vn.edu.huit.pttk.diengiadung.nghiepvu;
 
 import static vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiSerial.*;
 
+import java.time.LocalDateTime;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.huit.pttk.diengiadung.khodulieu.LichSuSerialDAO;
 import vn.edu.huit.pttk.diengiadung.khodulieu.SanPhamSerialDAO;
+import vn.edu.huit.pttk.diengiadung.thucthe.LichSuSerial;
 import vn.edu.huit.pttk.diengiadung.thucthe.SanPhamSerial;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiSerial;
 
@@ -27,9 +30,11 @@ public class SerialBUS {
     }
 
     private final SanPhamSerialDAO serialDAO;
+    private final LichSuSerialDAO lichSuSerialDAO;
 
-    public SerialBUS(SanPhamSerialDAO serialDAO) {
+    public SerialBUS(SanPhamSerialDAO serialDAO, LichSuSerialDAO lichSuSerialDAO) {
         this.serialDAO = serialDAO;
+        this.lichSuSerialDAO = lichSuSerialDAO;
     }
 
     @Transactional
@@ -38,7 +43,13 @@ public class SerialBUS {
             throw new LoiNghiepVu("Máy " + may.getSoSerial() + " đang \"" + may.getTrangThai().getNhan()
                     + "\", không chuyển sang \"" + moi.getNhan() + "\" được");
         }
+        LichSuSerial ls = new LichSuSerial();
+        ls.setSerial(may);
+        ls.setTrangThaiCu(may.getTrangThai());
+        ls.setTrangThaiMoi(moi);
+        ls.setThoiDiem(LocalDateTime.now());
         may.setTrangThai(moi);
         serialDAO.save(may);
+        lichSuSerialDAO.save(ls);
     }
 }

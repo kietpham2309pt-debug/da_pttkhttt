@@ -30,6 +30,8 @@ ENUM = {
     "HinhThucDoiTra": [("DOI_MAY", "Đổi máy"), ("TRA_HANG", "Trả hàng")],
     "TrangThaiDoiTra": [("CHO_DUYET", "Chờ duyệt"), ("DA_DUYET", "Đã duyệt"), ("TU_CHOI", "Từ chối"), ("HOAN_TAT", "Hoàn tất")],
     "TrangThaiBaoHanh": [("DA_TIEP_NHAN", "Đã tiếp nhận"), ("DA_GUI_HANG", "Đã gửi hãng"), ("DA_NHAN_VE", "Đã nhận về"), ("DA_TRA_KHACH", "Đã trả khách")],
+    "TrangThaiPhienTuVan": [("TU_DONG", "Trợ lý tự động"), ("CHO_NHAN_VIEN", "Chờ nhân viên"), ("DANG_TU_VAN", "Đang tư vấn")],
+    "NguoiGuiTin": [("KHACH", "Khách"), ("NHAN_VIEN", "Nhân viên"), ("TU_DONG", "Trợ lý tự động"), ("HE_THONG", "Hệ thống")],
 }
 
 E = [
@@ -134,6 +136,17 @@ E = [
         ("lanThu", "Integer", {}), ("ngayGuiHang", "LocalDateTime", {}), ("ngayNhanTuHang", "LocalDateTime", {}),
         ("ngayTraKhach", "LocalDateTime", {}), ("ketQua", "String", {}), ("trangThai", "TrangThaiBaoHanh", {}),
         ("nhanVien", "M2O:NhanVien:maNhanVien", {})]),
+    ("LichSuSerial", [("maLichSu", "Long", "auto")], [
+        ("serial", "M2O:SanPhamSerial:soSerial", {}), ("trangThaiCu", "TrangThaiSerial", {}), ("trangThaiMoi", "TrangThaiSerial", {}),
+        ("thoiDiem", "LocalDateTime", {})]),
+    ("PhienTuVan", [("maPhien", "Long", "auto")], [
+        ("khachHang", "M2O:KhachHang:maKhachHang", {}), ("maPhienKhach", "String", {}), ("hoTenKhach", "String", {}),
+        ("soDienThoai", "String", {}), ("trangThai", "TrangThaiPhienTuVan", {}), ("nhanVien", "M2O:NhanVien:maNhanVien", {}),
+        ("soChuaDocNhanVien", "Integer", {}), ("soChuaDocKhach", "Integer", {}), ("ngayTao", "LocalDateTime", {}),
+        ("capNhatLuc", "LocalDateTime", {})]),
+    ("TinNhanTuVan", [("maTinNhan", "Long", "auto")], [
+        ("phien", "M2O:PhienTuVan:maPhien", {}), ("nguoiGui", "NguoiGuiTin", {}), ("nhanVien", "M2O:NhanVien:maNhanVien", {}),
+        ("noiDung", "String", {}), ("thoiDiem", "LocalDateTime", {})]),
 ]
 
 ID_TYPES = {"Long": "Long", "String": "String"}

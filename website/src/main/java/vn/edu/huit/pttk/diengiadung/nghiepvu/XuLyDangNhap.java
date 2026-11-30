@@ -11,13 +11,17 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.session.SessionInformationExpiredEvent;
+import org.springframework.security.web.session.SessionInformationExpiredStrategy;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.huit.pttk.diengiadung.khodulieu.TaiKhoanDAO;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.g1.PhienDangNhapBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.TaiKhoan;
+import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiTaiKhoan;
 
 @Component
-public class XuLyDangNhap implements AuthenticationSuccessHandler, AuthenticationFailureHandler {
+public class XuLyDangNhap implements AuthenticationSuccessHandler, AuthenticationFailureHandler, SessionInformationExpiredStrategy {
 
     public static final int SO_LAN_SAI_TOI_DA = 5;
     public static final int PHUT_KHOA = 15;
@@ -75,5 +79,13 @@ public class XuLyDangNhap implements AuthenticationSuccessHandler, Authenticatio
             taiKhoanDAO.save(t);
         }
         res.sendRedirect("/dang-nhap?sai");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void onExpiredSessionDetected(SessionInformationExpiredEvent su) throws IOException {
+        String ten = PhienDangNhapBUS.ten(su.getSessionInformation().getPrincipal());
+        boolean khoa = taiKhoanDAO.findByTenDangNhap(ten).map(t -> t.getTrangThai() == TrangThaiTaiKhoan.DA_KHOA).orElse(true);
+        su.getResponse().sendRedirect(khoa ? "/dang-nhap?daKhoa" : "/dang-nhap?hetPhien");
     }
 }

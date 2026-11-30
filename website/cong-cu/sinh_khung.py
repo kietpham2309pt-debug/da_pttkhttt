@@ -84,6 +84,7 @@ html = f"""<!DOCTYPE html>
 <th:block th:fragment="chanTrang">
 {chan}
 {menu_nho}
+<th:block th:replace="~{{layout/tu-van :: khungTuVan}}"></th:block>
 <script src="/assets/js/site.js"></script>
 </th:block>
 </body>

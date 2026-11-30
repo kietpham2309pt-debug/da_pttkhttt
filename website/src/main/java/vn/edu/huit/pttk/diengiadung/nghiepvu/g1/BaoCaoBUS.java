@@ -244,6 +244,92 @@ public class BaoCaoBUS {
         return khoTruyVan.phieuBaoHanhDangMo();
     }
 
+    @Transactional(readOnly = true)
+    public BaoCaoTonKho nhapXuatTon(LocalDate tu, LocalDate den, String maDanhMuc) {
+        LocalDate homNay = LocalDate.now();
+        if (tu == null || den == null || tu.isAfter(den) || tu.isAfter(homNay)) {
+            throw new LoiNghiepVu("Kỳ báo cáo không hợp lệ.");
+        }
+        String ghiChu = null;
+        if (den.isAfter(homNay)) {
+            den = homNay;
+            ghiChu = "Ngày kết thúc sau hôm nay nên số liệu chỉ tính tới hết ngày " + homNay.format(NGAY) + ".";
+        }
+        String ma = maDanhMuc == null || maDanhMuc.isBlank() ? null : maDanhMuc.trim();
+        String tenDm = null;
+        if (ma != null) {
+            DanhMuc dm = danhMucTruyVan.findById(ma).orElseThrow(() -> new LoiNghiepVu("Danh mục không tồn tại."));
+            tenDm = dm.getTenDanhMuc();
+        }
+        LocalDateTime batDau = tu.atStartOfDay();
+        LocalDateTime ketThuc = den.plusDays(1).atStartOfDay();
+        Map<Long, long[]> so = new HashMap<>();
+        for (Object[] r : khoTruyVan.demNhapTheoKy(batDau, ketThuc)) {
+            long[] v = so.computeIfAbsent((Long) r[0], k -> new long[6]);
+            v[0] += soLong(r[1]);
+            v[1] += soLong(r[2]);
+        }
+        for (Object[] r : khoTruyVan.demRaVaoKhoTheoKy(batDau, ketThuc, TrangThaiSerial.TRONG_KHO)) {
+            long[] v = so.computeIfAbsent((Long) r[0], k -> new long[6]);
+            v[2] += soLong(r[1]);
+            v[3] += soLong(r[2]);
+            v[4] += soLong(r[3]);
+            v[5] += soLong(r[4]);
+        }
+        List<BaoCaoTonKho.Dong> dong = new ArrayList<>();
+        long[] tong = new long[5];
+        for (SanPham sp : sanPhamTruyVan.layTatCaKemDanhMuc()) {
+            if (ma != null && !sp.getDanhMuc().getMaDanhMuc().equals(ma)) {
+                continue;
+            }
+            long[] v = so.getOrDefault(sp.getMaSanPham(), new long[6]);
+            long tonDau = v[0] + v[2] - v[3];
+            long tonCuoi = tonDau + v[1] + v[4] - v[5];
+            boolean duoi = sp.getTrangThai() != TrangThaiSanPham.NGUNG_BAN && tonCuoi <= MUC_TON_TOI_THIEU;
+            dong.add(new BaoCaoTonKho.Dong(sp.getModel(), sp.getTenSanPham(), sp.getDanhMuc().getTenDanhMuc(), sp.getTrangThai().getNhan(),
+                    tonDau, v[1], v[4], v[5], tonCuoi, duoi));
+            tong[0] += tonDau;
+            tong[1] += v[1];
+            tong[2] += v[4];
+            tong[3] += v[5];
+            tong[4] += tonCuoi;
+        }
+        BaoCaoTonKho.Dong dongTong = new BaoCaoTonKho.Dong("", "Tổng cộng", "", "", tong[0], tong[1], tong[2], tong[3], tong[4], false);
+        List<PhieuBaoHanh> baoHanh = khoTruyVan.phieuBaoHanhDangMo().stream()
+                .filter(p -> ma == null || (p.getSerial() != null && p.getSerial().getSanPham().getDanhMuc().getMaDanhMuc().equals(ma)))
+                .toList();
+        return new BaoCaoTonKho(tu, den, ma, tenDm, dong, dongTong, baoHanh, ghiChu, LocalDateTime.now());
+    }
+
+    public byte[] xuatCsvTonKho(BaoCaoTonKho bc) {
+        StringBuilder sb = new StringBuilder("﻿");
+        dongCsv(sb, "Báo cáo nhập – xuất – tồn theo mẫu máy và máy đang bảo hành");
+        dongCsv(sb, "Từ ngày", bc.tuNgay().format(NGAY), "Đến ngày", bc.denNgay().format(NGAY));
+        dongCsv(sb, "Danh mục", bc.tenDanhMuc() == null ? "Mọi danh mục" : bc.tenDanhMuc());
+        dongCsv(sb, "Thời điểm xuất", LocalDateTime.now().format(NGAY_GIO));
+        dongCsv(sb, "Mức tồn tối thiểu (máy)", String.valueOf(MUC_TON_TOI_THIEU));
+        sb.append("\r\n");
+        dongCsv(sb, "Model", "Tên mẫu máy", "Danh mục", "Trạng thái bán", "Tồn đầu kỳ", "Nhập trong kỳ", "Nhập lại trong kỳ",
+                "Xuất trong kỳ", "Tồn cuối kỳ", "Dưới mức tối thiểu");
+        for (BaoCaoTonKho.Dong d : bc.dong()) {
+            dongCsv(sb, d.model(), d.tenSanPham(), d.danhMuc(), d.trangThai(), String.valueOf(d.tonDau()), String.valueOf(d.nhapMoi()),
+                    String.valueOf(d.nhapLai()), String.valueOf(d.xuat()), String.valueOf(d.tonCuoi()), d.duoiToiThieu() ? "Có" : "");
+        }
+        BaoCaoTonKho.Dong t = bc.tong();
+        dongCsv(sb, "", t.tenSanPham(), "", "", String.valueOf(t.tonDau()), String.valueOf(t.nhapMoi()), String.valueOf(t.nhapLai()),
+                String.valueOf(t.xuat()), String.valueOf(t.tonCuoi()), "");
+        sb.append("\r\n");
+        dongCsv(sb, "Phiếu bảo hành đang mở", String.valueOf(bc.baoHanh().size()));
+        dongCsv(sb, "Phiếu", "Số serial", "Mẫu máy", "Khách", "Ngày nhận", "Hẹn trả", "Ngày gửi hãng", "Trạng thái");
+        for (PhieuBaoHanh p : bc.baoHanh()) {
+            dongCsv(sb, "#" + p.getMaPhieu(), p.getSerial() == null ? "" : p.getSerial().getSoSerial(),
+                    p.getSerial() == null ? "" : p.getSerial().getSanPham().getTenSanPham(), p.getHoTenKhach(),
+                    p.getNgayNhan() == null ? "" : p.getNgayNhan().format(NGAY), p.getNgayHenTra() == null ? "" : p.getNgayHenTra().format(NGAY),
+                    p.getNgayGuiHang() == null ? "" : p.getNgayGuiHang().format(NGAY), p.getTrangThai().getNhan());
+        }
+        return sb.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
     public List<DanhMuc> danhMuc() {
         return danhMucTruyVan.layTheoThuTu();
     }
@@ -259,6 +345,10 @@ public class BaoCaoBUS {
 
     private static long soLong(Long x) {
         return x == null ? 0 : x;
+    }
+
+    private static long soLong(Object x) {
+        return x == null ? 0 : ((Number) x).longValue();
     }
 
     private static void dongCsv(StringBuilder sb, String... o) {

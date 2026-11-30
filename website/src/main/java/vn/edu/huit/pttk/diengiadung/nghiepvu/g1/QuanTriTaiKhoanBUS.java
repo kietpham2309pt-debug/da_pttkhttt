@@ -7,7 +7,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +17,7 @@ import vn.edu.huit.pttk.diengiadung.khodulieu.NhanVienDAO;
 import vn.edu.huit.pttk.diengiadung.khodulieu.TaiKhoanDAO;
 import vn.edu.huit.pttk.diengiadung.khodulieu.VaiTroDAO;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g12.NhanVienTruyVanG12;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.KetQuaPhanTrang;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.TaiKhoanBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.NhanVien;
@@ -35,15 +38,20 @@ public class QuanTriTaiKhoanBUS {
     private final VaiTroDAO vaiTroDAO;
     private final TaiKhoanBUS taiKhoanBUS;
     private final PasswordEncoder maHoa;
+    private final PhienDangNhapBUS phienBUS;
 
     public QuanTriTaiKhoanBUS(NhanVienTruyVanG12 nhanVienTruyVan, NhanVienDAO nhanVienDAO, TaiKhoanDAO taiKhoanDAO,
-                              VaiTroDAO vaiTroDAO, TaiKhoanBUS taiKhoanBUS, PasswordEncoder maHoa) {
+                              VaiTroDAO vaiTroDAO, TaiKhoanBUS taiKhoanBUS, PasswordEncoder maHoa, PhienDangNhapBUS phienBUS) {
         this.nhanVienTruyVan = nhanVienTruyVan;
         this.nhanVienDAO = nhanVienDAO;
         this.taiKhoanDAO = taiKhoanDAO;
         this.vaiTroDAO = vaiTroDAO;
         this.taiKhoanBUS = taiKhoanBUS;
         this.maHoa = maHoa;
+        this.phienBUS = phienBUS;
+    }
+
+    public record TrangThaiPhien(boolean biKhoa, boolean phaiDoiMatKhau, Set<String> vai) {
     }
 
     @Transactional(readOnly = true)
@@ -56,6 +64,16 @@ public class QuanTriTaiKhoanBUS {
         return ds.stream().filter(nv -> nv.getHoTen().toLowerCase(Locale.ROOT).contains(k)
                 || nv.getTaiKhoan().getTenDangNhap().toLowerCase(Locale.ROOT).contains(k)
                 || nv.getSoDienThoai().contains(k)).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public KetQuaPhanTrang<NhanVien> danhSachPhanTrang(String tuKhoa, Integer trang) {
+        return KetQuaPhanTrang.tuDanhSach(danhSach(tuKhoa), trang, KetQuaPhanTrang.KICH_THUOC_MAC_DINH);
+    }
+
+    @Transactional(readOnly = true)
+    public NhanVien nhanVien(Long maNhanVien) {
+        return timNhanVien(maNhanVien);
     }
 
     @Transactional(readOnly = true)
@@ -107,11 +125,7 @@ public class QuanTriTaiKhoanBUS {
             throw new LoiNhapLieu(loi);
         }
         TaiKhoan tk = nv.getTaiKhoan();
-        boolean dangLaQuanTri = tk.getVaiTro().stream().anyMatch(v -> v.getMaVaiTro().equals("QUAN_TRI"));
-        if (dangLaQuanTri && !bm.getVaiTro().contains("QUAN_TRI") && tk.getTrangThai() == TrangThaiTaiKhoan.DANG_DUNG
-                && nhanVienTruyVan.demQuanTriKhac(TrangThaiTaiKhoan.DANG_DUNG, tk.getMaTaiKhoan()) == 0) {
-            throw new LoiNghiepVu("Phải còn ít nhất một tài khoản Quản trị hệ thống đang dùng, không bỏ được vai Quản trị hệ thống của tài khoản này.");
-        }
+        kiemTraConQuanTri(tk, bm.getVaiTro());
         nv.setHoTen(bm.getHoTen().trim());
         nv.setSoDienThoai(bm.getSoDienThoai().trim());
         tk.setVaiTro(layVai(bm.getVaiTro()));
@@ -136,7 +150,33 @@ public class QuanTriTaiKhoanBUS {
         }
         tk.setTrangThai(TrangThaiTaiKhoan.DA_KHOA);
         taiKhoanDAO.save(tk);
+        phienBUS.huyMoiPhien(tk.getTenDangNhap());
         return tk.getTenDangNhap();
+    }
+
+    @Transactional
+    public String phanQuyen(Long maNhanVien, List<String> vai) {
+        NhanVien nv = timNhanVien(maNhanVien);
+        List<String> ds = vai == null ? List.of() : vai;
+        if (ds.isEmpty()) {
+            throw new LoiNghiepVu("Chọn ít nhất một vai.");
+        }
+        if (!VAI_NHAN_VIEN.containsAll(ds)) {
+            throw new LoiNghiepVu("Vai không hợp lệ.");
+        }
+        TaiKhoan tk = nv.getTaiKhoan();
+        kiemTraConQuanTri(tk, ds);
+        tk.setVaiTro(layVai(ds));
+        taiKhoanDAO.save(tk);
+        return tk.getTenDangNhap();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<TrangThaiPhien> trangThaiPhien(String tenDangNhap) {
+        return taiKhoanDAO.findByTenDangNhap(tenDangNhap).map(tk -> new TrangThaiPhien(
+                tk.getTrangThai() == TrangThaiTaiKhoan.DA_KHOA,
+                Boolean.TRUE.equals(tk.getPhaiDoiMatKhau()),
+                tk.getVaiTro().stream().map(VaiTro::getMaVaiTro).collect(Collectors.toCollection(LinkedHashSet::new))));
     }
 
     @Transactional
@@ -163,6 +203,7 @@ public class QuanTriTaiKhoanBUS {
         tk.setSoLanSaiLienTiep(0);
         tk.setKhoaDenLuc(null);
         taiKhoanDAO.save(tk);
+        phienBUS.huyMoiPhien(tk.getTenDangNhap());
         return new String[]{tk.getTenDangNhap(), matKhauTam};
     }
 
@@ -174,6 +215,14 @@ public class QuanTriTaiKhoanBUS {
     @Transactional(readOnly = true)
     public boolean phaiDoiMatKhau(String tenDangNhap) {
         return nhanVienTruyVan.phaiDoiMatKhauTheoTen(tenDangNhap).map(Boolean.TRUE::equals).orElse(false);
+    }
+
+    private void kiemTraConQuanTri(TaiKhoan tk, List<String> vaiMoi) {
+        boolean dangLaQuanTri = tk.getVaiTro().stream().anyMatch(v -> v.getMaVaiTro().equals("QUAN_TRI"));
+        if (dangLaQuanTri && !vaiMoi.contains("QUAN_TRI") && tk.getTrangThai() == TrangThaiTaiKhoan.DANG_DUNG
+                && nhanVienTruyVan.demQuanTriKhac(TrangThaiTaiKhoan.DANG_DUNG, tk.getMaTaiKhoan()) == 0) {
+            throw new LoiNghiepVu("Phải còn ít nhất một tài khoản Quản trị hệ thống đang dùng, không bỏ được vai Quản trị hệ thống của tài khoản này.");
+        }
     }
 
     private NhanVien timNhanVien(Long ma) {

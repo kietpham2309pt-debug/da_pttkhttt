@@ -5,8 +5,10 @@
     <span class="qt-ben__nhan">Quản trị hệ thống</span>
     <a href="/quan-tri" th:classappend="${chon == 'tong-quan'} ? 'dang-chon'">Tổng quan</a>
     <a sec:authorize="hasRole('QUAN_TRI')" href="/quan-tri/tai-khoan" th:classappend="${chon == 'tai-khoan'} ? 'dang-chon'">Tài khoản nhân viên</a>
+    <a sec:authorize="hasRole('QUAN_TRI')" href="/quan-tri/tai-khoan/phan-quyen" th:classappend="${chon == 'phan-quyen'} ? 'dang-chon'">Bảng phân quyền</a>
     <a sec:authorize="hasAnyRole('QUAN_LY','KE_TOAN')" href="/quan-tri/bao-cao/doanh-thu" th:classappend="${chon == 'doanh-thu'} ? 'dang-chon'">Báo cáo doanh thu</a>
-    <a sec:authorize="hasAnyRole('QUAN_LY','KE_TOAN')" href="/quan-tri/bao-cao/ton-kho" th:classappend="${chon == 'bc-ton-kho'} ? 'dang-chon'">Báo cáo tồn kho, bảo hành</a>
+    <a sec:authorize="hasRole('QUAN_LY')" href="/quan-tri/bao-cao/ton-kho" th:classappend="${chon == 'bc-ton-kho'} ? 'dang-chon'">Báo cáo tồn kho, bảo hành</a>
+    <a sec:authorize="hasAnyRole('NV_BAN_HANG','QUAN_LY')" href="/quan-tri/tin-nhan" th:classappend="${chon == 'tin-nhan'} ? 'dang-chon'">Tin nhắn tư vấn <span class="the-nhan the-nhan--vang" th:if="${soTinChoTuVan != null and soTinChoTuVan > 0}" th:text="${soTinChoTuVan}">1</span></a>
     <a href="/doi-mat-khau">Đổi mật khẩu</a>
 
     <th:block sec:authorize="hasAnyRole('NV_BAN_HANG','QUAN_LY')">

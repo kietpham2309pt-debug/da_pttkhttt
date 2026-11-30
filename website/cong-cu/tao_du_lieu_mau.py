@@ -165,7 +165,7 @@ def main():
         (6, 1, "Nguyễn Văn An", "0912000001", "140 Lê Trọng Tấn, Tây Thạnh, Tân Phú, TP.HCM", [(10, 1)], "CHO_XAC_NHAN", 0),
         (7, None, "Đặng Thu Hà", "0912000007", "5 Trần Hưng Đạo, Quận 1, TP.HCM", [(5, 1)], "CHO_XAC_NHAN", 0),
     ]
-    dh, ct, ls, px, ctpx, pg, gd = [], [], [], [], [], [], []
+    dh, ct, ls, px, ctpx, pg, gd, lss = [], [], [], [], [], [], [], []
     ma_ct = ma_ls = ma_px = ma_pg = ma_gd = 0
     bay_gio = datetime(2026, 11, 14, 9, 0, 0)
     for (m, kh, hoten, sdt, dc, hang, tt, truoc) in don:
@@ -207,9 +207,11 @@ def main():
                 for _ in range(b):
                     r = lay_serial(a)
                     r[6] = "DA_BAN" if hoan_thanh else "DA_XUAT"
+                    lss.append((len(lss) + 1, r[0], "TRONG_KHO", "DA_XUAT", ngay_xuat.strftime("%Y-%m-%d %H:%M:%S")))
                     if hoan_thanh:
                         r[4] = (ngay + timedelta(days=2)).strftime("%Y-%m-%d %H:%M:%S")
                         r[5] = m
+                        lss.append((len(lss) + 1, r[0], "DA_XUAT", "DA_BAN", r[4]))
                     ctpx.append((ma_px, r[0]))
     out.append(chen("DonHang", ["maDonHang", "maKhachHang", "hoTenNguoiNhan", "soDienThoaiNhan", "email", "diaChiGiao", "noiThanh", "canLapDat",
                                 "ngayDat", "ngayHoanThanh", "tienHang", "tienGiam", "phiGiao", "phiLapDat", "tongTien", "tienCoc",
@@ -220,6 +222,7 @@ def main():
     out.append(chen("GiaoDichThanhToan", ["maGiaoDich", "maDonHang", "loai", "soTien", "phuongThuc", "maGiaoDichCong", "trangThai", "thoiDiem"], gd))
     out.append(chen("PhieuXuat", ["maPhieuXuat", "maDonHang", "ngayXuat", "lyDoXuat", "maThuKho"], px))
     out.append(chen("ChiTietPhieuXuat", ["maPhieuXuat", "soSerial"], ctpx))
+    out.append(chen("LichSuSerial", ["maLichSu", "soSerial", "trangThaiCu", "trangThaiMoi", "thoiDiem"], lss))
     out.append(chen("PhieuGiaoHang", ["maPhieuGiao", "maDonHang", "loaiViec", "maNhanVienGiao", "donViVanChuyen", "maVanDon", "ngayHen", "gioBatDau",
                                       "gioKetThuc", "trangThai", "tienThuKhiGiao", "maKeToanXacNhan", "thoiDiemXacNhanTien", "maNguoiPhanCong"], pg))
     hom_nay = bay_gio.date()
@@ -230,6 +233,21 @@ def main():
         (2, "Tuần lễ bếp từ: giảm 5%", "GIAM_THEO_SAN_PHAM", None, "PHAN_TRAM", 5, 1000000, 0, "Bộ nồi inox 3 món",
          str(hom_nay - timedelta(days=3)), str(hom_nay + timedelta(days=11)), None, 0, "DANG_CHAY", 2)]))
     out.append(chen("KhuyenMaiSanPham", ["maKhuyenMai", "maSanPham"], [(2, s["id"]) for s in sp if s["loai_san_pham_id"] == 1]))
+    t1 = (bay_gio + timedelta(days=1, hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+    t1b = (bay_gio + timedelta(days=1, hours=1, minutes=1)).strftime("%Y-%m-%d %H:%M:%S")
+    t1c = (bay_gio + timedelta(days=1, hours=1, minutes=2)).strftime("%Y-%m-%d %H:%M:%S")
+    t2 = (bay_gio + timedelta(days=2, hours=5)).strftime("%Y-%m-%d %H:%M:%S")
+    t2b = (bay_gio + timedelta(days=2, hours=5, minutes=1)).strftime("%Y-%m-%d %H:%M:%S")
+    out.append(chen("PhienTuVan", ["maPhien", "maKhachHang", "maPhienKhach", "hoTenKhach", "soDienThoai", "trangThai", "maNhanVien",
+                                   "soChuaDocNhanVien", "soChuaDocKhach", "ngayTao", "capNhatLuc"], [
+        (1, 1, None, None, None, "CHO_NHAN_VIEN", None, 1, 0, t1, t1c),
+        (2, None, "mau-khach-vang-lai-0001", "Trần Thị Bình", "0912000002", "TU_DONG", None, 0, 0, t2, t2b)]))
+    out.append(chen("TinNhanTuVan", ["maTinNhan", "maPhien", "nguoiGui", "maNhanVien", "noiDung", "thoiDiem"], [
+        (1, 1, "KHACH", None, "Bếp từ đôi lắp âm cần khoét đá kích thước bao nhiêu vậy shop?", t1),
+        (2, 1, "TU_DONG", None, "Mình đã chuyển câu hỏi tới nhân viên bán hàng. Nhân viên sẽ trả lời ngay tại khung này trong giờ làm việc (8:00 tới 21:00).", t1b),
+        (3, 1, "KHACH", None, "Mình cần tư vấn mẫu cho bếp rộng 75 cm.", t1c),
+        (4, 2, "KHACH", None, "Cho mình hỏi đơn DH000002, số 0912000002 tới đâu rồi?", t2),
+        (5, 2, "TU_DONG", None, "Đơn DH000002: Hoàn thành. Cảm ơn bạn đã mua hàng tại Bep Nè.", t2b)]))
     io.open(RA, "w", encoding="utf-8", newline="\n").write("".join(out))
     print("san pham", len(sp_ds), "thong so", len(ts_ds), "serial", len(serial), "don", len(dh))
 

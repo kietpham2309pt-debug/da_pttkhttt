@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/khung :: dau('Phân quyền nhân viên')}"></head>
+<body>
+<th:block th:replace="~{layout/khung :: dauTrang}"></th:block>
+<link rel="stylesheet" href="/css/quan-tri-g12.css">
+<main>
+    <section class="muc muc--dau-trang">
+        <div class="khung khung--rong">
+            <nav class="duong-dan" aria-label="Đường dẫn phân cấp">
+                <a href="/quan-tri">Quản trị</a>
+                <span aria-hidden="true">&middot;</span>
+                <a href="/quan-tri/tai-khoan">Tài khoản nhân viên</a>
+                <span aria-hidden="true">&middot;</span>
+                <span aria-current="page">Phân quyền</span>
+            </nav>
+            <div class="qt">
+                <nav th:replace="~{layout/quan-tri :: menu('tai-khoan')}"></nav>
+                <div>
+                    <div class="qt-dau">
+                        <div>
+                            <h1 th:text="'Phân quyền: ' + ${nv.hoTen}">Phân quyền</h1>
+                            <p>Tài khoản <b th:text="${nv.taiKhoan.tenDangNhap}">ten</b>. Đánh dấu các vai nhân viên này đảm nhận; vai mới có hiệu lực
+                                ngay ở thao tác kế tiếp, nhân viên đang đăng nhập không cần đăng nhập lại.</p>
+                        </div>
+                    </div>
+                    <th:block th:replace="~{layout/khung :: thongBao}"></th:block>
+
+                    <form method="post" th:action="@{/quan-tri/tai-khoan/{ma}/phan-quyen(ma=${nv.maNhanVien})}">
+                        <div class="khoi" th:each="v : ${dsVai}">
+                            <div class="khoi__dau">
+                                <label class="o-tich">
+                                    <input type="checkbox" name="vaiTro" th:value="${v.maVaiTro}" th:checked="${#lists.contains(dangChon, v.maVaiTro)}">
+                                    <span class="o-tich__o"></span>
+                                    <b th:text="${v.tenVaiTro}">Vai</b>
+                                </label>
+                                <span class="chu-phu" th:text="${#lists.size(chucNangTheoVai[v.maVaiTro])} + ' chức năng'">3 chức năng</span>
+                            </div>
+                            <p class="chu-phu">
+                                <th:block th:each="cn, i : ${chucNangTheoVai[v.maVaiTro]}"><span th:text="${cn.ten()}">Chức năng</span><span th:if="${!i.last}">; </span></th:block>
+                            </p>
+                        </div>
+                        <div class="hang-nut">
+                            <button class="nut nut--dac" type="submit">Lưu</button>
+                            <a class="nut" href="/quan-tri/tai-khoan">Quay lại</a>
+                            <a class="nut nut--nho" href="/quan-tri/tai-khoan/phan-quyen">Xem bảng phân quyền</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<th:block th:replace="~{layout/khung :: chanTrang}"></th:block>
+</body>
+</html>
