@@ -1,6 +1,8 @@
 package vn.edu.huit.pttk.diengiadung.web.quantri.g5;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.MultiValueMap;
@@ -9,8 +11,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.g5.DieuChinhBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g5.DonDatBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g5.PhieuNhapBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.NhanVien;
@@ -21,19 +25,27 @@ public class PhieuNhapController {
 
     private final PhieuNhapBUS phieuNhapBUS;
     private final DonDatBUS donDatBUS;
+    private final DieuChinhBUS dieuChinhBUS;
     private final QuyenG5 quyen;
 
-    public PhieuNhapController(PhieuNhapBUS phieuNhapBUS, DonDatBUS donDatBUS, QuyenG5 quyen) {
+    public PhieuNhapController(PhieuNhapBUS phieuNhapBUS, DonDatBUS donDatBUS, DieuChinhBUS dieuChinhBUS, QuyenG5 quyen) {
         this.phieuNhapBUS = phieuNhapBUS;
         this.donDatBUS = donDatBUS;
+        this.dieuChinhBUS = dieuChinhBUS;
         this.quyen = quyen;
     }
 
     @GetMapping
-    public String danhSach(Model model) {
-        model.addAttribute("ds", phieuNhapBUS.danhSach());
+    public String danhSach(@RequestParam(required = false) Integer trang, Model model) {
+        model.addAttribute("kq", phieuNhapBUS.trang(trang));
         model.addAttribute("choNhap", donDatBUS.choNhap());
         return "quan-tri/g5/phieu-nhap";
+    }
+
+    @GetMapping("/kiem-serial")
+    @ResponseBody
+    public PhieuNhapBUS.KetQuaKiemSerial kiemSerial(@RequestParam(required = false) String so) {
+        return phieuNhapBUS.kiemSerial(so);
     }
 
     @GetMapping("/lap")
@@ -106,5 +118,39 @@ public class PhieuNhapController {
             ra.addFlashAttribute("loi", e.getMessage());
             return "redirect:/quan-tri/kho/phieu-nhap";
         }
+    }
+
+    @GetMapping("/{ma}/in")
+    public String in(@PathVariable Long ma, Model model, RedirectAttributes ra) {
+        try {
+            model.addAttribute("x", phieuNhapBUS.xem(ma));
+            return "quan-tri/g5/in-phieu-nhap";
+        } catch (LoiNghiepVu e) {
+            ra.addFlashAttribute("loi", e.getMessage());
+            return "redirect:/quan-tri/kho/phieu-nhap";
+        }
+    }
+
+    @PostMapping("/{ma}/dieu-chinh")
+    public String dieuChinh(@PathVariable Long ma, @RequestParam MultiValueMap<String, String> p, RedirectAttributes ra) {
+        NhanVien nv = quyen.batBuoc("THU_KHO");
+        Map<Long, String> them = new LinkedHashMap<>();
+        for (Map.Entry<String, List<String>> e : p.entrySet()) {
+            if (e.getKey().startsWith("them_") && !e.getValue().isEmpty()) {
+                try {
+                    them.put(Long.parseLong(e.getKey().substring(5)), e.getValue().get(0));
+                } catch (NumberFormatException ex) {
+                    continue;
+                }
+            }
+        }
+        try {
+            Long so = dieuChinhBUS.lapDieuChinhNhap(ma, them, p.get("bo"), p.getFirst("lyDo"), nv);
+            ra.addFlashAttribute("thongBao", "Đã lập phiếu điều chỉnh #" + so + " cho phiếu nhập PN" + String.format("%05d", ma)
+                    + "; serial và số tồn đã cập nhật theo phiếu điều chỉnh.");
+        } catch (LoiNghiepVu e) {
+            ra.addFlashAttribute("loi", e.getMessage());
+        }
+        return "redirect:/quan-tri/kho/phieu-nhap/" + ma;
     }
 }

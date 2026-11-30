@@ -1,10 +1,7 @@
 package vn.edu.huit.pttk.diengiadung.nghiepvu.g5;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,12 +10,16 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.huit.pttk.diengiadung.khodulieu.g5.DonDatTruyVanG5;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g5.DonHangTruyVanG5;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g5.PhieuNhapTruyVanG5;
+import vn.edu.huit.pttk.diengiadung.khodulieu.g5.SanPhamTruyVanG5;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g5.SerialTruyVanG5;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
+import vn.edu.huit.pttk.diengiadung.thucthe.ChiTietDonHang;
 import vn.edu.huit.pttk.diengiadung.thucthe.ChiTietPhieuNhap;
 import vn.edu.huit.pttk.diengiadung.thucthe.DonDatHangNCC;
 import vn.edu.huit.pttk.diengiadung.thucthe.DonHang;
@@ -34,6 +35,8 @@ import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiSerial;
 public class PhieuNhapBUS {
 
     public static final long MUC_GIA_TRI_CAO = 15_000_000L;
+    public static final int DO_DAI_SERIAL_TOI_DA = 50;
+    public static final String MAU_SERIAL = "[A-Z0-9._/-]+";
 
     public static class DongNhap {
         private Long maSanPham;
@@ -70,6 +73,7 @@ public class PhieuNhapBUS {
     public static class PhieuNhapNhap {
         private Long maDonDat;
         private String tenNhaCungCap;
+        private String donKhach;
         private String soHoaDon = "";
         private String ngayHoaDon = "";
         private String nguoiGiao = "";
@@ -78,6 +82,7 @@ public class PhieuNhapBUS {
 
         public Long getMaDonDat() { return maDonDat; }
         public String getTenNhaCungCap() { return tenNhaCungCap; }
+        public String getDonKhach() { return donKhach; }
         public String getSoHoaDon() { return soHoaDon; }
         public String getNgayHoaDon() { return ngayHoaDon; }
         public String getNguoiGiao() { return nguoiGiao; }
@@ -89,7 +94,7 @@ public class PhieuNhapBUS {
         public void setTinhTrang(String v) { tinhTrang = v == null ? "" : v.trim(); }
     }
 
-    public record PhieuNhapDong(PhieuNhap phieu, int chungTu, int thucNhap, long tien) {
+    public record PhieuNhapDong(PhieuNhap phieu, long chungTu, long thucNhap, long tien) {
     }
 
     public record DongNhapXem(ChiTietPhieuNhap chiTiet, List<SanPhamSerial> serial) {
@@ -97,45 +102,100 @@ public class PhieuNhapBUS {
         public long thanhTien() {
             return (long) chiTiet.getSoLuongThucNhap() * chiTiet.getDonGiaNhap();
         }
+
+        public long conTrongSo() {
+            return serial.stream().filter(s -> !DieuChinhBUS.DA_RA_KHOI_SO.contains(s.getTrangThai())).count();
+        }
+
+        public List<SanPhamSerial> conTrongKho() {
+            return serial.stream().filter(s -> s.getTrangThai() == TrangThaiSerial.TRONG_KHO).toList();
+        }
     }
 
-    public record PhieuNhapXem(PhieuNhap phieu, List<DongNhapXem> dong) {
+    public record PhieuNhapXem(PhieuNhap phieu, List<DongNhapXem> dong, List<DieuChinhBUS.DieuChinhXem> dieuChinh) {
 
         public long tongTien() {
             return dong.stream().mapToLong(DongNhapXem::thanhTien).sum();
         }
+
+        public long tongChungTu() {
+            return dong.stream().mapToLong(d -> d.chiTiet().getSoLuongChungTu()).sum();
+        }
+
+        public long tongThucNhap() {
+            return dong.stream().mapToLong(d -> d.chiTiet().getSoLuongThucNhap()).sum();
+        }
+
+        public String tongTienBangChu() {
+            return DocSoTien.doc(tongTien());
+        }
+    }
+
+    public record KetQuaKiemSerial(String serial, boolean hopLe, String thongBao) {
     }
 
     private final PhieuNhapTruyVanG5 phieuNhapDAO;
     private final SerialTruyVanG5 serialDAO;
     private final DonHangTruyVanG5 donHangDAO;
+    private final DonDatTruyVanG5 donDatDAO;
+    private final SanPhamTruyVanG5 sanPhamDAO;
     private final DonDatBUS donDatBUS;
-    private final EntityManager em;
+    private final DieuChinhBUS dieuChinhBUS;
 
-    public PhieuNhapBUS(PhieuNhapTruyVanG5 phieuNhapDAO, SerialTruyVanG5 serialDAO, DonHangTruyVanG5 donHangDAO,
-                        DonDatBUS donDatBUS, EntityManager em) {
+    public PhieuNhapBUS(PhieuNhapTruyVanG5 phieuNhapDAO, SerialTruyVanG5 serialDAO, DonHangTruyVanG5 donHangDAO, DonDatTruyVanG5 donDatDAO,
+                        SanPhamTruyVanG5 sanPhamDAO, DonDatBUS donDatBUS, DieuChinhBUS dieuChinhBUS) {
         this.phieuNhapDAO = phieuNhapDAO;
         this.serialDAO = serialDAO;
         this.donHangDAO = donHangDAO;
+        this.donDatDAO = donDatDAO;
+        this.sanPhamDAO = sanPhamDAO;
         this.donDatBUS = donDatBUS;
-        this.em = em;
+        this.dieuChinhBUS = dieuChinhBUS;
+    }
+
+    public static String loiDinhDang(String s) {
+        if (s == null || s.isBlank()) {
+            return "Serial không được để trống.";
+        }
+        if (s.length() > DO_DAI_SERIAL_TOI_DA) {
+            return "Serial " + s + " dài quá " + DO_DAI_SERIAL_TOI_DA + " ký tự.";
+        }
+        if (!s.matches(MAU_SERIAL)) {
+            return "Serial " + s + " chỉ được gồm chữ in hoa, số và các dấu . _ / -";
+        }
+        return null;
     }
 
     @Transactional(readOnly = true)
-    public List<PhieuNhapDong> danhSach() {
-        List<PhieuNhapDong> kq = new ArrayList<>();
-        for (PhieuNhap p : phieuNhapDAO.danhSach()) {
-            int ct = 0;
-            int tn = 0;
-            long tien = 0;
-            for (ChiTietPhieuNhap c : p.getChiTiet()) {
-                ct += c.getSoLuongChungTu();
-                tn += c.getSoLuongThucNhap();
-                tien += (long) c.getSoLuongThucNhap() * c.getDonGiaNhap();
-            }
-            kq.add(new PhieuNhapDong(p, ct, tn, tien));
+    public KetQuaKiemSerial kiemSerial(String soSerial) {
+        String s = soSerial == null ? "" : soSerial.trim().toUpperCase();
+        String loi = loiDinhDang(s);
+        if (loi != null) {
+            return new KetQuaKiemSerial(s, false, loi);
         }
-        return kq;
+        for (Object[] r : serialDAO.phieuNhapCuaSerial(List.of(s))) {
+            return new KetQuaKiemSerial(s, false, "Serial " + s + " đã tồn tại (phiếu nhập #" + r[1] + ").");
+        }
+        return new KetQuaKiemSerial(s, true, "Serial " + s + " hợp lệ, chưa có trong hệ thống.");
+    }
+
+    @Transactional(readOnly = true)
+    public KetQuaPhanTrang<PhieuNhapDong> trang(Integer trang) {
+        return KetQuaPhanTrang.tu(phieuNhapDAO.trang(KetQuaPhanTrang.yeuCau(trang)), ds -> {
+            Map<Long, Object[]> tong = new HashMap<>();
+            if (!ds.isEmpty()) {
+                for (Object[] r : phieuNhapDAO.tongTheoPhieu(ds.stream().map(PhieuNhap::getMaPhieuNhap).toList())) {
+                    tong.put((Long) r[0], r);
+                }
+            }
+            List<PhieuNhapDong> kq = new ArrayList<>();
+            for (PhieuNhap p : ds) {
+                Object[] r = tong.get(p.getMaPhieuNhap());
+                kq.add(r == null ? new PhieuNhapDong(p, 0, 0, 0)
+                        : new PhieuNhapDong(p, ((Number) r[1]).longValue(), ((Number) r[2]).longValue(), ((Number) r[3]).longValue()));
+            }
+            return kq;
+        });
     }
 
     @Transactional(readOnly = true)
@@ -149,7 +209,7 @@ public class PhieuNhapBUS {
         for (ChiTietPhieuNhap c : p.getChiTiet()) {
             dong.add(new DongNhapXem(c, theoDong.getOrDefault(c.getMaChiTietNhap(), List.of())));
         }
-        return new PhieuNhapXem(p, dong);
+        return new PhieuNhapXem(p, dong, dieuChinhBUS.cuaPhieuNhap(ma));
     }
 
     @Transactional(readOnly = true)
@@ -163,8 +223,18 @@ public class PhieuNhapBUS {
         PhieuNhapNhap f = new PhieuNhapNhap();
         f.maDonDat = d.getMaDonDat();
         f.tenNhaCungCap = d.getNhaCungCap().getTenNhaCungCap();
+        DonHang donKhach = d.getDonHangKhach();
+        Set<Long> mauCuaKhach = new LinkedHashSet<>();
+        if (donKhach != null) {
+            f.donKhach = String.format("DH%06d", donKhach.getMaDonHang());
+            donHangDAO.kemChiTiet(donKhach.getMaDonHang()).ifPresent(dk -> {
+                for (ChiTietDonHang c : dk.getChiTiet()) {
+                    mauCuaKhach.add(c.getSanPham().getMaSanPham());
+                }
+            });
+        }
         for (DonDatBUS.DongDat dd : dx.dong()) {
-            SanPham sp = em.find(SanPham.class, dd.maSanPham());
+            SanPham sp = sanPhamDAO.findById(dd.maSanPham()).orElseThrow();
             DongNhap r = new DongNhap();
             r.maSanPham = dd.maSanPham();
             r.tenSanPham = dd.tenSanPham();
@@ -180,6 +250,9 @@ public class PhieuNhapBUS {
             if (!gia.isEmpty()) {
                 r.donGia = String.valueOf(gia.get(0));
             }
+            if (mauCuaKhach.contains(dd.maSanPham())) {
+                r.donRieng = f.donKhach;
+            }
             f.dong.add(r);
         }
         return f;
@@ -187,7 +260,7 @@ public class PhieuNhapBUS {
 
     @Transactional(rollbackFor = Exception.class)
     public Long luu(PhieuNhapNhap f, NhanVien thuKho) {
-        DonDatHangNCC d = em.find(DonDatHangNCC.class, f.maDonDat);
+        DonDatHangNCC d = donDatDAO.khoa(f.maDonDat).orElse(null);
         if (d == null || d.getTrangThai() != TrangThaiDonDat.DA_GUI) {
             throw new LoiNghiepVu("Đơn đặt hàng #" + f.maDonDat + " không còn chờ nhập hàng.");
         }
@@ -244,22 +317,20 @@ public class PhieuNhapBUS {
                         + "); hàng không có trong đơn đặt hàng thì không nhận vào kho.");
             }
             long gia = soTien(r.donGia, ten);
+            for (String s : ds) {
+                String loi = loiDinhDang(s);
+                if (loi != null) {
+                    throw new LoiNghiepVu(loi);
+                }
+                if (!tatCaSerial.add(s)) {
+                    throw new LoiNghiepVu("Serial " + s + " đã tồn tại (gõ trùng trên phiếu này).");
+                }
+            }
             if (ds.size() < tn) {
                 throw new LoiNghiepVu(ten + " còn thiếu " + (tn - ds.size()) + " serial (thực nhập " + tn + ", đã ghi " + ds.size() + ").");
             }
             if (ds.size() > tn) {
                 throw new LoiNghiepVu(ten + " thừa " + (ds.size() - tn) + " serial (thực nhập " + tn + ", đã ghi " + ds.size() + ").");
-            }
-            for (String s : ds) {
-                if (s.length() > 50) {
-                    throw new LoiNghiepVu("Serial " + s + " dài quá 50 ký tự.");
-                }
-                if (!s.matches("[A-Z0-9._/-]+")) {
-                    throw new LoiNghiepVu("Serial " + s + " chỉ được gồm chữ, số và các dấu . _ / -");
-                }
-                if (!tatCaSerial.add(s)) {
-                    throw new LoiNghiepVu("Serial " + s + " đã tồn tại (gõ trùng trên phiếu này).");
-                }
             }
             if (!r.donRieng.isEmpty() && tn > 0) {
                 donRiengTheoDong.put(r, timDonRieng(r.donRieng, r.maSanPham));
@@ -290,13 +361,9 @@ public class PhieuNhapBUS {
         p.setSoHoaDonNCC(f.soHoaDon);
         p.setNgayNhap(bayGio);
         p.setThuKho(thuKho);
+        p.setNguoiGiao(f.nguoiGiao.isEmpty() ? null : f.nguoiGiao);
+        p.setNgayHoaDon(ngayHd);
         List<String> ghiChu = new ArrayList<>();
-        if (!f.nguoiGiao.isEmpty()) {
-            ghiChu.add("Người giao: " + f.nguoiGiao);
-        }
-        if (ngayHd != null) {
-            ghiChu.add("HĐ ngày " + ngayHd.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-        }
         if (!chenhLech.isEmpty()) {
             ghiChu.add("Chênh lệch: " + String.join(", ", chenhLech));
         }
@@ -309,16 +376,15 @@ public class PhieuNhapBUS {
             DongNhap r = e.getKey();
             ChiTietPhieuNhap c = new ChiTietPhieuNhap();
             c.setPhieuNhap(p);
-            c.setSanPham(em.getReference(SanPham.class, r.maSanPham));
+            c.setSanPham(sanPhamDAO.getReferenceById(r.maSanPham));
             c.setSoLuongChungTu(e.getValue()[0]);
             c.setSoLuongThucNhap(e.getValue()[1]);
             c.setDonGiaNhap(Long.parseLong(r.donGia));
             p.getChiTiet().add(c);
             chiTietTheoDong.put(r, c);
         }
-        em.persist(p);
         try {
-            em.flush();
+            phieuNhapDAO.saveAndFlush(p);
             for (Map.Entry<DongNhap, ChiTietPhieuNhap> e : chiTietTheoDong.entrySet()) {
                 for (String so : serialTheoDong.get(e.getKey())) {
                     SanPhamSerial s = new SanPhamSerial();
@@ -328,11 +394,11 @@ public class PhieuNhapBUS {
                     s.setNgayNhap(bayGio);
                     s.setTrangThai(TrangThaiSerial.TRONG_KHO);
                     s.setDonHangBan(donRiengTheoDong.get(e.getKey()));
-                    em.persist(s);
+                    serialDAO.themMoi(s);
                 }
             }
-            em.flush();
-        } catch (PersistenceException ex) {
+            serialDAO.flush();
+        } catch (DataIntegrityViolationException ex) {
             throw new LoiNghiepVu("Chưa lưu được, thử lại: có serial vừa được người khác nhập vào hệ thống, hãy kiểm tra lại các serial.");
         }
         donDatBUS.capNhatSauNhap(d.getMaDonDat());

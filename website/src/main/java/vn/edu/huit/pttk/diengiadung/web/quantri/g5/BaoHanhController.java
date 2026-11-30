@@ -28,7 +28,8 @@ public class BaoHanhController {
     }
 
     @GetMapping
-    public String xem(@RequestParam(required = false) String loai, @RequestParam(required = false) String q, Model model) {
+    public String xem(@RequestParam(required = false) String loai, @RequestParam(required = false) String q,
+                      @RequestParam(required = false) Integer trang, @RequestParam(required = false) Integer trangTra, Model model) {
         model.addAttribute("loai", loai == null ? "serial" : loai);
         model.addAttribute("q", q);
         if (q != null) {
@@ -39,10 +40,11 @@ public class BaoHanhController {
                 model.addAttribute("loi", e.getMessage());
             }
         }
-        List<BaoHanhBUS.PhieuMo> mo = baoHanhBUS.dangMo();
-        model.addAttribute("dangMo", mo);
-        model.addAttribute("soQuaHan", mo.stream().filter(BaoHanhBUS.PhieuMo::quaHan).count());
-        model.addAttribute("daTra", baoHanhBUS.daTraGanDay());
+        model.addAttribute("dangMo", baoHanhBUS.dangMo(trang));
+        model.addAttribute("soQuaHan", baoHanhBUS.soQuaHan());
+        model.addAttribute("daTra", baoHanhBUS.daTra(trangTra));
+        model.addAttribute("trangMo", trang);
+        model.addAttribute("trangDaTra", trangTra);
         return "quan-tri/g5/bao-hanh";
     }
 
@@ -121,6 +123,20 @@ public class BaoHanhController {
             model.addAttribute("quaHan", p.getNgayTraKhach() == null && p.getNgayHenTra().isBefore(LocalDate.now()));
             model.addAttribute("homNay", LocalDate.now().toString());
             return "quan-tri/g5/bao-hanh-chi-tiet";
+        } catch (LoiNghiepVu e) {
+            ra.addFlashAttribute("loi", e.getMessage());
+            return "redirect:/quan-tri/bao-hanh";
+        }
+    }
+
+    @GetMapping("/{ma}/in")
+    public String in(@PathVariable Long ma, Model model, RedirectAttributes ra) {
+        try {
+            PhieuBaoHanh p = baoHanhBUS.phieu(ma);
+            model.addAttribute("p", p);
+            model.addAttribute("m", baoHanhBUS.mayCuaPhieu(p));
+            model.addAttribute("nhanLoai", BaoHanhBUS.nhanLoai(BaoHanhBUS.loaiXuLy(p)));
+            return "quan-tri/g5/in-phieu-bao-hanh";
         } catch (LoiNghiepVu e) {
             ra.addFlashAttribute("loi", e.getMessage());
             return "redirect:/quan-tri/bao-hanh";

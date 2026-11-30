@@ -18,12 +18,15 @@ public class SerialBUS {
     private static final Map<TrangThaiSerial, Set<TrangThaiSerial>> DUOC_DOI = new EnumMap<>(TrangThaiSerial.class);
 
     static {
-        DUOC_DOI.put(TRONG_KHO, EnumSet.of(DA_XUAT));
+        DUOC_DOI.put(TRONG_KHO, EnumSet.of(DA_XUAT, DA_LOAI_BO));
         DUOC_DOI.put(DA_XUAT, EnumSet.of(DA_BAN, TRONG_KHO));
         DUOC_DOI.put(DA_BAN, EnumSet.of(DANG_BAO_HANH, TRA_VE_KHO));
         DUOC_DOI.put(DANG_BAO_HANH, EnumSet.of(DA_BAN));
         DUOC_DOI.put(TRA_VE_KHO, EnumSet.of(TRONG_KHO, LOI_CHO_GUI_HANG));
-        DUOC_DOI.put(LOI_CHO_GUI_HANG, EnumSet.noneOf(TrangThaiSerial.class));
+        DUOC_DOI.put(LOI_CHO_GUI_HANG, EnumSet.of(DANG_GUI_HANG, DA_TRA_NCC));
+        DUOC_DOI.put(DANG_GUI_HANG, EnumSet.of(TRONG_KHO, LOI_CHO_GUI_HANG, DA_TRA_NCC));
+        DUOC_DOI.put(DA_TRA_NCC, EnumSet.noneOf(TrangThaiSerial.class));
+        DUOC_DOI.put(DA_LOAI_BO, EnumSet.noneOf(TrangThaiSerial.class));
     }
 
     private final SanPhamSerialDAO serialDAO;

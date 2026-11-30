@@ -14,10 +14,12 @@
                     <div class="qt-dau">
                         <div>
                             <h1 th:text="'Phiếu nhập kho PN' + ${#numbers.formatInteger(p.maPhieuNhap, 5)}">Phiếu nhập kho</h1>
-                            <p>Mẫu 01-VT · <span class="the-nhan the-nhan--tat">Đã khoá</span></p>
+                            <p>Mẫu 01-VT · <span class="the-nhan the-nhan--tat">Đã khoá</span>
+                                <span th:unless="${#lists.isEmpty(x.dieuChinh())}" class="the-nhan the-nhan--vang"
+                                      th:text="'Có ' + ${x.dieuChinh().size()} + ' phiếu điều chỉnh'">Có điều chỉnh</span></p>
                         </div>
                         <div class="qt-dau__nut khong-in">
-                            <button class="nut" type="button" onclick="window.print()">In phiếu (2 liên)</button>
+                            <a class="nut nut--dac" target="_blank" th:href="@{/quan-tri/kho/phieu-nhap/{m}/in(m=${p.maPhieuNhap})}">In phiếu (2 liên, A4)</a>
                             <a class="nut" href="/quan-tri/kho/phieu-nhap">Danh sách phiếu nhập</a>
                         </div>
                     </div>
@@ -26,10 +28,14 @@
                         <dl class="thong-tin-luoi">
                             <div><dt>Nhà cung cấp</dt><dd th:text="${p.nhaCungCap.tenNhaCungCap}">NCC</dd></div>
                             <div><dt>Số hoá đơn NCC</dt><dd th:text="${p.soHoaDonNCC}">HD</dd></div>
-                            <div><dt>Đơn đặt hàng</dt><dd th:text="${p.donDat != null} ? '#' + ${p.donDat.maDonDat} : 'Không có (nhập đầu kỳ)'">#1</dd></div>
+                            <div><dt>Ngày hoá đơn</dt><dd th:text="${p.ngayHoaDon != null} ? ${@dd.ngay(p.ngayHoaDon)} : '—'">31/08</dd></div>
+                            <div><dt>Người giao hàng</dt><dd th:text="${p.nguoiGiao != null} ? ${p.nguoiGiao} : '—'">Người giao</dd></div>
+                            <div><dt>Đơn đặt hàng</dt><dd>
+                                <a th:if="${p.donDat != null}" th:href="@{/quan-tri/kho/don-dat/{m}(m=${p.donDat.maDonDat})}" th:text="'#' + ${p.donDat.maDonDat}">#1</a>
+                                <span th:if="${p.donDat == null}">Không có (nhập đầu kỳ)</span></dd></div>
                             <div><dt>Ngày nhập</dt><dd th:text="${@dd.ngayGio(p.ngayNhap)}">01/09</dd></div>
                             <div><dt>Thủ kho lập phiếu</dt><dd th:text="${p.thuKho.hoTen}">Thủ kho</dd></div>
-                            <div><dt>Ghi chú, tình trạng hàng</dt><dd th:text="${p.ghiChu}">ghi chú</dd></div>
+                            <div><dt>Ghi chú, tình trạng hàng</dt><dd th:text="${p.ghiChu != null} ? ${p.ghiChu} : '—'">ghi chú</dd></div>
                         </dl>
                     </div>
                     <div class="khoi">
@@ -55,11 +61,13 @@
                                         <span th:text="${c.soLuongThucNhap}">6</span>
                                         <span th:if="${c.soLuongThucNhap < c.soLuongChungTu}" class="the-nhan the-nhan--vang"
                                               th:text="'Thiếu/hư ' + ${c.soLuongChungTu - c.soLuongThucNhap}">Thiếu 1</span>
+                                        <br th:if="${r.conTrongSo() != c.soLuongThucNhap}"><span th:if="${r.conTrongSo() != c.soLuongThucNhap}" class="chu-phu"
+                                              th:text="'Sau điều chỉnh: ' + ${r.conTrongSo()}">Sau điều chỉnh</span>
                                     </td>
                                     <td class="canh-phai" th:text="${@dd.tien(c.donGiaNhap)}">0</td>
                                     <td class="canh-phai" th:text="${@dd.tien(r.thanhTien())}">0</td>
                                     <td class="o-dai">
-                                        <span th:each="s, i : ${r.serial()}"><span class="serial-ma" th:text="${s.soSerial}">SN</span><span class="chu-phu" th:if="${s.donHangBan != null and s.trangThai.name() == 'TRONG_KHO'}" th:text="' (giữ cho ' + ${@dd.maDon(s.donHangBan.maDonHang)} + ')'"></span><span th:unless="${i.last}">, </span></span>
+                                        <span th:each="s, i : ${r.serial()}"><span class="serial-ma" th:classappend="${s.trangThai.name() == 'DA_LOAI_BO'} ? 'serial-bo'" th:text="${s.soSerial}">SN</span><span class="chu-phu" th:if="${s.trangThai.name() != 'TRONG_KHO'}" th:text="' (' + ${s.trangThai.nhan} + ')'"></span><span class="chu-phu" th:if="${s.donHangBan != null and s.trangThai.name() == 'TRONG_KHO'}" th:text="' (giữ cho ' + ${@dd.maDon(s.donHangBan.maDonHang)} + ')'"></span><span th:unless="${i.last}">, </span></span>
                                     </td>
                                 </tr>
                                 </tbody>
@@ -73,9 +81,57 @@
                             </table>
                         </div>
                     </div>
-                    <div class="khoi khong-in">
-                        <p class="goi-y">Phiếu nhập đã lưu thì khoá, không sửa (Thông tư 99 Đ10). Phát hiện sai sau khi lưu: lập phiếu điều chỉnh ghi số phiếu gốc
-                            <b th:text="'PN' + ${#numbers.formatInteger(p.maPhieuNhap, 5)}">PN</b> và lý do; serial và số tồn được cập nhật theo phiếu điều chỉnh. Chức năng lập phiếu điều chỉnh chưa có trên bản chạy thử.</p>
+
+                    <div class="khoi" th:unless="${#lists.isEmpty(x.dieuChinh())}">
+                        <div class="khoi__dau"><h2>Phiếu điều chỉnh của phiếu nhập này</h2></div>
+                        <div class="cuon-ngang">
+                            <table class="bang-dl">
+                                <thead><tr><th>Số phiếu</th><th>Ngày lập</th><th>Người lập</th><th>Lý do</th><th>Serial bỏ</th><th>Serial thêm</th></tr></thead>
+                                <tbody>
+                                <tr th:each="d : ${x.dieuChinh()}">
+                                    <td class="ma-mo" th:text="'DC' + ${#numbers.formatInteger(d.phieu().maPhieuDieuChinh, 5)}">DC00001</td>
+                                    <td th:text="${@dd.ngayGio(d.phieu().ngayLap)}">05/09</td>
+                                    <td th:text="${d.phieu().nguoiLap.hoTen}">Thủ kho</td>
+                                    <td class="o-dai" th:text="${d.phieu().lyDo}">Lý do</td>
+                                    <td class="o-dai"><span th:each="c : ${d.chiTiet()}" th:if="${c.thaoTac.name() == 'BO'}" class="serial-ma serial-dong" th:text="${c.serial.soSerial}">SN</span></td>
+                                    <td class="o-dai"><span th:each="c : ${d.chiTiet()}" th:if="${c.thaoTac.name() == 'THEM'}" class="serial-ma serial-dong" th:text="${c.serial.soSerial}">SN</span></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="khoi khong-in" sec:authorize="hasRole('THU_KHO')">
+                        <div class="khoi__dau"><h2>Lập phiếu điều chỉnh</h2></div>
+                        <p class="goi-y">Phiếu nhập đã lưu thì khoá, không sửa (QĐ7). Phát hiện sai (ghi nhầm serial, đếm sai số thực nhập) thì lập phiếu điều chỉnh dẫn số phiếu gốc
+                            <b th:text="'PN' + ${#numbers.formatInteger(p.maPhieuNhap, 5)}">PN</b> và lý do: đánh dấu serial ghi sai cần bỏ, gõ serial đúng cần thêm. Số máy sau điều chỉnh không vượt số theo chứng từ.</p>
+                        <form th:action="@{/quan-tri/kho/phieu-nhap/{m}/dieu-chinh(m=${p.maPhieuNhap})}" method="post">
+                            <div class="o-nhap">
+                                <label for="lyDoDieuChinh">Lý do điều chỉnh</label>
+                                <input type="text" id="lyDoDieuChinh" name="lyDo" maxlength="255" required placeholder="Ghi nhầm serial khi nhập, đọc lại tem trên máy">
+                            </div>
+                            <div class="cuon-ngang">
+                                <table class="bang-dl bang-nhap">
+                                    <thead><tr><th>Mẫu máy</th><th class="canh-phai">Chứng từ / hiện có</th><th>Bỏ serial (máy còn Trong kho)</th><th>Thêm serial (mỗi dòng một máy)</th></tr></thead>
+                                    <tbody>
+                                    <tr th:each="r : ${x.dong()}" th:with="c=${r.chiTiet()}">
+                                        <td><span th:text="${c.sanPham.tenSanPham}">Bếp</span><br><span class="ma-mo" th:text="${c.sanPham.model}">M</span></td>
+                                        <td class="canh-phai" th:text="${c.soLuongChungTu} + ' / ' + ${r.conTrongSo()}">6 / 6</td>
+                                        <td>
+                                            <p th:if="${#lists.isEmpty(r.conTrongKho())}" class="chu-phu">Không còn máy Trong kho.</p>
+                                            <div class="ds-serial">
+                                                <label th:each="s : ${r.conTrongKho()}"><input type="checkbox" name="bo" th:value="${s.soSerial}"> <span th:text="${s.soSerial}">SN</span></label>
+                                            </div>
+                                        </td>
+                                        <td><textarea th:name="'them_' + ${c.maChiTietNhap}" rows="2" placeholder="SN đúng"></textarea></td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="hang-nut">
+                                <button class="nut nut--dac" type="submit" onclick="return confirm('Lập phiếu điều chỉnh? Serial bỏ sẽ chuyển Đã loại khỏi kho, serial thêm vào kho ở trạng thái Trong kho.')">Lưu phiếu điều chỉnh</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>

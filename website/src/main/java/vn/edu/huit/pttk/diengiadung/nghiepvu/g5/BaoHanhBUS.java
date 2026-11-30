@@ -15,6 +15,7 @@ import vn.edu.huit.pttk.diengiadung.khodulieu.g5.SerialTruyVanG5;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.SerialBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.DonHang;
+import vn.edu.huit.pttk.diengiadung.thucthe.LoaiXuLyBaoHanh;
 import vn.edu.huit.pttk.diengiadung.thucthe.NhanVien;
 import vn.edu.huit.pttk.diengiadung.thucthe.PhieuBaoHanh;
 import vn.edu.huit.pttk.diengiadung.thucthe.SanPhamSerial;
@@ -27,9 +28,6 @@ public class BaoHanhBUS {
     public static final String GUI_HANG = "GUI_HANG";
     public static final String LAP_DAT = "LAP_DAT";
     public static final String TAI_NHA = "TAI_NHA";
-    public static final String NHAN_LAP_DAT = "[Lỗi do lắp đặt] ";
-    public static final String NHAN_TAI_NHA = "[Bảo hành tại nhà] ";
-    public static final String NHAN_CO_PHI = "[Sửa có phí] ";
     public static final int SO_LAN_TOI_DA = 3;
 
     private static final DateTimeFormatter NGAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -88,22 +86,15 @@ public class BaoHanhBUS {
     }
 
     public static String loaiXuLy(PhieuBaoHanh p) {
-        String m = p.getMoTaLoi() == null ? "" : p.getMoTaLoi();
-        if (m.startsWith(NHAN_LAP_DAT)) {
-            return LAP_DAT;
-        }
-        if (m.startsWith(NHAN_TAI_NHA)) {
-            return TAI_NHA;
-        }
-        return GUI_HANG;
+        return p.getLoaiXuLy() == null ? GUI_HANG : p.getLoaiXuLy().name();
     }
 
     public static String nhanLoai(String loai) {
-        return switch (loai) {
-            case LAP_DAT -> "Lỗi do lắp đặt";
-            case TAI_NHA -> "Bảo hành tại nhà";
-            default -> "Gửi hãng";
-        };
+        try {
+            return LoaiXuLyBaoHanh.valueOf(loai).getNhan();
+        } catch (RuntimeException e) {
+            return LoaiXuLyBaoHanh.GUI_HANG.getNhan();
+        }
     }
 
     public static long soNgayOHang(List<PhieuBaoHanh> ds) {
@@ -160,7 +151,28 @@ public class BaoHanhBUS {
         int thang = s.getSanPham().getThoiHanBaoHanh() == null ? 0 : s.getSanPham().getThoiHanBaoHanh();
         LocalDate hanGoc = ngayBan.plusMonths(thang);
         long oHang = soNgayOHang(lichSu);
-        return new MayTraCuu(s, s.getDonHangBan(), ngayBan, hanGoc, oHang, hanGoc.plusDays(oHang), lichSu);
+        return new MayTraCuu(s, s.getDonHangBan(), ngayBan, hanGoc, oHang, hanBaoHanh(hanGoc, lichSu), lichSu);
+    }
+
+    static LocalDate hanBaoHanh(LocalDate hanGoc, List<PhieuBaoHanh> lichSu) {
+        LocalDate han = hanGoc;
+        int cuoi = -1;
+        for (int i = 0; i < lichSu.size(); i++) {
+            if (lichSu.get(i).getHanBaoHanhMoi() != null) {
+                cuoi = i;
+            }
+        }
+        long cong = 0;
+        if (cuoi >= 0) {
+            han = lichSu.get(cuoi).getHanBaoHanhMoi();
+        }
+        for (int i = cuoi + 1; i < lichSu.size(); i++) {
+            cong += soNgayOHang(lichSu.get(i));
+        }
+        if (cuoi < 0) {
+            cong = soNgayOHang(lichSu);
+        }
+        return han.plusDays(cong);
     }
 
     @Transactional(readOnly = true)
@@ -172,6 +184,7 @@ public class BaoHanhBUS {
     @Transactional(rollbackFor = Exception.class)
     public PhieuBaoHanh tiepNhan(String soSerial, String hoTen, String soDienThoai, String moTaLoi, String tinhTrang,
                                  String ngayHenTra, String loai, boolean dongYCoPhi, NhanVien nhanVien) {
+        serialDAO.khoa(soSerial == null ? "" : soSerial.trim().toUpperCase());
         MayTraCuu m = mot(soSerial);
         PhieuBaoHanh dangMo = m.phieuDangMo();
         if (dangMo != null) {
@@ -215,14 +228,14 @@ public class BaoHanhBUS {
             throw new LoiNghiepVu("Ngày hẹn trả không được trước hôm nay.");
         }
         String l = LAP_DAT.equals(loai) || TAI_NHA.equals(loai) ? loai : GUI_HANG;
-        String tienTo = (LAP_DAT.equals(l) ? NHAN_LAP_DAT : TAI_NHA.equals(l) ? NHAN_TAI_NHA : "")
-                + (!m.conHan() ? NHAN_CO_PHI : "");
         PhieuBaoHanh p = new PhieuBaoHanh();
         p.setSerial(m.may());
         p.setHoTenKhach(ten);
         p.setSoDienThoaiKhach(sdt);
         p.setNgayNhan(LocalDateTime.now());
-        p.setMoTaLoi(tienTo + loi);
+        p.setMoTaLoi(loi);
+        p.setLoaiXuLy(LoaiXuLyBaoHanh.valueOf(l));
+        p.setCoPhi(!m.conHan());
         p.setTinhTrangBenNgoai(tt);
         p.setNgayHenTra(hen);
         p.setLanThu(m.lanTiepTheo());
@@ -239,18 +252,29 @@ public class BaoHanhBUS {
     }
 
     @Transactional(readOnly = true)
-    public List<PhieuMo> dangMo() {
+    public KetQuaPhanTrang<PhieuMo> dangMo(Integer trang) {
         LocalDate homNay = LocalDate.now();
-        List<PhieuMo> kq = new ArrayList<>();
-        for (PhieuBaoHanh p : phieuDAO.khacTrangThai(TrangThaiBaoHanh.DA_TRA_KHACH)) {
-            kq.add(new PhieuMo(p, loaiXuLy(p), p.getNgayHenTra().isBefore(homNay), soNgayOHang(p)));
-        }
-        return kq;
+        return KetQuaPhanTrang.tu(phieuDAO.khacTrangThai(TrangThaiBaoHanh.DA_TRA_KHACH, KetQuaPhanTrang.yeuCau(trang)),
+                ds -> ds.stream().map(p -> new PhieuMo(p, loaiXuLy(p), p.getNgayHenTra().isBefore(homNay), soNgayOHang(p))).toList());
     }
 
     @Transactional(readOnly = true)
-    public List<PhieuBaoHanh> daTraGanDay() {
-        return phieuDAO.ganDayTheoTrangThai(TrangThaiBaoHanh.DA_TRA_KHACH);
+    public long soQuaHan() {
+        return phieuDAO.demQuaHan(TrangThaiBaoHanh.DA_TRA_KHACH, LocalDate.now());
+    }
+
+    @Transactional(readOnly = true)
+    public KetQuaPhanTrang<PhieuBaoHanh> daTra(Integer trang) {
+        return KetQuaPhanTrang.tu(phieuDAO.theoTrangThai(TrangThaiBaoHanh.DA_TRA_KHACH, KetQuaPhanTrang.yeuCau(trang)));
+    }
+
+    @Transactional(readOnly = true)
+    public MayTraCuu mayCuaPhieu(PhieuBaoHanh p) {
+        SanPhamSerial s = p.getSerial();
+        if (s.getNgayBan() == null || s.getDonHangBan() == null) {
+            return null;
+        }
+        return dung(serialDAO.dayDu(s.getSoSerial()).orElse(s));
     }
 
     private PhieuBaoHanh phieuDung(Long ma, TrangThaiBaoHanh canCo) {
@@ -333,6 +357,11 @@ public class BaoHanhBUS {
         }
         p.setNgayTraKhach(LocalDateTime.now());
         p.setTrangThai(TrangThaiBaoHanh.DA_TRA_KHACH);
+        SanPhamSerial s = p.getSerial();
+        if (s.getNgayBan() != null) {
+            int thang = s.getSanPham().getThoiHanBaoHanh() == null ? 0 : s.getSanPham().getThoiHanBaoHanh();
+            p.setHanBaoHanhMoi(hanBaoHanh(s.getNgayBan().toLocalDate().plusMonths(thang), phieuDAO.theoSerial(s.getSoSerial())));
+        }
         phieuDAO.save(p);
         serialBUS.doiTrangThai(p.getSerial(), TrangThaiSerial.DA_BAN);
     }

@@ -29,7 +29,7 @@
                         </div>
                         <div class="o-so">
                             <div class="o-so__nhan">Phiếu nhập đã lập</div>
-                            <div class="o-so__gt" th:text="${ds.size()}">3</div>
+                            <div class="o-so__gt" th:text="${kq.tongSo}">3</div>
                         </div>
                     </div>
 
@@ -51,10 +51,10 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr th:if="${#lists.isEmpty(ds)}">
+                                <tr th:if="${kq.trong}">
                                     <td colspan="9" class="canh-giua">Chưa có phiếu nhập.</td>
                                 </tr>
-                                <tr th:each="r : ${ds}" th:with="p=${r.phieu()}">
+                                <tr th:each="r : ${kq.danhSach}" th:with="p=${r.phieu()}">
                                     <td class="ma-mo" th:text="'PN' + ${#numbers.formatInteger(p.maPhieuNhap, 5)}">PN00001</td>
                                     <td th:text="${@dd.ngayGio(p.ngayNhap)}">01/09/2026</td>
                                     <td th:text="${p.nhaCungCap.tenNhaCungCap}">NCC</td>
@@ -69,11 +69,15 @@
                                     </td>
                                     <td class="canh-phai" th:text="${@dd.tien(r.tien())}">0 ₫</td>
                                     <td th:text="${p.thuKho.hoTen}">Thủ kho</td>
-                                    <td><div class="hang-thao-tac"><a class="nut nut--nho" th:href="@{/quan-tri/kho/phieu-nhap/{m}(m=${p.maPhieuNhap})}">Xem phiếu</a></div></td>
+                                    <td><div class="hang-thao-tac">
+                                        <a class="nut nut--nho" th:href="@{/quan-tri/kho/phieu-nhap/{m}(m=${p.maPhieuNhap})}">Xem phiếu</a>
+                                        <a class="nut nut--nho" target="_blank" th:href="@{/quan-tri/kho/phieu-nhap/{m}/in(m=${p.maPhieuNhap})}">In</a>
+                                    </div></td>
                                 </tr>
                                 </tbody>
                             </table>
                         </div>
+                        <th:block th:replace="~{quan-tri/g5/phan-trang :: phanTrang(${kq}, '/quan-tri/kho/phieu-nhap', 'trang')}"></th:block>
                     </div>
                 </div>
             </div>

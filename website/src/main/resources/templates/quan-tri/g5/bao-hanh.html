@@ -111,8 +111,8 @@
                             <h2>Phiếu bảo hành đang mở</h2>
                             <span th:if="${soQuaHan > 0}" class="the-nhan the-nhan--do" th:text="${soQuaHan} + ' phiếu quá hạn hẹn trả'">1 quá hạn</span>
                         </div>
-                        <p th:if="${#lists.isEmpty(dangMo)}" class="goi-y">Không có phiếu nào đang mở.</p>
-                        <div class="cuon-ngang" th:unless="${#lists.isEmpty(dangMo)}">
+                        <p th:if="${dangMo.trong}" class="goi-y">Không có phiếu nào đang mở.</p>
+                        <div class="cuon-ngang" th:unless="${dangMo.trong}">
                             <table class="bang-dl">
                                 <thead>
                                 <tr>
@@ -127,7 +127,7 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr th:each="r : ${dangMo}" th:with="p=${r.phieu()}" th:classappend="${r.quaHan()} ? 'hang-qua-han'">
+                                <tr th:each="r : ${dangMo.danhSach}" th:with="p=${r.phieu()}" th:classappend="${r.quaHan()} ? 'hang-qua-han'">
                                     <td class="ma-mo" th:text="'#' + ${p.maPhieu} + ' · lần ' + ${p.lanThu}">#1</td>
                                     <td>
                                         <span th:text="${p.serial.sanPham.model}">M</span><br>
@@ -139,34 +139,44 @@
                                         <span th:text="${@dd.ngay(p.ngayHenTra)}">10/11</span>
                                         <span th:if="${r.quaHan()}" class="the-nhan the-nhan--do">Quá hạn</span>
                                     </td>
-                                    <td th:text="${r.nhanLoai()}">Gửi hãng</td>
+                                    <td>
+                                        <span th:text="${r.nhanLoai()}">Gửi hãng</span>
+                                        <span th:if="${p.coPhi}" class="the-nhan the-nhan--vang">Sửa có phí</span>
+                                    </td>
                                     <td>
                                         <span class="the-nhan" th:text="${p.trangThai.nhan}">Đã tiếp nhận</span>
                                         <br><span class="chu-phu" th:if="${p.trangThai.name() == 'DA_GUI_HANG'}" th:text="'Ở hãng ' + ${r.soNgayOHang()} + ' ngày'"></span>
                                     </td>
-                                    <td><div class="hang-thao-tac"><a class="nut nut--nho" th:href="@{/quan-tri/bao-hanh/{m}(m=${p.maPhieu})}">Xử lý</a></div></td>
+                                    <td><div class="hang-thao-tac">
+                                        <a class="nut nut--nho" th:href="@{/quan-tri/bao-hanh/{m}(m=${p.maPhieu})}">Xử lý</a>
+                                        <a class="nut nut--nho" target="_blank" th:href="@{/quan-tri/bao-hanh/{m}/in(m=${p.maPhieu})}">In</a>
+                                    </div></td>
                                 </tr>
                                 </tbody>
                             </table>
                         </div>
+                        <th:block th:with="lk=${trangDaTra != null ? '/quan-tri/bao-hanh?trangTra=' + trangDaTra : '/quan-tri/bao-hanh'}"><th:block th:replace="~{quan-tri/g5/phan-trang :: phanTrang(${dangMo}, ${lk}, 'trang')}"></th:block></th:block>
                     </div>
 
-                    <div class="khoi" th:unless="${#lists.isEmpty(daTra)}">
-                        <div class="khoi__dau"><h2>Đã trả khách gần đây</h2></div>
+                    <div class="khoi" th:unless="${daTra.trong}">
+                        <div class="khoi__dau"><h2>Phiếu đã trả khách</h2></div>
                         <div class="cuon-ngang">
                             <table class="bang-dl">
-                                <thead><tr><th>Phiếu</th><th>Serial</th><th>Khách</th><th>Ngày trả</th><th>Kết quả</th></tr></thead>
+                                <thead><tr><th>Phiếu</th><th>Serial</th><th>Khách</th><th>Hình thức</th><th>Ngày trả</th><th>Hạn bảo hành mới</th><th>Kết quả</th></tr></thead>
                                 <tbody>
-                                <tr th:each="p : ${daTra}">
+                                <tr th:each="p : ${daTra.danhSach}">
                                     <td><a th:href="@{/quan-tri/bao-hanh/{m}(m=${p.maPhieu})}" th:text="'#' + ${p.maPhieu}">#1</a></td>
                                     <td class="serial-ma" th:text="${p.serial.soSerial}">SN</td>
                                     <td th:text="${p.hoTenKhach}">Khách</td>
+                                    <td th:text="${p.loaiXuLy.nhan} + (${p.coPhi} ? ' · có phí' : '')">Gửi hãng</td>
                                     <td th:text="${@dd.ngayGio(p.ngayTraKhach)}">01/11</td>
+                                    <td th:text="${@dd.ngay(p.hanBaoHanhMoi)}">06/11/2029</td>
                                     <td class="o-dai" th:text="${p.ketQua}"></td>
                                 </tr>
                                 </tbody>
                             </table>
                         </div>
+                        <th:block th:with="lk=${trangMo != null ? '/quan-tri/bao-hanh?trang=' + trangMo : '/quan-tri/bao-hanh'}"><th:block th:replace="~{quan-tri/g5/phan-trang :: phanTrang(${daTra}, ${lk}, 'trangTra')}"></th:block></th:block>
                     </div>
                 </div>
             </div>

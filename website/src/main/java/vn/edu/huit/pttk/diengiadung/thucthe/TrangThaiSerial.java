@@ -6,7 +6,10 @@ public enum TrangThaiSerial {
     DA_BAN("Đã bán"),
     DANG_BAO_HANH("Đang bảo hành"),
     TRA_VE_KHO("Trả về kho"),
-    LOI_CHO_GUI_HANG("Lỗi chờ gửi hãng");
+    LOI_CHO_GUI_HANG("Lỗi chờ gửi hãng"),
+    DANG_GUI_HANG("Đang gửi hãng"),
+    DA_TRA_NCC("Đã trả nhà cung cấp"),
+    DA_LOAI_BO("Đã loại khỏi kho");
 
     private final String nhan;
 

@@ -30,10 +30,10 @@ public class PhieuXuatController {
     }
 
     @GetMapping
-    public String danhSach(Model model) {
+    public String danhSach(@RequestParam(required = false) Integer trang, Model model) {
         model.addAttribute("choXuat", phieuXuatBUS.donChoXuat());
         model.addAttribute("doiMay", phieuXuatBUS.yeuCauDoiMayChoXuat());
-        model.addAttribute("ds", phieuXuatBUS.danhSach());
+        model.addAttribute("kq", phieuXuatBUS.trang(trang));
         return "quan-tri/g5/phieu-xuat";
     }
 
@@ -99,6 +99,17 @@ public class PhieuXuatController {
         try {
             model.addAttribute("x", phieuXuatBUS.xem(ma));
             return "quan-tri/g5/phieu-xuat-chi-tiet";
+        } catch (LoiNghiepVu e) {
+            ra.addFlashAttribute("loi", e.getMessage());
+            return "redirect:/quan-tri/kho/phieu-xuat";
+        }
+    }
+
+    @GetMapping("/{ma}/in")
+    public String in(@PathVariable Long ma, Model model, RedirectAttributes ra) {
+        try {
+            model.addAttribute("x", phieuXuatBUS.xem(ma));
+            return "quan-tri/g5/in-phieu-xuat";
         } catch (LoiNghiepVu e) {
             ra.addFlashAttribute("loi", e.getMessage());
             return "redirect:/quan-tri/kho/phieu-xuat";

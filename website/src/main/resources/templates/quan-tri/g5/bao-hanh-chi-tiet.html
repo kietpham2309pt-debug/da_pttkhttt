@@ -17,11 +17,12 @@
                             <p>
                                 <span class="the-nhan" th:classappend="${tt == 'DA_TRA_KHACH'} ? 'the-nhan--ok' : 'the-nhan--vang'" th:text="${p.trangThai.nhan}">Đã tiếp nhận</span>
                                 <span class="the-nhan" th:text="${nhanLoai}">Gửi hãng</span>
+                                <span th:if="${p.coPhi}" class="the-nhan the-nhan--vang">Sửa có phí</span>
                                 <span th:if="${quaHan}" class="the-nhan the-nhan--do">Quá ngày hẹn trả</span>
                             </p>
                         </div>
                         <div class="qt-dau__nut khong-in">
-                            <button class="nut" type="button" onclick="window.print()">In phiếu (2 liên)</button>
+                            <a class="nut nut--dac" target="_blank" th:href="@{/quan-tri/bao-hanh/{m}/in(m=${p.maPhieu})}">In phiếu tiếp nhận (2 liên, A4)</a>
                             <a class="nut" href="/quan-tri/bao-hanh">Bảo hành</a>
                         </div>
                     </div>
@@ -42,6 +43,7 @@
                             <div><dt>Ngày nhận về</dt><dd th:text="${p.ngayNhanTuHang != null} ? ${@dd.ngay(p.ngayNhanTuHang)} : '—'">—</dd></div>
                             <div><dt>Số ngày ở hãng</dt><dd th:text="${soNgayOHang}">0</dd></div>
                             <div><dt>Ngày trả khách</dt><dd th:text="${p.ngayTraKhach != null} ? ${@dd.ngayGio(p.ngayTraKhach)} : '—'">—</dd></div>
+                            <div><dt>Hạn bảo hành sau lần này</dt><dd th:text="${p.hanBaoHanhMoi != null} ? ${@dd.ngay(p.hanBaoHanhMoi)} : 'Ghi khi trả khách'">—</dd></div>
                         </dl>
                         <dl class="thong-tin-luoi" style="margin-top:14px">
                             <div><dt>Mô tả lỗi</dt><dd th:text="${p.moTaLoi}">Lỗi</dd></div>

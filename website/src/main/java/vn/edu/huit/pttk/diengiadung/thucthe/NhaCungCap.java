@@ -1,6 +1,9 @@
 package vn.edu.huit.pttk.diengiadung.thucthe;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "NhaCungCap")
@@ -19,6 +22,16 @@ public class NhaCungCap {
     private String diaChi;
 
     private Boolean dangHopTac;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "maNguoiCapNhat")
+    private NhanVien nguoiCapNhat;
+
+    private LocalDateTime ngayCapNhat;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "NhaCungCapSanPham", joinColumns = @JoinColumn(name = "maNhaCungCap"), inverseJoinColumns = @JoinColumn(name = "maSanPham"))
+    private Set<SanPham> sanPham = new LinkedHashSet<>();
 
     public Long getMaNhaCungCap() {
         return maNhaCungCap;
@@ -66,6 +79,30 @@ public class NhaCungCap {
 
     public void setDangHopTac(Boolean dangHopTac) {
         this.dangHopTac = dangHopTac;
+    }
+
+    public NhanVien getNguoiCapNhat() {
+        return nguoiCapNhat;
+    }
+
+    public void setNguoiCapNhat(NhanVien nguoiCapNhat) {
+        this.nguoiCapNhat = nguoiCapNhat;
+    }
+
+    public LocalDateTime getNgayCapNhat() {
+        return ngayCapNhat;
+    }
+
+    public void setNgayCapNhat(LocalDateTime ngayCapNhat) {
+        this.ngayCapNhat = ngayCapNhat;
+    }
+
+    public Set<SanPham> getSanPham() {
+        return sanPham;
+    }
+
+    public void setSanPham(Set<SanPham> sanPham) {
+        this.sanPham = sanPham;
     }
 
 }

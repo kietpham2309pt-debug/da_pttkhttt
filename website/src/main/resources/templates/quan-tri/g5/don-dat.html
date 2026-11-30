@@ -38,6 +38,7 @@
                                     <th>Mã đơn</th>
                                     <th>Ngày lập</th>
                                     <th>Nhà cung cấp</th>
+                                    <th>Giao dự kiến</th>
                                     <th class="canh-phai">Số mẫu</th>
                                     <th class="canh-phai">Tổng số máy</th>
                                     <th>Người lập</th>
@@ -48,12 +49,13 @@
                                 </thead>
                                 <tbody>
                                 <tr th:if="${#lists.isEmpty(ds)}">
-                                    <td colspan="9" class="canh-giua">Chưa có đơn đặt hàng nào.</td>
+                                    <td colspan="10" class="canh-giua">Chưa có đơn đặt hàng nào.</td>
                                 </tr>
                                 <tr th:each="d : ${ds}">
                                     <td class="ma-mo" th:text="'#' + ${d.maDonDat}">#1</td>
                                     <td th:text="${@dd.ngayGio(d.ngayLap)}">01/11/2026</td>
                                     <td th:text="${d.nhaCungCap.tenNhaCungCap}">NCC</td>
+                                    <td th:text="${@dd.ngay(d.ngayGiaoDuKien)}">24/11</td>
                                     <td class="canh-phai" th:text="${d.chiTiet.size()}">2</td>
                                     <td class="canh-phai" th:text="${#aggregates.sum(d.chiTiet.![soLuong])}">5</td>
                                     <td th:text="${d.nguoiLap.hoTen}">Thủ kho</td>

@@ -46,6 +46,8 @@ public class SanPham {
 
     private LocalDateTime ngayTao;
 
+    private Integer tonToiThieu;
+
     @OneToMany(mappedBy = "sanPham", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ThongSoKyThuat> thongSo = new ArrayList<>();
 
@@ -151,6 +153,14 @@ public class SanPham {
 
     public void setNgayTao(LocalDateTime ngayTao) {
         this.ngayTao = ngayTao;
+    }
+
+    public Integer getTonToiThieu() {
+        return tonToiThieu;
+    }
+
+    public void setTonToiThieu(Integer tonToiThieu) {
+        this.tonToiThieu = tonToiThieu;
     }
 
     public List<ThongSoKyThuat> getThongSo() {

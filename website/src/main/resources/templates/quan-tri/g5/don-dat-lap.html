@@ -14,7 +14,7 @@
                     <div class="qt-dau">
                         <div>
                             <h1>Lập đề xuất đặt hàng</h1>
-                            <p th:text="'Hệ thống điền sẵn số lượng gợi ý cho các mẫu máy chỉ còn ' + ${tonToiThieu} + ' máy Trong kho trở xuống. Sửa số lượng, để trống mẫu không đặt.'">Gợi ý</p>
+                            <p>Hệ thống điền sẵn số lượng gợi ý (đủ gấp đôi mức tồn tối thiểu) cho các mẫu máy có số Trong kho không quá mức tồn tối thiểu của mẫu đó. Sửa số lượng, để trống mẫu không đặt; chỉ đặt mẫu do nhà cung cấp đã chọn cung cấp.</p>
                         </div>
                     </div>
                     <th:block th:replace="~{layout/khung :: thongBao}"></th:block>
@@ -34,6 +34,11 @@
                                     <label for="ghiChu">Ghi chú (lý do đặt, mẫu khách cần…)</label>
                                     <input type="text" id="ghiChu" name="ghiChu" maxlength="200" th:value="${ghiChu}">
                                 </div>
+                                <div class="o-nhap">
+                                    <label for="maDonKhach">Đặt riêng cho đơn của khách (nếu có)</label>
+                                    <input type="text" id="maDonKhach" name="maDonKhach" maxlength="12" placeholder="DH000007" th:value="${maDonKhach}">
+                                    <span class="goi-y">Hàng về sẽ gắn serial cho đơn này; báo khách chờ khoảng 2–4 tuần.</span>
+                                </div>
                             </div>
                         </div>
                         <div class="khoi">
@@ -46,6 +51,8 @@
                                         <th>Model</th>
                                         <th>Danh mục</th>
                                         <th class="canh-phai">Trong kho</th>
+                                        <th class="canh-phai">Tồn tối thiểu</th>
+                                        <th>Nhà cung cấp</th>
                                         <th>Cảnh báo</th>
                                         <th class="canh-phai">Số lượng đặt</th>
                                     </tr>
@@ -56,6 +63,11 @@
                                         <td class="ma-mo" th:text="${t.model()}">M</td>
                                         <td th:text="${t.danhMuc()}">DM</td>
                                         <td class="canh-phai" th:text="${t.trongKho()}">2</td>
+                                        <td class="canh-phai" th:text="${t.tonToiThieu()}">2</td>
+                                        <td class="o-dai">
+                                            <span th:if="${nccTheoMau.get(t.maSanPham()) == null}" class="the-nhan the-nhan--do">Chưa gắn nhà cung cấp</span>
+                                            <span th:unless="${nccTheoMau.get(t.maSanPham()) == null}" class="chu-phu" th:text="${#strings.listJoin(nccTheoMau.get(t.maSanPham()).![ten()], ', ')}">NCC</span>
+                                        </td>
                                         <td><span th:if="${t.duoiToiThieu()}" class="the-nhan the-nhan--vang">Dưới tồn tối thiểu</span></td>
                                         <td class="canh-phai"><input class="o-so-nho" type="number" min="0" max="999"
                                                                      th:name="'sl_' + ${t.maSanPham()}" th:value="${soLuong.get(t.maSanPham())}"></td>

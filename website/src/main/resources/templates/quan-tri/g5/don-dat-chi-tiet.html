@@ -34,7 +34,11 @@
                             <div><dt>Ngày lập</dt><dd th:text="${@dd.ngayGio(d.ngayLap)}">01/11</dd></div>
                             <div><dt>Người lập</dt><dd th:text="${d.nguoiLap.hoTen}">Thủ kho</dd></div>
                             <div><dt>Người gửi nhà cung cấp</dt><dd th:text="${d.nguoiGui != null} ? ${d.nguoiGui.hoTen} : 'Chưa gửi'">QL</dd></div>
-                            <div><dt>Ghi chú</dt><dd th:text="${d.ghiChu}">ghi chú</dd></div>
+                            <div><dt>Ngày giao dự kiến</dt><dd th:text="${d.ngayGiaoDuKien != null} ? ${@dd.ngay(d.ngayGiaoDuKien)} : '—'">24/11</dd></div>
+                            <div><dt>Đặt riêng cho đơn khách</dt><dd th:text="${d.donHangKhach != null} ? ${@dd.maDon(d.donHangKhach.maDonHang)} + ' · ' + ${d.donHangKhach.hoTenNguoiNhan} : 'Không'">Không</dd></div>
+                            <div><dt>Ghi chú</dt><dd th:text="${d.ghiChu != null} ? ${d.ghiChu} : '—'">ghi chú</dd></div>
+                            <div th:if="${d.getYKienChu() != null}"><dt>Ý kiến chủ cửa hàng</dt><dd th:text="${d.getYKienChu()}">Đồng ý</dd></div>
+                            <div th:if="${d.lyDoHuy != null}"><dt>Lý do huỷ</dt><dd th:text="${d.lyDoHuy}">Lý do</dd></div>
                         </dl>
                     </div>
 
@@ -47,6 +51,7 @@
                                 <tr>
                                     <th>Sản phẩm</th>
                                     <th>Model</th>
+                                    <th>Nhà cung cấp của mẫu</th>
                                     <th class="canh-phai">Trong kho hiện tại</th>
                                     <th class="canh-phai">Số lượng đặt</th>
                                     <th class="canh-phai">Đã nhập</th>
@@ -57,6 +62,7 @@
                                 <tr th:each="r : ${x.dong()}">
                                     <td th:text="${r.tenSanPham()}">Bếp</td>
                                     <td class="ma-mo" th:text="${r.model()}">M</td>
+                                    <td class="o-dai chu-phu" th:text="${nccTheoMau.get(r.maSanPham()) == null} ? 'Chưa gắn' : ${#strings.listJoin(nccTheoMau.get(r.maSanPham()).![ten()], ', ')}">NCC</td>
                                     <td class="canh-phai" th:text="${r.trongKho()}">1</td>
                                     <td class="canh-phai">
                                         <th:block sec:authorize="hasRole('QUAN_LY')" th:if="${deXuat}">
@@ -86,7 +92,11 @@
                             </div>
                             <div class="o-nhap">
                                 <label for="yKienChu">Ý kiến chủ cửa hàng</label>
-                                <input type="text" id="yKienChu" name="yKienChu" maxlength="150" required placeholder="Chủ đồng ý ngày …, giao trước …">
+                                <input type="text" id="yKienChu" name="yKienChu" maxlength="255" required placeholder="Chủ đồng ý ngày …, giao trước …">
+                            </div>
+                            <div class="o-nhap">
+                                <label for="ngayGiaoDuKien">Ngày giao dự kiến</label>
+                                <input type="date" id="ngayGiaoDuKien" name="ngayGiaoDuKien" required th:min="${homNay}">
                             </div>
                         </div>
                         <div class="hang-nut">

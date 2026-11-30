@@ -2,7 +2,9 @@ package vn.edu.huit.pttk.diengiadung.thucthe;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -28,6 +30,9 @@ public class PhieuXuat {
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "ChiTietPhieuXuat", joinColumns = @JoinColumn(name = "maPhieuXuat"), inverseJoinColumns = @JoinColumn(name = "soSerial"))
     private Set<SanPhamSerial> serial = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "phieuXuat", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DongPhieuXuat> dong = new ArrayList<>();
 
     public Long getMaPhieuXuat() {
         return maPhieuXuat;
@@ -75,6 +80,14 @@ public class PhieuXuat {
 
     public void setSerial(Set<SanPhamSerial> serial) {
         this.serial = serial;
+    }
+
+    public List<DongPhieuXuat> getDong() {
+        return dong;
+    }
+
+    public void setDong(List<DongPhieuXuat> dong) {
+        this.dong = dong;
     }
 
 }

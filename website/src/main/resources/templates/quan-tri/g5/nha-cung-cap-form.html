@@ -38,6 +38,25 @@
                                 <label for="diaChi">Địa chỉ</label>
                                 <input type="text" id="diaChi" name="diaChi" maxlength="255" th:value="${ncc.diaChi}">
                             </div>
+                            <div class="o-nhap">
+                                <label>Mẫu máy nhà cung cấp này cung cấp</label>
+                                <span class="goi-y" th:text="'Mỗi mẫu máy đặt từ 1 đến ' + ${toiDa} + ' nhà cung cấp (QĐ2). Bên cạnh mỗi mẫu là các nhà cung cấp khác đã gắn.'">Gợi ý</span>
+                                <div class="ds-ncc">
+                                    <label th:each="sp : ${dsMau}"
+                                           th:with="khac=${nccTheoMau.get(sp.maSanPham) == null ? {} : nccTheoMau.get(sp.maSanPham).?[ma() != __${ncc.maNhaCungCap == null ? 0 : ncc.maNhaCungCap}__]}">
+                                        <input type="checkbox" name="maSanPham" th:value="${sp.maSanPham}" th:checked="${mauChon.contains(sp.maSanPham)}">
+                                        <span>
+                                            <span th:text="${sp.tenSanPham}">Bếp</span>
+                                            <span class="ma-mo" th:text="${sp.model}">M</span><br>
+                                            <span class="chu-phu" th:if="${#lists.isEmpty(khac)}">Chưa có nhà cung cấp khác</span>
+                                            <span class="chu-phu" th:unless="${#lists.isEmpty(khac)}" th:classappend="${khac.size() >= toiDa} ? 'kq-serial__loi'"
+                                                  th:text="'Đã có: ' + ${#strings.listJoin(khac.![ten()], ', ')}">Đã có</span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                            <p class="goi-y" th:if="${ncc.nguoiCapNhat != null}"
+                               th:text="'Cập nhật lần cuối: ' + ${ncc.nguoiCapNhat.hoTen} + ', ' + ${@dd.ngayGio(ncc.ngayCapNhat)}">Cập nhật</p>
                             <div class="hang-nut">
                                 <button class="nut nut--dac" type="submit">Lưu</button>
                                 <a class="nut" href="/quan-tri/kho/nha-cung-cap">Quay lại</a>

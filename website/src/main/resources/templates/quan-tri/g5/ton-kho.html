@@ -14,7 +14,7 @@
                     <div class="qt-dau">
                         <div>
                             <h1>Tồn kho, kiểm kê</h1>
-                            <p th:text="'Số chiếc máy theo trạng thái của từng mẫu. Mẫu còn ' + ${tonToiThieu} + ' máy Trong kho trở xuống được cảnh báo để lập đơn đặt hàng.'">Mô tả</p>
+                            <p>Số chiếc máy theo trạng thái của từng mẫu. Mỗi mẫu có mức tồn tối thiểu riêng; mẫu có số Trong kho không quá mức đó được cảnh báo để lập đơn đặt hàng (mức 0 là không theo dõi).</p>
                         </div>
                         <div class="qt-dau__nut" sec:authorize="hasRole('THU_KHO')">
                             <a class="nut nut--dac" href="/quan-tri/kho/don-dat/lap">Lập đơn đặt cho mẫu sắp hết</a>
@@ -37,68 +37,80 @@
                         </div>
                     </div>
 
-                    <div class="khoi" th:if="${kiemKe != null}">
-                        <div class="khoi__dau"><h2>Kết quả kiểm kê</h2></div>
-                        <div class="cuon-ngang">
-                            <table class="bang-dl">
-                                <thead>
-                                <tr>
-                                    <th>Sản phẩm</th>
-                                    <th>Model</th>
-                                    <th class="canh-phai">Trong kho (hệ thống)</th>
-                                    <th class="canh-phai">Đếm thực tế</th>
-                                    <th class="canh-phai">Chênh lệch</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr th:each="k : ${kiemKe}" th:if="${k.thucTe() != null}"
-                                    th:classappend="${k.chenhLech() != 0} ? 'hang-qua-han'">
-                                    <td th:text="${k.tenSanPham()}">Bếp</td>
-                                    <td class="ma-mo" th:text="${k.model()}">M</td>
-                                    <td class="canh-phai" th:text="${k.heThong()}">5</td>
-                                    <td class="canh-phai" th:text="${k.thucTe()}">5</td>
-                                    <td class="canh-phai" th:text="${k.chenhLech() > 0} ? '+' + ${k.chenhLech()} : ${k.chenhLech()}">0</td>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <p class="goi-y">Kết quả kiểm kê chỉ hiển thị và tải về, chưa lưu vào hệ thống; chênh lệch cần lập biên bản và phiếu điều chỉnh.</p>
-                    </div>
-
                     <form method="post" th:action="@{/quan-tri/kho/ton-kho/kiem-ke}">
                         <div class="khoi">
                             <div class="khoi__dau">
                                 <h2>Tồn theo mẫu máy</h2>
-                                <span class="goi-y">Kiểm kê: nhập số đếm thực tế ở cột cuối rồi bấm "So với hệ thống".</span>
+                                <span class="goi-y">Kiểm kê: nhập số đếm thực tế ở cột cuối rồi bấm "So với hệ thống"; kết quả được lưu thành phiên kiểm kê.</span>
                             </div>
                             <div class="cuon-ngang">
-                                <table class="bang-dl bang-nhap">
+                                <table class="bang-dl bang-nhap bang-ton">
                                     <thead>
                                     <tr>
                                         <th>Sản phẩm</th>
                                         <th>Model</th>
                                         <th th:each="t : ${cacTrangThai}" class="canh-phai" th:text="${t.nhan}">Trong kho</th>
+                                        <th>Tồn tối thiểu</th>
                                         <th>Cảnh báo</th>
-                                        <th>Đếm thực tế</th>
+                                        <th sec:authorize="hasRole('THU_KHO')">Đếm thực tế</th>
                                     </tr>
                                     </thead>
                                     <tbody>
                                     <tr th:each="d : ${ton}" th:classappend="${d.duoiToiThieu()} ? 'hang-canh-bao'">
-                                        <td th:text="${d.tenSanPham()}">Bếp</td>
+                                        <td>
+                                            <span th:text="${d.tenSanPham()}">Bếp</span>
+                                            <br th:if="${nccTheoMau.get(d.maSanPham()) == null}"><span th:if="${nccTheoMau.get(d.maSanPham()) == null}" class="the-nhan the-nhan--do">Chưa gắn nhà cung cấp</span>
+                                        </td>
                                         <td class="ma-mo" th:text="${d.model()}">M</td>
                                         <td th:each="t : ${cacTrangThai}" class="canh-phai" th:text="${d.so(t)}">0</td>
+                                        <td>
+                                            <input sec:authorize="hasAnyRole('THU_KHO','QUAN_LY')" class="o-so-nho o-so-nho--hep" type="number" min="0" max="999"
+                                                   th:name="'min_' + ${d.maSanPham()}" th:value="${mucMoi.get(d.maSanPham()) != null} ? ${mucMoi.get(d.maSanPham())} : ${d.tonToiThieu()}"
+                                                   th:attr="aria-label='Mức tồn tối thiểu ' + ${d.model()}">
+                                        </td>
                                         <td><span th:if="${d.duoiToiThieu()}" class="the-nhan the-nhan--vang">Dưới tồn tối thiểu</span></td>
-                                        <td><input class="o-so-nho" type="number" min="0" th:name="'dem_' + ${d.maSanPham()}" th:value="${soDem.get(d.maSanPham())}"></td>
+                                        <td sec:authorize="hasRole('THU_KHO')"><input class="o-so-nho o-so-nho--hep" type="number" min="0" th:name="'dem_' + ${d.maSanPham()}"
+                                                   th:value="${soDem.get(d.maSanPham())}" th:attr="aria-label='Đếm thực tế ' + ${d.model()}"></td>
                                     </tr>
                                     </tbody>
                                 </table>
                             </div>
+                            <div class="o-nhap" sec:authorize="hasRole('THU_KHO')">
+                                <label for="ghiChuKiemKe">Ghi chú phiên kiểm kê</label>
+                                <input type="text" id="ghiChuKiemKe" name="ghiChu" maxlength="255" placeholder="Kiểm kê định kỳ tháng …">
+                            </div>
                             <div class="hang-nut">
-                                <button class="nut nut--dac" type="submit">So với hệ thống</button>
-                                <button class="nut" type="submit" th:formaction="@{/quan-tri/kho/ton-kho/kiem-ke.csv}">Tải kết quả kiểm kê (CSV)</button>
+                                <button sec:authorize="hasRole('THU_KHO')" class="nut nut--dac" type="submit">So với hệ thống</button>
+                                <button sec:authorize="hasAnyRole('THU_KHO','QUAN_LY')" class="nut" type="submit"
+                                        th:formaction="@{/quan-tri/kho/ton-kho/muc-toi-thieu}">Lưu mức tồn tối thiểu</button>
                             </div>
                         </div>
                     </form>
+
+                    <div class="khoi">
+                        <div class="khoi__dau"><h2>Các phiên kiểm kê</h2></div>
+                        <p th:if="${phien.trong}" class="goi-y">Chưa có phiên kiểm kê nào.</p>
+                        <div class="cuon-ngang" th:unless="${phien.trong}">
+                            <table class="bang-dl">
+                                <thead><tr><th>Phiên</th><th>Thời điểm</th><th>Người lập</th><th>Ghi chú</th><th class="canh-phai">Số mẫu đếm</th><th class="canh-phai">Số mẫu lệch</th><th class="canh-phai">Thao tác</th></tr></thead>
+                                <tbody>
+                                <tr th:each="r : ${phien.danhSach}" th:with="k=${r.phien()}" th:classappend="${r.soMauLech() > 0} ? 'hang-canh-bao'">
+                                    <td class="ma-mo" th:text="'KK' + ${#numbers.formatInteger(k.maPhien, 5)}">KK00001</td>
+                                    <td th:text="${@dd.ngayGio(k.thoiDiem)}">01/11</td>
+                                    <td th:text="${k.nguoiLap.hoTen}">Thủ kho</td>
+                                    <td class="o-dai" th:text="${k.ghiChu}">Ghi chú</td>
+                                    <td class="canh-phai" th:text="${r.soMau()}">5</td>
+                                    <td class="canh-phai">
+                                        <span th:text="${r.soMauLech()}">0</span>
+                                        <span th:if="${r.soMauLech() > 0}" class="the-nhan the-nhan--vang">Lệch</span>
+                                    </td>
+                                    <td><div class="hang-thao-tac"><a class="nut nut--nho" th:href="@{/quan-tri/kho/ton-kho/kiem-ke/{m}(m=${k.maPhien})}">Xem kết quả</a></div></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <th:block th:replace="~{quan-tri/g5/phan-trang :: phanTrang(${phien}, '/quan-tri/kho/ton-kho', 'trang')}"></th:block>
+                    </div>
                 </div>
             </div>
         </div>

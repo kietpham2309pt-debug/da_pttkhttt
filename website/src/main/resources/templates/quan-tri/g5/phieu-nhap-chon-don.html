@@ -27,6 +27,7 @@
                                     <th>Mã đơn</th>
                                     <th>Nhà cung cấp</th>
                                     <th>Ngày lập</th>
+                                    <th>Giao dự kiến</th>
                                     <th class="canh-phai">Số mẫu</th>
                                     <th>Ghi chú</th>
                                     <th class="canh-phai">Thao tác</th>
@@ -37,6 +38,7 @@
                                     <td class="ma-mo" th:text="'#' + ${d.maDonDat}">#1</td>
                                     <td th:text="${d.nhaCungCap.tenNhaCungCap}">NCC</td>
                                     <td th:text="${@dd.ngay(d.ngayLap)}">01/11</td>
+                                    <td th:text="${@dd.ngay(d.ngayGiaoDuKien)}">24/11</td>
                                     <td class="canh-phai" th:text="${d.chiTiet.size()}">2</td>
                                     <td class="o-dai" th:text="${d.ghiChu}">ghi chú</td>
                                     <td><div class="hang-thao-tac"><a class="nut nut--nho nut--dac" th:href="@{/quan-tri/kho/phieu-nhap/lap(donDat=${d.maDonDat})}">Nhận hàng</a></div></td>

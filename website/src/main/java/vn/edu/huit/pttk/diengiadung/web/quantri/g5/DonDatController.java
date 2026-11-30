@@ -55,17 +55,17 @@ public class DonDatController {
     @GetMapping("/lap")
     public String lap(Model model) {
         quyen.batBuoc("THU_KHO");
-        moFormLap(model, null, Map.of(), null);
+        moFormLap(model, null, Map.of(), null, null);
         return "quan-tri/g5/don-dat-lap";
     }
 
-    private void moFormLap(Model model, Long maNcc, Map<Long, String> soLuong, String ghiChu) {
+    private void moFormLap(Model model, Long maNcc, Map<Long, String> soLuong, String ghiChu, String maDonKhach) {
         List<TonKhoBUS.DongTon> ton = tonKhoBUS.tonTheoMau();
         Map<Long, String> sl = new LinkedHashMap<>(soLuong);
         if (soLuong.isEmpty()) {
             for (TonKhoBUS.DongTon d : ton) {
                 if (d.duoiToiThieu()) {
-                    sl.put(d.maSanPham(), String.valueOf(Math.max(1, TonKhoBUS.TON_TOI_THIEU + 3 - d.trongKho())));
+                    sl.put(d.maSanPham(), String.valueOf(d.soLuongGoiY()));
                 }
             }
         }
@@ -76,7 +76,8 @@ public class DonDatController {
         model.addAttribute("dsNcc", nhaCungCapBUS.dangHopTac());
         model.addAttribute("maNcc", maNcc);
         model.addAttribute("ghiChu", ghiChu);
-        model.addAttribute("tonToiThieu", TonKhoBUS.TON_TOI_THIEU);
+        model.addAttribute("maDonKhach", maDonKhach);
+        model.addAttribute("nccTheoMau", nhaCungCapBUS.nccTheoMau());
     }
 
     static Map<Long, String> docSoLuong(MultiValueMap<String, String> p) {
@@ -105,12 +106,12 @@ public class DonDatController {
             maNcc = null;
         }
         try {
-            DonDatHangNCC d = donDatBUS.lapDeXuat(maNcc, sl, p.getFirst("ghiChu"), nv);
+            DonDatHangNCC d = donDatBUS.lapDeXuat(maNcc, sl, p.getFirst("ghiChu"), p.getFirst("maDonKhach"), nv);
             ra.addFlashAttribute("thongBao", "Đã lập đề xuất đặt hàng #" + d.getMaDonDat() + ", chờ quản lý cửa hàng xin ý kiến chủ và gửi nhà cung cấp.");
             return "redirect:/quan-tri/kho/don-dat/" + d.getMaDonDat();
         } catch (LoiNghiepVu e) {
             model.addAttribute("loi", e.getMessage());
-            moFormLap(model, maNcc, sl, p.getFirst("ghiChu"));
+            moFormLap(model, maNcc, sl, p.getFirst("ghiChu"), p.getFirst("maDonKhach"));
             return "quan-tri/g5/don-dat-lap";
         }
     }
@@ -120,6 +121,8 @@ public class DonDatController {
         try {
             model.addAttribute("x", donDatBUS.xem(ma));
             model.addAttribute("dsNcc", nhaCungCapBUS.dangHopTac());
+            model.addAttribute("nccTheoMau", nhaCungCapBUS.nccTheoMau());
+            model.addAttribute("homNay", java.time.LocalDate.now().toString());
             return "quan-tri/g5/don-dat-chi-tiet";
         } catch (LoiNghiepVu e) {
             ra.addFlashAttribute("loi", e.getMessage());
@@ -133,8 +136,10 @@ public class DonDatController {
         try {
             String s = p.getFirst("maNhaCungCap");
             Long maNcc = s == null || s.isBlank() ? null : Long.parseLong(s);
-            donDatBUS.guiNhaCungCap(ma, maNcc, docSoLuong(p), p.getFirst("yKienChu"), nv);
+            donDatBUS.guiNhaCungCap(ma, maNcc, docSoLuong(p), p.getFirst("yKienChu"), p.getFirst("ngayGiaoDuKien"), nv);
             ra.addFlashAttribute("thongBao", "Đã gửi đơn đặt hàng #" + ma + " cho nhà cung cấp; thủ kho chờ nhận hàng theo đơn này.");
+        } catch (NumberFormatException e) {
+            ra.addFlashAttribute("loi", "Nhà cung cấp không hợp lệ.");
         } catch (LoiNghiepVu e) {
             ra.addFlashAttribute("loi", e.getMessage());
         }

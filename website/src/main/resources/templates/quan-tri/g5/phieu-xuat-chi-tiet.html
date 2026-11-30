@@ -17,7 +17,7 @@
                             <p>Mẫu 02-VT · <span class="the-nhan the-nhan--tat">Đã khoá</span></p>
                         </div>
                         <div class="qt-dau__nut khong-in">
-                            <button class="nut" type="button" onclick="window.print()">In phiếu</button>
+                            <a class="nut nut--dac" target="_blank" th:href="@{/quan-tri/kho/phieu-xuat/{m}/in(m=${p.maPhieuXuat})}">In phiếu (mẫu 02-VT, A4)</a>
                             <a class="nut" href="/quan-tri/kho/phieu-xuat">Xuất kho</a>
                         </div>
                     </div>
@@ -50,7 +50,7 @@
                                     <td th:text="${d.tenSanPham()}">Bếp</td>
                                     <td class="ma-mo" th:text="${d.model()}">M</td>
                                     <td class="canh-phai" th:text="${d.yeuCau()}">1</td>
-                                    <td class="canh-phai" th:text="${d.serial().size()}">1</td>
+                                    <td class="canh-phai" th:text="${d.thucXuat()}">1</td>
                                     <td class="o-dai">
                                         <span th:each="s, i : ${d.serial()}"><span class="serial-ma" th:text="${s.soSerial}">SN</span> <span class="chu-phu" th:text="'(' + ${s.trangThai.nhan} + ')'"></span><span th:unless="${i.last}">, </span></span>
                                     </td>

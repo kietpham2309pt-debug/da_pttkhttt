@@ -24,6 +24,7 @@ import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.SerialBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.ChiTietDonHang;
 import vn.edu.huit.pttk.diengiadung.thucthe.DonHang;
+import vn.edu.huit.pttk.diengiadung.thucthe.DongPhieuXuat;
 import vn.edu.huit.pttk.diengiadung.thucthe.HinhThucDoiTra;
 import vn.edu.huit.pttk.diengiadung.thucthe.NhanVien;
 import vn.edu.huit.pttk.diengiadung.thucthe.PhieuGiaoHang;
@@ -63,10 +64,29 @@ public class PhieuXuatBUS {
         }
     }
 
-    public record DongXuatXem(String tenSanPham, String model, int yeuCau, List<SanPhamSerial> serial) {
+    public record DongXuatXem(String tenSanPham, String model, int yeuCau, int thucXuat, Long donGia, List<SanPhamSerial> serial) {
+
+        public long thanhTien() {
+            return donGia == null ? 0 : donGia * thucXuat;
+        }
     }
 
     public record PhieuXuatXem(PhieuXuat phieu, String nguoiNhanHang, List<DongXuatXem> dong) {
+
+        public boolean theoDon() {
+            return dong.stream().anyMatch(d -> d.donGia() != null);
+        }
+
+        public long tongTien() {
+            return dong.stream().mapToLong(DongXuatXem::thanhTien).sum();
+        }
+
+        public String tongTienBangChu() {
+            return DocSoTien.doc(tongTien());
+        }
+    }
+
+    public record PhieuXuatDong(PhieuXuat phieu, long soMay) {
     }
 
     private final PhieuXuatTruyVanG5 phieuXuatDAO;
@@ -125,21 +145,36 @@ public class PhieuXuatBUS {
     }
 
     @Transactional(readOnly = true)
-    public List<PhieuXuat> danhSach() {
-        return phieuXuatDAO.danhSach();
+    public KetQuaPhanTrang<PhieuXuatDong> trang(Integer trang) {
+        return KetQuaPhanTrang.tu(phieuXuatDAO.trang(KetQuaPhanTrang.yeuCau(trang)), ds -> {
+            Map<Long, Long> dem = new HashMap<>();
+            if (!ds.isEmpty()) {
+                for (Object[] r : phieuXuatDAO.demSerialTheoPhieu(ds.stream().map(PhieuXuat::getMaPhieuXuat).toList())) {
+                    dem.put((Long) r[0], ((Number) r[1]).longValue());
+                }
+            }
+            return ds.stream().map(p -> new PhieuXuatDong(p, dem.getOrDefault(p.getMaPhieuXuat(), 0L))).toList();
+        });
     }
 
     @Transactional(readOnly = true)
     public PhieuXuatXem xem(Long ma) {
         PhieuXuat p = phieuXuatDAO.chiTiet(ma).orElseThrow(() -> new LoiNghiepVu("Không tìm thấy phiếu xuất #" + ma));
         Map<Long, Integer> yeuCau = new HashMap<>();
+        Map<Long, Integer> thucXuat = new HashMap<>();
+        Map<Long, Long> donGia = new HashMap<>();
         boolean theoDon = !p.getLyDoXuat().startsWith("Xuất đổi máy");
         if (theoDon) {
             donHangDAO.kemChiTiet(p.getDonHang().getMaDonHang()).ifPresent(d -> {
                 for (ChiTietDonHang c : d.getChiTiet()) {
                     yeuCau.merge(c.getSanPham().getMaSanPham(), c.getSoLuong(), Integer::sum);
+                    donGia.putIfAbsent(c.getSanPham().getMaSanPham(), c.getDonGia());
                 }
             });
+        }
+        for (DongPhieuXuat d : phieuXuatDAO.dongSoLuong(ma)) {
+            yeuCau.put(d.getSanPham().getMaSanPham(), d.getSoLuongYeuCau());
+            thucXuat.put(d.getSanPham().getMaSanPham(), d.getSoLuongThucXuat());
         }
         Map<Long, List<SanPhamSerial>> nhom = new LinkedHashMap<>();
         for (SanPhamSerial s : p.getSerial()) {
@@ -149,7 +184,8 @@ public class PhieuXuatBUS {
         for (List<SanPhamSerial> ds : nhom.values()) {
             SanPham sp = ds.get(0).getSanPham();
             ds.sort(Comparator.comparing(SanPhamSerial::getSoSerial));
-            dong.add(new DongXuatXem(sp.getTenSanPham(), sp.getModel(), yeuCau.getOrDefault(sp.getMaSanPham(), ds.size()), ds));
+            dong.add(new DongXuatXem(sp.getTenSanPham(), sp.getModel(), yeuCau.getOrDefault(sp.getMaSanPham(), ds.size()),
+                    thucXuat.getOrDefault(sp.getMaSanPham(), ds.size()), donGia.get(sp.getMaSanPham()), ds));
         }
         String nguoiNhan = theoDon ? nguoiNhan(phieuGiaoTheoDon(List.of(p.getDonHang().getMaDonHang())).get(p.getDonHang().getMaDonHang())) : "Khách nhận tại cửa hàng hoặc giao kèm yêu cầu đổi";
         return new PhieuXuatXem(p, nguoiNhan, dong);
@@ -237,13 +273,6 @@ public class PhieuXuatBUS {
 
     @Transactional(rollbackFor = Exception.class)
     public Long luu(String loai, Long ma, List<String> serialChon, NhanVien thuKho) {
-        PhieuXuatNhap f = taoPhieu(loai, ma);
-        Long maDon = LOAI_DON.equals(loai) ? ma : null;
-        if (!f.duMay()) {
-            DongXuat d = f.dong().stream().filter(DongXuat::thieu).findFirst().orElseThrow();
-            throw new LoiNghiepVu("Mẫu " + d.model() + " còn " + d.coSan().size() + ", đơn cần " + d.canXuat()
-                    + ". Chưa lưu phiếu; báo nhân viên bán hàng hẹn lại khách hoặc lập đơn đặt hàng nhà cung cấp.");
-        }
         Set<String> chon = new LinkedHashSet<>();
         for (String s : serialChon == null ? List.<String>of() : serialChon) {
             String t = s == null ? "" : s.trim().toUpperCase();
@@ -254,8 +283,22 @@ public class PhieuXuatBUS {
                 throw new LoiNghiepVu("Serial " + t + " đã chọn trên phiếu này, không nhận lần hai.");
             }
         }
+        Long maDonKhoa = LOAI_DOI.equals(loai)
+                ? yeuCauDAO.findById(ma).map(y -> y.getDonHang().getMaDonHang()).orElse(null)
+                : ma;
+        if (maDonKhoa != null) {
+            donHangDAO.khoa(maDonKhoa);
+        }
+        List<SanPhamSerial> daKhoa = chon.isEmpty() ? List.of() : serialDAO.khoaNhieu(chon);
+        PhieuXuatNhap f = taoPhieu(loai, ma);
+        Long maDon = LOAI_DON.equals(loai) ? ma : null;
+        if (!f.duMay()) {
+            DongXuat d = f.dong().stream().filter(DongXuat::thieu).findFirst().orElseThrow();
+            throw new LoiNghiepVu("Mẫu " + d.model() + " còn " + d.coSan().size() + ", đơn cần " + d.canXuat()
+                    + ". Chưa lưu phiếu; báo nhân viên bán hàng hẹn lại khách hoặc lập đơn đặt hàng nhà cung cấp.");
+        }
         Map<String, SanPhamSerial> may = new HashMap<>();
-        for (SanPhamSerial s : chon.isEmpty() ? List.<SanPhamSerial>of() : serialDAO.dayDuNhieu(chon)) {
+        for (SanPhamSerial s : daKhoa) {
             may.put(s.getSoSerial().toUpperCase(), s);
         }
         Map<Long, DongXuat> dongTheoMau = new HashMap<>();
@@ -302,6 +345,14 @@ public class PhieuXuatBUS {
                 serialBUS.doiTrangThai(s, TrangThaiSerial.DA_XUAT);
                 p.getSerial().add(s);
             }
+        }
+        for (DongXuat d : f.dong()) {
+            DongPhieuXuat dp = new DongPhieuXuat();
+            dp.setPhieuXuat(p);
+            dp.setSanPham(d.coSan().isEmpty() ? daChon.get(d.maSanPham()).get(0).getSanPham() : d.coSan().get(0).getSanPham());
+            dp.setSoLuongYeuCau(d.canXuat());
+            dp.setSoLuongThucXuat(daChon.getOrDefault(d.maSanPham(), List.of()).size());
+            p.getDong().add(dp);
         }
         phieuXuatDAO.save(p);
         if (LOAI_DON.equals(loai)) {

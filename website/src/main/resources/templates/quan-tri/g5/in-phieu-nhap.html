@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Phiếu nhập kho PN' + ${#numbers.formatInteger(x.phieu().maPhieuNhap, 5)} + ' - Bep Nè'">Phiếu nhập kho</title>
+    <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+    <link rel="stylesheet" href="/css/g5.css">
+</head>
+<body class="trang-in" th:with="p=${x.phieu()}, soPhieu=${'PN' + #numbers.formatInteger(x.phieu().maPhieuNhap, 5)}">
+<div class="in-nut">
+    <button type="button" onclick="window.print()">In phiếu</button>
+    <a th:href="@{/quan-tri/kho/phieu-nhap/{m}(m=${p.maPhieuNhap})}">Quay lại phiếu nhập</a>
+</div>
+<div class="in-to" th:each="lien : ${ {1, 2} }">
+    <div class="in-dau">
+        <div>
+            <b>Đơn vị: Cửa hàng điện gia dụng Bep Nè</b>
+            <p>Địa chỉ: 140 Lê Trọng Tấn, phường Tây Thạnh, TP. Hồ Chí Minh</p>
+            <p>Bộ phận: Kho hàng</p>
+        </div>
+        <div class="in-mau">
+            <b>Mẫu số 01 - VT</b>
+            <p><i>(Kèm theo Thông tư số 99/2025/TT-BTC của Bộ Tài chính)</i></p>
+        </div>
+    </div>
+    <h1 class="in-ten">Phiếu nhập kho</h1>
+    <p class="in-giua" th:text="'Ngày ' + ${#temporals.format(p.ngayNhap, 'dd')} + ' tháng ' + ${#temporals.format(p.ngayNhap, 'MM')} + ' năm ' + ${#temporals.format(p.ngayNhap, 'yyyy')}">Ngày</p>
+    <p class="in-giua">Số: <b th:text="${soPhieu}">PN00001</b></p>
+    <p class="in-lien" th:text="${lien == 1} ? 'Liên 1: Lưu tại kho' : 'Liên 2: Giao người giao hàng'">Liên 1</p>
+    <div class="in-tt">
+        <p>- Họ và tên người giao: <span th:text="${p.nguoiGiao != null} ? ${p.nguoiGiao} : '................................................'">Người giao</span></p>
+        <p>- Theo hoá đơn số <b th:text="${p.soHoaDonNCC}">HD</b>
+            <span th:if="${p.ngayHoaDon != null}" th:text="' ngày ' + ${@dd.ngay(p.ngayHoaDon)}"></span>
+            của <span th:text="${p.nhaCungCap.tenNhaCungCap}">NCC</span>
+            <span th:if="${p.donDat != null}" th:text="'; theo đơn đặt hàng #' + ${p.donDat.maDonDat}"></span></p>
+        <p>- Nhập tại kho: Kho cửa hàng, địa điểm: 140 Lê Trọng Tấn, phường Tây Thạnh, TP. Hồ Chí Minh</p>
+    </div>
+    <table class="in-bang">
+        <thead>
+        <tr>
+            <th rowspan="2">STT</th>
+            <th rowspan="2">Tên, nhãn hiệu, quy cách, phẩm chất sản phẩm, hàng hoá</th>
+            <th rowspan="2">Mã số</th>
+            <th rowspan="2">Đơn vị tính</th>
+            <th colspan="2">Số lượng</th>
+            <th rowspan="2">Đơn giá</th>
+            <th rowspan="2">Thành tiền</th>
+        </tr>
+        <tr>
+            <th>Theo chứng từ</th>
+            <th>Thực nhập</th>
+        </tr>
+        <tr class="in-bang__cot">
+            <th>A</th><th>B</th><th>C</th><th>D</th><th>1</th><th>2</th><th>3</th><th>4</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r, i : ${x.dong()}" th:with="c=${r.chiTiet()}">
+            <td class="in-giua" th:text="${i.count}">1</td>
+            <td>
+                <span th:text="${c.sanPham.tenSanPham}">Bếp</span>
+                <small th:if="${!#lists.isEmpty(r.serial())}">Serial:
+                    <th:block th:each="s, j : ${r.serial()}"><span th:text="${s.soSerial}">SN</span><span th:if="${s.trangThai.name() == 'DA_LOAI_BO'}"> (đã điều chỉnh)</span><span th:unless="${j.last}">, </span></th:block></small>
+            </td>
+            <td th:text="${c.sanPham.model}">M</td>
+            <td class="in-giua">Chiếc</td>
+            <td class="in-phai" th:text="${c.soLuongChungTu}">6</td>
+            <td class="in-phai" th:text="${c.soLuongThucNhap}">6</td>
+            <td class="in-phai" th:text="${@dd.tien(c.donGiaNhap)}">0</td>
+            <td class="in-phai" th:text="${@dd.tien(r.thanhTien())}">0</td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr>
+            <th></th>
+            <th>Cộng</th>
+            <th></th>
+            <th></th>
+            <th class="in-phai" th:text="${x.tongChungTu()}">6</th>
+            <th class="in-phai" th:text="${x.tongThucNhap()}">6</th>
+            <th></th>
+            <th class="in-phai" th:text="${@dd.tien(x.tongTien())}">0</th>
+        </tr>
+        </tfoot>
+    </table>
+    <div class="in-tt">
+        <p>- Tổng số tiền (viết bằng chữ): <i th:text="${x.tongTienBangChu()}">Không đồng</i></p>
+        <p>- Số chứng từ gốc kèm theo: 01 hoá đơn số <span th:text="${p.soHoaDonNCC}">HD</span></p>
+        <p th:if="${p.ghiChu != null}" th:text="'- Ghi chú, tình trạng hàng: ' + ${p.ghiChu}">Ghi chú</p>
+        <p th:each="d : ${x.dieuChinh()}"
+           th:text="'- Đã điều chỉnh theo phiếu DC' + ${#numbers.formatInteger(d.phieu().maPhieuDieuChinh, 5)} + ' ngày ' + ${@dd.ngay(d.phieu().ngayLap)} + ': ' + ${d.phieu().lyDo} + ' (bỏ ' + ${d.soBo()} + ', thêm ' + ${d.soThem()} + ' serial)'">Điều chỉnh</p>
+    </div>
+    <p class="in-phai in-ngay-ky" th:text="'Ngày ' + ${#temporals.format(p.ngayNhap, 'dd')} + ' tháng ' + ${#temporals.format(p.ngayNhap, 'MM')} + ' năm ' + ${#temporals.format(p.ngayNhap, 'yyyy')}">Ngày</p>
+    <div class="in-ky in-ky--4">
+        <div><b>Người lập phiếu</b><span>(Ký, họ tên)</span><em th:text="${p.thuKho.hoTen}">Thủ kho</em></div>
+        <div><b>Người giao hàng</b><span>(Ký, họ tên)</span><em th:text="${p.nguoiGiao}"></em></div>
+        <div><b>Thủ kho</b><span>(Ký, họ tên)</span><em th:text="${p.thuKho.hoTen}">Thủ kho</em></div>
+        <div><b>Kế toán trưởng</b><span>(Hoặc bộ phận có nhu cầu nhập)</span><span>(Ký, họ tên)</span></div>
+    </div>
+</div>
+</body>
+</html>

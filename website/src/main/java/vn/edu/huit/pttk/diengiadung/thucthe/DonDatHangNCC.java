@@ -1,6 +1,7 @@
 package vn.edu.huit.pttk.diengiadung.thucthe;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +35,16 @@ public class DonDatHangNCC {
     private NhanVien nguoiGui;
 
     private String ghiChu;
+
+    private LocalDate ngayGiaoDuKien;
+
+    private String yKienChu;
+
+    private String lyDoHuy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "maDonHangKhach")
+    private DonHang donHangKhach;
 
     @OneToMany(mappedBy = "donDat", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ChiTietDonDatHangNCC> chiTiet = new ArrayList<>();
@@ -92,6 +103,38 @@ public class DonDatHangNCC {
 
     public void setGhiChu(String ghiChu) {
         this.ghiChu = ghiChu;
+    }
+
+    public LocalDate getNgayGiaoDuKien() {
+        return ngayGiaoDuKien;
+    }
+
+    public void setNgayGiaoDuKien(LocalDate ngayGiaoDuKien) {
+        this.ngayGiaoDuKien = ngayGiaoDuKien;
+    }
+
+    public String getYKienChu() {
+        return yKienChu;
+    }
+
+    public void setYKienChu(String yKienChu) {
+        this.yKienChu = yKienChu;
+    }
+
+    public String getLyDoHuy() {
+        return lyDoHuy;
+    }
+
+    public void setLyDoHuy(String lyDoHuy) {
+        this.lyDoHuy = lyDoHuy;
+    }
+
+    public DonHang getDonHangKhach() {
+        return donHangKhach;
+    }
+
+    public void setDonHangKhach(DonHang donHangKhach) {
+        this.donHangKhach = donHangKhach;
     }
 
     public List<ChiTietDonDatHangNCC> getChiTiet() {

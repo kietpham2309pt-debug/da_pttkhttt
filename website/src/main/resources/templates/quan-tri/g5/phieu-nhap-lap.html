@@ -18,7 +18,9 @@
                         </div>
                     </div>
                     <th:block th:replace="~{layout/khung :: thongBao}"></th:block>
-                    <form th:action="@{/quan-tri/kho/phieu-nhap/lap}" method="post">
+                    <div th:if="${f.donKhach != null}" class="canh-bao" role="note"
+                         th:text="'Đơn đặt hàng này đặt riêng cho đơn ' + ${f.donKhach} + ' của khách: các máy của mẫu có trong đơn khách đã điền sẵn ô giữ cho đơn đó.'">Đơn riêng</div>
+                    <form th:action="@{/quan-tri/kho/phieu-nhap/lap}" method="post" id="formNhap" data-kiem-serial="/quan-tri/kho/phieu-nhap/kiem-serial">
                         <input type="hidden" name="maDonDat" th:value="${f.maDonDat}">
                         <div class="khoi">
                             <div class="khoi__dau"><h2>Chứng từ của nhà cung cấp</h2></div>
@@ -45,7 +47,7 @@
                         </div>
                         <div class="khoi">
                             <div class="khoi__dau"><h2>Hàng thực nhận</h2></div>
-                            <p class="goi-y">Mỗi dòng serial một chiếc máy, đúng bằng số thực nhập. Serial không được trùng trên phiếu và chưa có trong hệ thống. Để trống số chứng từ nếu mẫu đó chưa về.</p>
+                            <p class="goi-y">Mỗi dòng serial một chiếc máy, đúng bằng số thực nhập. Quét hoặc gõ từng serial rồi xuống dòng: hệ thống kiểm ngay định dạng, trùng trên phiếu và trùng trong hệ thống. Để trống số chứng từ nếu mẫu đó chưa về.</p>
                             <div class="cuon-ngang">
                                 <table class="bang-dl bang-nhap">
                                     <thead>
@@ -69,9 +71,12 @@
                                         </td>
                                         <td class="canh-phai" th:text="${r.soDat} + ' / ' + ${r.daNhap}">3 / 0</td>
                                         <td><input type="number" min="0" name="chungTu" th:value="${r.chungTu}"></td>
-                                        <td><input type="number" min="0" name="thucNhap" th:value="${r.thucNhap}"></td>
+                                        <td><input type="number" min="0" name="thucNhap" class="o-thuc-nhap" th:value="${r.thucNhap}"></td>
                                         <td><input type="text" name="donGia" inputmode="numeric" th:value="${r.donGia}"></td>
-                                        <td><textarea name="serial" rows="4" th:text="${r.serial}" placeholder="SN0001&#10;SN0002"></textarea></td>
+                                        <td>
+                                            <textarea name="serial" rows="4" class="o-serial" th:attr="data-model=${r.model}" th:text="${r.serial}" placeholder="SN0001&#10;SN0002" spellcheck="false" autocomplete="off"></textarea>
+                                            <div class="kq-serial" aria-live="polite"></div>
+                                        </td>
                                         <td><input type="text" name="donRieng" maxlength="12" placeholder="DH000005" th:value="${r.donRieng}"></td>
                                     </tr>
                                     </tbody>
@@ -90,5 +95,6 @@
     </section>
 </main>
 <th:block th:replace="~{layout/khung :: chanTrang}"></th:block>
+<script src="/js/g5-nhap-serial.js"></script>
 </body>
 </html>

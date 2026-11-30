@@ -1,6 +1,7 @@
 package vn.edu.huit.pttk.diengiadung.thucthe;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +31,10 @@ public class PhieuNhap {
     private NhanVien thuKho;
 
     private String ghiChu;
+
+    private String nguoiGiao;
+
+    private LocalDate ngayHoaDon;
 
     @OneToMany(mappedBy = "phieuNhap", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ChiTietPhieuNhap> chiTiet = new ArrayList<>();
@@ -88,6 +93,22 @@ public class PhieuNhap {
 
     public void setGhiChu(String ghiChu) {
         this.ghiChu = ghiChu;
+    }
+
+    public String getNguoiGiao() {
+        return nguoiGiao;
+    }
+
+    public void setNguoiGiao(String nguoiGiao) {
+        this.nguoiGiao = nguoiGiao;
+    }
+
+    public LocalDate getNgayHoaDon() {
+        return ngayHoaDon;
+    }
+
+    public void setNgayHoaDon(LocalDate ngayHoaDon) {
+        this.ngayHoaDon = ngayHoaDon;
     }
 
     public List<ChiTietPhieuNhap> getChiTiet() {

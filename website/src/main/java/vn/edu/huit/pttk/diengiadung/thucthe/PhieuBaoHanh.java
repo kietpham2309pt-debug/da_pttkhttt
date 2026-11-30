@@ -48,6 +48,14 @@ public class PhieuBaoHanh {
     @JoinColumn(name = "maNhanVien")
     private NhanVien nhanVien;
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    private LoaiXuLyBaoHanh loaiXuLy;
+
+    private Boolean coPhi;
+
+    private LocalDate hanBaoHanhMoi;
+
     public Long getMaPhieu() {
         return maPhieu;
     }
@@ -166,6 +174,30 @@ public class PhieuBaoHanh {
 
     public void setNhanVien(NhanVien nhanVien) {
         this.nhanVien = nhanVien;
+    }
+
+    public LoaiXuLyBaoHanh getLoaiXuLy() {
+        return loaiXuLy;
+    }
+
+    public void setLoaiXuLy(LoaiXuLyBaoHanh loaiXuLy) {
+        this.loaiXuLy = loaiXuLy;
+    }
+
+    public Boolean getCoPhi() {
+        return coPhi;
+    }
+
+    public void setCoPhi(Boolean coPhi) {
+        this.coPhi = coPhi;
+    }
+
+    public LocalDate getHanBaoHanhMoi() {
+        return hanBaoHanhMoi;
+    }
+
+    public void setHanBaoHanhMoi(LocalDate hanBaoHanhMoi) {
+        this.hanBaoHanhMoi = hanBaoHanhMoi;
     }
 
 }
