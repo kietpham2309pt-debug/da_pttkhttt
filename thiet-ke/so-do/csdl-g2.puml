@@ -33,8 +33,10 @@ entity SanPham {
   *canLapDat : BIT(1)
   moTa : TEXT
   anh : VARCHAR(255)
+  nhanNangLuong : VARCHAR(60)
   *trangThai : VARCHAR(20)
   *ngayTao : DATETIME
+  *tonToiThieu : INT
 }
 entity ThongSoKyThuat {
   * maThongSo : BIGINT <<PK>>
@@ -71,6 +73,7 @@ entity KhuyenMai {
   *soLuotDaDung : INT
   *trangThai : VARCHAR(15)
   *maNguoiTao : BIGINT <<FK>>
+  maThuongHieu : BIGINT <<FK>>
 }
 entity DanhGia {
   * maDanhGia : BIGINT <<PK>>
@@ -102,6 +105,7 @@ SanPham ||--o{ ThongSoKyThuat
 SanPham ||--o{ LichSuGia
 NhanVien ||--o{ LichSuGia
 NhanVien ||--o{ KhuyenMai
+ThuongHieu |o--o{ KhuyenMai
 SanPham ||--o{ DanhGia
 KhachHang ||--o{ DanhGia
 DonHang ||--o{ DanhGia

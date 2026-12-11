@@ -11,6 +11,7 @@ left to right direction
 actor "Khách vãng lai" as KVL
 actor "Khách hàng" as KH
 actor "Cổng thanh toán" as CTT
+actor "Thời gian" as TG
 
 KH -|> KVL
 
@@ -25,12 +26,15 @@ rectangle "Website bán hàng điện gia dụng · phía khách" {
     usecase "Quản lý giỏ hàng" as MH3
     usecase "Đặt hàng, áp mã\ngiảm giá, thanh toán" as MH4
     usecase "Theo dõi, huỷ\nđơn hàng" as MH5
+    usecase "Nhắn tin tư vấn" as MH6
+    usecase "Danh sách yêu thích,\nmua lại đơn" as MH7
+    usecase "Tự huỷ đơn\nquá hạn thanh toán" as MH8
   }
   package "G5 · Bảo hành" {
     usecase "Tra cứu bảo hành" as KB1
   }
   package "G1 · Quản trị" {
-    usecase "Đăng nhập,\nđổi mật khẩu" as HT1
+    usecase "Đăng nhập, đổi,\nquên mật khẩu" as HT1
   }
 }
 
@@ -44,4 +48,7 @@ KH -- SP2
 KH -- MH2
 KH -- HT1
 MH4 -- CTT
+KVL -- MH6
+KH -- MH7
+MH8 -- TG
 @enduml

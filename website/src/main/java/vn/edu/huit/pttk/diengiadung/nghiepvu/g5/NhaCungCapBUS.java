@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g5.NhaCungCapTruyVanG5;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g5.SanPhamTruyVanG5;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.KetQuaPhanTrang;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.thucthe.NhaCungCap;
 import vn.edu.huit.pttk.diengiadung.thucthe.NhanVien;

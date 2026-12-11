@@ -19,6 +19,7 @@ import vn.edu.huit.pttk.diengiadung.khodulieu.g4.PhieuXuatTruyVanG4;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g4.SerialTruyVanG4;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g4.YeuCauDoiTraTruyVanG4;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.DonHangBUS;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.KetQuaPhanTrang;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.TaiKhoanBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.ChiTietDonHang;
@@ -42,6 +43,7 @@ import vn.edu.huit.pttk.diengiadung.thucthe.YeuCauDoiTra;
 @Service
 public class DonHangQuanTriBUS {
 
+    private static final int SO_DONG_MOI_TRANG = 15;
     public static final long NGUONG_XIN_COC = 10_000_000L;
     public static final long PHUT_GOI_TOI_DA = 30;
     public static final int SO_LAN_GOI_TOI_DA = 3;
@@ -111,7 +113,7 @@ public class DonHangQuanTriBUS {
     }
 
     @Transactional(readOnly = true)
-    public PhanTrang<DongDon> danhSach(TrangThaiDonHang trangThai, String tuKhoa, Integer trang) {
+    public KetQuaPhanTrang<DongDon> danhSach(TrangThaiDonHang trangThai, String tuKhoa, Integer trang) {
         String sdt = null;
         Long ma = null;
         String tk = G4Chung.rong(tuKhoa);
@@ -123,16 +125,16 @@ public class DonHangQuanTriBUS {
                 ma = Long.parseLong(m.group(1));
             }
         }
-        Page<DonHang> page = donDAO.timDonTheoTrang(trangThai, sdt, ma, PhanTrang.yeuCau(trang, PhanTrang.CO_TRANG_MAC_DINH));
+        Page<DonHang> page = donDAO.timDonTheoTrang(trangThai, sdt, ma, KetQuaPhanTrang.yeuCau(trang, SO_DONG_MOI_TRANG));
         if (page.getNumber() > 0 && page.getNumber() >= page.getTotalPages()) {
-            page = donDAO.timDonTheoTrang(trangThai, sdt, ma, PhanTrang.yeuCau(Math.max(1, page.getTotalPages()), PhanTrang.CO_TRANG_MAC_DINH));
+            page = donDAO.timDonTheoTrang(trangThai, sdt, ma, KetQuaPhanTrang.yeuCau(Math.max(1, page.getTotalPages()), SO_DONG_MOI_TRANG));
         }
         List<DongDon> kq = new ArrayList<>();
         for (DonHang d : page.getContent()) {
             long phut = phutCho(d);
             kq.add(new DongDon(d, phut, soLanGoi(d), phut > PHUT_GOI_TOI_DA));
         }
-        return PhanTrang.tu(page, kq);
+        return KetQuaPhanTrang.tu(page, kq);
     }
 
     @Transactional(readOnly = true)

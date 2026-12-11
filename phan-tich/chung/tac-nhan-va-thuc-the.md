@@ -1,6 +1,6 @@
 # Tác nhân, thừa tác viên, thực thể và use case nghiệp vụ
 
-Bản 0.4 (14/10/2026) · G1 giữ · việc t91, t93, t95 · **chốt theo cửa hàng giả định** ([`hien-trang-to-chuc.md`](hien-trang-to-chuc.md), [`../../khao-sat/tinh-huong-gia-dinh.md`](../../khao-sat/tinh-huong-gia-dinh.md))
+Bản 1.0 (30/11/2026: thêm tác nhân hệ thống Thời gian, cập nhật mục 3 và 6 theo website; bản 0.4 ngày 14/10/2026) · G1 giữ · việc t91, t93, t95 · **chốt theo cửa hàng giả định** ([`hien-trang-to-chuc.md`](hien-trang-to-chuc.md), [`../../khao-sat/tinh-huong-gia-dinh.md`](../../khao-sat/tinh-huong-gia-dinh.md))
 
 Tên gọi theo đúng bài giảng: **tác nhân nghiệp vụ** (business actor), **thừa tác viên** (business worker), **thực thể nghiệp vụ** (business entity),
 **use case nghiệp vụ** hay chức năng nghiệp vụ (business use case). Ký hiệu từng loại xem [`quy-uoc-ve.md`](quy-uoc-ve.md) mục 3.
@@ -77,8 +77,14 @@ và **thực thể vật thể** (hàng hoá, nguyên vật liệu). Cột "Dùn
 | Phiếu nhập kho | Thông tin | BUC-05 | BUC-07 | `PhieuNhap` |
 | Phiếu tiếp nhận bảo hành | Thông tin | BUC-06 | BUC-07 | `PhieuBaoHanh` |
 | Báo cáo kinh doanh | Thông tin | BUC-07 | BUC-07 | Không thành lớp, là kết quả truy vấn |
+| Bảng phí giao theo khu vực | Thông tin | BUC-03 | BUC-02, 03 | `KhuVucGiao` (dùng khi đặt hàng, quản lý sửa ở UC-DH-07) |
+| Bảng giá công lắp, vật tư | Thông tin | BUC-08 | BUC-08 | `BangGiaLapDat`, dòng trên biên bản `ChiTietLapDat` |
+| Phiếu gửi máy lỗi (gửi hãng, trả nhà cung cấp) | Thông tin | BUC-04, 06 | BUC-05, 06 | `PhieuGuiMayLoi` |
+| Biên bản kiểm kê, biên bản hao hụt | Thông tin | BUC-05 | BUC-07 | `PhienKiemKe`, `ChiTietKiemKe`, `PhieuDieuChinh` |
 
 Tên giấy tờ theo cửa hàng giả định. Các ô trên từng giấy tờ (gợi ý thuộc tính lớp cho chương 5) ở mục 3 của [`../../khao-sat/tinh-huong-gia-dinh.md`](../../khao-sat/tinh-huong-gia-dinh.md).
+Đợt hoàn thiện website (30/11) thêm một số thực thể chỉ có ở mức hệ thống, không có giấy tờ tương ứng ở cửa hàng giả định: `LichSuSerial`, `LichSuDoiLich`,
+`KhoanLechTienThu`, `LanDongY`, `YeuThich`, `PhienTuVan`, `TinNhanTuVan` (lý do ở chương 5 mục 5.1).
 Cửa hàng giả định còn có **lịch giao lắp** ghi trên Google Sheets (`MP2 D2`, `D6`); không tách thành thực thể riêng mà là ngày giờ hẹn và người phụ trách trên `PhieuGiaoHang`, `PhieuLapDat` (G4 quyết).
 
 ## 4. Use case nghiệp vụ tổng (C3-20 đến C3-37)
@@ -132,19 +138,27 @@ nên thừa tác viên ở mục 2 (người làm việc trong cửa hàng) tr�
 
 | Tác nhân | Kế thừa từ | Làm được gì (tóm tắt) | Gói có use case |
 |---|---|---|---|
-| Khách vãng lai | | Xem, tìm, so sánh sản phẩm; quản lý giỏ hàng; đặt hàng, áp mã giảm giá, thanh toán; theo dõi và huỷ đơn bằng số điện thoại kèm mã đơn; đăng ký; tra cứu bảo hành | G2, G3, G5 |
-| Khách hàng | Khách vãng lai | Đăng nhập, quản lý hồ sơ và sổ địa chỉ, xem lại đơn cũ, đánh giá sản phẩm | G1, G2, G3 |
+| Khách vãng lai | | Xem, tìm, so sánh sản phẩm; quản lý giỏ hàng; đặt hàng, áp mã giảm giá, thanh toán; theo dõi và huỷ đơn bằng số điện thoại kèm mã đơn; đăng ký; tra cứu bảo hành; nhắn tin tư vấn | G2, G3, G5 |
+| Khách hàng | Khách vãng lai | Đăng nhập, quên mật khẩu, quản lý hồ sơ và sổ địa chỉ, xem lại đơn cũ, mua lại đơn đã hoàn thành, danh sách yêu thích, đánh giá sản phẩm | G1, G2, G3 |
 | Nhân viên (trừu tượng) | | Đăng nhập, đổi mật khẩu | G1 |
-| Nhân viên bán hàng | Nhân viên | Cập nhật sản phẩm, duyệt đơn, cập nhật đơn gửi đơn vị vận chuyển, tiếp nhận đổi trả, tiếp nhận bảo hành | G2, G4, G5 |
-| Thủ kho | Nhân viên | Quản lý nhà cung cấp, nhập kho, xuất kho, nhận lại máy, kiểm kê | G5 |
-| Nhân viên giao hàng – kỹ thuật | Nhân viên | Cập nhật trạng thái giao, lập biên bản lắp đặt | G4 |
-| Quản lý cửa hàng | Nhân viên | Danh mục, giá, khuyến mãi, phân công giao lắp, duyệt đổi trả, xem báo cáo | G1, G2, G4 |
-| Kế toán | Nhân viên | Xác nhận tiền thu khi giao, xem báo cáo doanh thu | G1, G4 |
+| Nhân viên bán hàng | Nhân viên | Cập nhật sản phẩm, duyệt đơn, cập nhật đơn gửi đơn vị vận chuyển, tiếp nhận đổi trả và nhận máy, tiếp nhận bảo hành, trả lời tin nhắn tư vấn | G1, G2, G4, G5 |
+| Thủ kho | Nhân viên | Quản lý nhà cung cấp, nhập kho, xuất kho, nhận lại máy, gửi máy lỗi, kiểm kê | G5 |
+| Nhân viên giao hàng – kỹ thuật | Nhân viên | Cập nhật trạng thái giao, ghi kết quả khảo sát, lập biên bản lắp đặt | G4 |
+| Quản lý cửa hàng | Nhân viên | Danh mục, giá, khuyến mãi, phí giao, bảng giá lắp đặt, phân công giao lắp, duyệt đổi trả, xem báo cáo, trả lời tin nhắn tư vấn | G1, G2, G4 |
+| Kế toán | Nhân viên | Xác nhận tiền thu khi giao, hoàn tiền đổi trả, xem báo cáo doanh thu | G1, G4 |
 | Quản trị hệ thống | Nhân viên | Tài khoản nhân viên, phân quyền | G1 |
 | Cổng thanh toán | | Hệ thống bên ngoài nhận tiền trực tuyến | G3 |
+| Thời gian | | Tác nhân hệ thống kích hoạt theo lịch: định kỳ (mặc định 10 phút một lần) quét và tự huỷ đơn thanh toán trực tuyến quá hạn (UC-MH-12) | G3 |
 
 **Chốt 14/10/2026:**
 - Thêm tác nhân **Kế toán** kế thừa Nhân viên: cửa hàng giả định có kế toán riêng nhận và đối chiếu tiền thu khi giao, ghép báo cáo (`MP2 A4`, `D5`; `MP3 A2`, `D5`). Kế toán là tác nhân của UC-DH-04 Xác nhận tiền thu khi giao và dùng chung UC-HT-04 Xem báo cáo doanh thu với Quản lý cửa hàng.
 - **Chủ cửa hàng** không có tác nhân riêng: dùng tài khoản vai Quản lý cửa hàng để xem báo cáo. Việc chủ duyệt giá nằm ngoài website; YC-SP-09 chỉ bắt ghi lý do và lưu vết khi giá dưới giá nhập.
 - **Khách vãng lai được đặt hàng** chỉ với họ tên, số điện thoại, địa chỉ (YC-MH-01; MediaMart không bắt tạo tài khoản, TL-18; 3/10 vai khách mô phỏng chỉ muốn nhập số điện thoại, `MK K11`).
   UC-MH-04, UC-MH-06, UC-MH-07, UC-MH-08 nối với Khách vãng lai; Khách hàng kế thừa nên cũng dùng được. `DonHang` lưu `hoTenNguoiNhan`, `soDienThoaiNhan` (đã có trong `lop-va-trang-thai-chung.md`) để tra đơn và bảo hành theo số điện thoại người mua.
+
+**Chốt 30/11/2026** (theo website sau đợt hoàn thiện):
+- Thêm tác nhân **Thời gian** cho UC-MH-12 Tự huỷ đơn quá hạn thanh toán: không ai bấm nút, website chạy tác vụ định kỳ (`TuHuyDonQuaHan`, `@Scheduled`),
+  hạn mặc định 24 giờ sau lúc đặt (cấu hình `cuahang.tu-huy.sau-gio`). Vẽ là tác nhân không kế thừa ai, giống Cổng thanh toán.
+- Thêm 8 use case (danh sách ở [`danh-muc-use-case.md`](danh-muc-use-case.md) mục 2): Khách vãng lai có thêm UC-MH-09; Khách hàng có thêm UC-HT-07, UC-MH-10, UC-MH-11;
+  Nhân viên bán hàng và Quản lý cửa hàng có UC-HT-08; Quản lý cửa hàng có thêm UC-DH-07, UC-DH-08. Kế toán thêm phần hoàn tiền trong UC-DH-06.
+- UC-HT-05 chỉ Quản lý cửa hàng xem (website chặn Kế toán).

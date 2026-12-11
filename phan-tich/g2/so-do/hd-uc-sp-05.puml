@@ -14,18 +14,19 @@ if () then ([tìm theo từ khoá])
   :Tìm mẫu máy Đang bán có tên hoặc model chứa từ khoá (để trống: lấy tất cả);
 else ([theo danh mục])
   :Lấy mẫu máy Đang bán của danh mục;
+  :Gom thông số của danh mục thành nhóm lọc (2–6 giá trị ngắn, có giá trị chung của ít nhất 2 mẫu);
 endif
 if () then ([không có kết quả])
   :Báo "Không tìm thấy sản phẩm phù hợp", gợi ý danh mục, số điện thoại;
   stop
 else ([có])
-  :Hiện thẻ sản phẩm: ảnh, tên, giá gồm VAT, giá gạch ngang, "Tạm hết hàng"; số kết quả, bộ lọc, chia trang;
+  :Hiện thẻ sản phẩm: ảnh, tên, giá gồm VAT, giá gạch ngang, sao trung bình, số đánh giá, "Tạm hết hàng"; số kết quả, bộ lọc, chia trang;
 endif
 repeat
   |Khách vãng lai|
-  :Chọn khoảng giá, thương hiệu, thông số, cách sắp xếp hoặc trang;
+  :Chọn khoảng giá, thương hiệu, giá trị thông số, cách sắp xếp hoặc trang;
   |Hệ thống|
-  :Đổi chỗ nếu giá "từ" lớn hơn giá "đến"; lọc, sắp lại theo mọi điều kiện;
+  :Đổi chỗ nếu giá "từ" lớn hơn giá "đến"; lọc theo mọi điều kiện (cùng thông số: HOẶC, khác thông số: VÀ), sắp lại;
   if () then ([0 kết quả])
     :Báo không có mẫu máy phù hợp, nút Bỏ lọc;
   else ([có])

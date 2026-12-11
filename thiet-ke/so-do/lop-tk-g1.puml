@@ -36,6 +36,42 @@ class NhanVien {
   --
   + capNhatThongTin(hoTen : String, soDienThoai : String) : void
 }
+class LichSuSerial {
+  - maLichSu : long
+  - trangThaiCu : TrangThaiSerial
+  - trangThaiMoi : TrangThaiSerial
+  - thoiDiem : LocalDateTime
+  --
+}
+class PhienTuVan {
+  - maPhien : long
+  - maPhienKhach : String
+  - hoTenKhach : String
+  - soDienThoai : String
+  - trangThai : TrangThaiPhienTuVan
+  - soChuaDocNhanVien : int
+  - soChuaDocKhach : int
+  - ngayTao : LocalDateTime
+  - capNhatLuc : LocalDateTime
+  --
+  + guiTin(nguoiGui : NguoiGuiTin, noiDung : String) : TinNhanTuVan
+  + nhanVienNhan(nv : NhanVien) : void
+  + ketThuc() : void
+}
+class TinNhanTuVan {
+  - maTinNhan : long
+  - nguoiGui : NguoiGuiTin
+  - noiDung : String
+  - thoiDiem : LocalDateTime
+  --
+}
+class KhachHang <<G3>>
+class SanPhamSerial <<G5>>
 VaiTro "*" -- "*" TaiKhoan : vaiTro
 TaiKhoan "1" -- "0..1" NhanVien : taiKhoan
+SanPhamSerial "1" -- "*" LichSuSerial : serial
+KhachHang "0..1" -- "*" PhienTuVan : khachHang
+NhanVien "0..1" -- "*" PhienTuVan : nhanVien
+PhienTuVan "1" -- "*" TinNhanTuVan : phien
+NhanVien "0..1" -- "*" TinNhanTuVan : nhanVien
 @enduml

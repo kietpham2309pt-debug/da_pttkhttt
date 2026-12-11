@@ -16,10 +16,10 @@ if () then ([có mẫu ngừng bán, hết hàng])
   stop
 else ([còn đủ])
 endif
-:Hiện trang đặt hàng; điền sẵn thông tin nếu đã đăng nhập;
+:Hiện trang đặt hàng, danh sách khu vực giao kèm phí; điền sẵn thông tin, địa chỉ mặc định nếu đã đăng nhập;
 repeat
   |Khách vãng lai|
-  :Nhập người nhận, địa chỉ, chọn lắp đặt, cách thanh toán;
+  :Nhập người nhận, tỉnh thành, quận huyện, địa chỉ cụ thể; chọn khu vực giao, lắp đặt, cách thanh toán;
   if () then ([nhập mã giảm giá])
     |Hệ thống|
     :Thực hiện UC-MH-08 Áp mã giảm giá;
@@ -28,25 +28,26 @@ repeat
   |Khách vãng lai|
   :Bấm "Xem lại đơn";
   |Hệ thống|
-  :Kiểm tra ô bắt buộc; tính phí lắp (chỉ nội thành), tiền cọc, tổng;
-  backward :Báo lỗi dưới ô sai;
-repeat while () is ([ô sai hoặc khách bấm "Sửa"]) not ([hợp lệ])
+  :Kiểm tra ô bắt buộc, khu vực; tính phí giao theo khu vực và ngưỡng miễn phí, phí lắp (chỉ nội thành), tiền cọc, tổng;
+  backward :Báo lỗi dưới ô sai, giữ dữ liệu đã nhập;
+repeat while () is ([ô sai, chưa chọn khu vực hoặc khách bấm "Sửa"]) not ([hợp lệ])
 repeat
-  :Hiện màn hình xác nhận, ba ô đồng ý không tích sẵn;
+  :Hiện màn hình xác nhận (khu vực, phí giao, phí lắp, cọc, tổng), ba ô đồng ý không tích sẵn;
   |Khách vãng lai|
   :Tích hai ô bắt buộc, bấm "Đặt hàng";
   |Hệ thống|
-  :Kiểm tra ô đồng ý, kiểm lại giá và tồn kho;
-  backward :Báo cần đồng ý hoặc báo giá mới;
-repeat while () is ([chưa đồng ý, giá hoặc tồn đã đổi]) not ([hợp lệ])
-:Tạo đơn, lưu giá lúc đặt, lần đồng ý, lịch sử trạng thái;
+  :Kiểm tra ô đồng ý; khoá dòng các mẫu máy (mã tăng dần) và dòng mã giảm giá có giới hạn lượt;
+  :Tính lại giá, tồn khả dụng, mã, phí giao; so với tổng khách đã xem;
+  backward :Báo cần đồng ý, hết hàng, mã hết hạn hoặc tổng tiền mới;
+repeat while () is ([chưa đồng ý, tồn, mã hoặc giá đã đổi]) not ([hợp lệ])
+:Tạo đơn, lưu giá lúc đặt, lịch sử trạng thái; tăng lượt mã; lưu lần đồng ý theo từng mục đích;
 -[dashed]->
 :Đơn hàng
 [Chờ xác nhận]; <<object>>
 -[dashed]->
-:Làm trống giỏ; hiện "Đặt hàng thành công" kèm mã đơn;
+:Lưu địa chỉ vào sổ nếu khách chọn; làm trống giỏ; hiện "Đặt hàng thành công" kèm mã đơn;
 if () then ([có tiền cọc hoặc chọn trả trực tuyến])
-  :Hiện nút "Thanh toán ngay" (UC-MH-05);
+  :Hiện nút "Thanh toán ngay" (UC-MH-05) và hạn thanh toán (UC-MH-12);
 else ([trả khi nhận hàng])
 endif
 stop

@@ -1,0 +1,122 @@
+@startuml csdl-g4a
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+skinparam defaultFontSize 14
+entity PhieuGiaoHang {
+  * maPhieuGiao : BIGINT <<PK>>
+  --
+  *maDonHang : BIGINT <<FK>>
+  *loaiViec : VARCHAR(15)
+  maNhanVienGiao : BIGINT <<FK>>
+  donViVanChuyen : VARCHAR(80)
+  maVanDon : VARCHAR(40)
+  *ngayHen : DATE
+  *gioBatDau : TIME
+  *gioKetThuc : TIME
+  lyDoTrungLich : VARCHAR(255)
+  *trangThai : VARCHAR(25)
+  lyDoKhongThanhCong : VARCHAR(255)
+  *tienThuKhiGiao : BIGINT
+  maKeToanXacNhan : BIGINT <<FK>>
+  thoiDiemXacNhanTien : DATETIME
+  *maNguoiPhanCong : BIGINT <<FK>>
+  maNhanVienDiCung : BIGINT <<FK>>
+  ketQuaKhaoSat : VARCHAR(255)
+  sanSangLap : BIT(1)
+  maKhoanLech : BIGINT <<FK>>
+}
+entity LichSuDoiLich {
+  * maLichSu : BIGINT <<PK>>
+  --
+  *maPhieuGiao : BIGINT <<FK>>
+  *thoiDiem : DATETIME
+  *maNguoiDoi : BIGINT <<FK>>
+  *ngayHenCu : DATE
+  *gioBatDauCu : TIME
+  *gioKetThucCu : TIME
+  maNhanVienGiaoCu : BIGINT <<FK>>
+  maNhanVienDiCungCu : BIGINT <<FK>>
+  donViVanChuyenCu : VARCHAR(80)
+  *lyDo : VARCHAR(255)
+}
+entity KhoanLechTienThu {
+  * maKhoanLech : BIGINT <<PK>>
+  --
+  *thoiDiem : DATETIME
+  *maKeToan : BIGINT <<FK>>
+  *tongPhaiThu : BIGINT
+  *soTienNhan : BIGINT
+  *soTienLech : BIGINT
+  *ghiChu : VARCHAR(255)
+  maQuanLyXem : BIGINT <<FK>>
+  thoiDiemXem : DATETIME
+  ghiChuQuanLy : VARCHAR(255)
+}
+entity PhieuLapDat {
+  * maPhieuLapDat : BIGINT <<PK>>
+  --
+  *maPhieuGiao : BIGINT <<FK>>
+  *ketQuaChayThu : VARCHAR(255)
+  tinhTrangCongTrinh : VARCHAR(255)
+  phatSinh : VARCHAR(255)
+  *phiLapDat : BIGINT
+  *phiVatTu : BIGINT
+  *phiPhatSinh : BIGINT
+  *khachDaKy : BIT(1)
+  *ngayLap : DATETIME
+}
+entity ChiTietLapDat {
+  * maChiTiet : BIGINT <<PK>>
+  --
+  *maPhieuLapDat : BIGINT <<FK>>
+  *maMuc : BIGINT <<FK>>
+  *soLuong : INT
+  *donGia : BIGINT
+}
+entity BangGiaLapDat {
+  * maMuc : BIGINT <<PK>>
+  --
+  *tenMuc : VARCHAR(120)
+  *loai : VARCHAR(10)
+  *donVi : VARCHAR(20)
+  *donGia : BIGINT
+  *dangDung : BIT(1)
+}
+entity MayLapDat {
+  * maPhieuLapDat : BIGINT <<PK>> <<FK>>
+  * soSerial : VARCHAR(50) <<PK>> <<FK>>
+  --
+}
+entity DonHang <<G3>> {
+  * maDonHang <<PK>>
+}
+entity NhanVien <<G1>> {
+  * maNhanVien <<PK>>
+}
+entity SanPhamSerial <<G5>> {
+  * soSerial <<PK>>
+}
+DonHang ||--o{ PhieuGiaoHang
+NhanVien |o--o{ PhieuGiaoHang
+NhanVien |o--o{ PhieuGiaoHang
+NhanVien ||--o{ PhieuGiaoHang
+NhanVien |o--o{ PhieuGiaoHang
+KhoanLechTienThu |o--o{ PhieuGiaoHang
+PhieuGiaoHang ||--o{ LichSuDoiLich
+NhanVien ||--o{ LichSuDoiLich
+NhanVien |o--o{ LichSuDoiLich
+NhanVien |o--o{ LichSuDoiLich
+NhanVien ||--o{ KhoanLechTienThu
+NhanVien |o--o{ KhoanLechTienThu
+PhieuGiaoHang ||--o{ PhieuLapDat
+PhieuLapDat ||--o{ ChiTietLapDat
+BangGiaLapDat ||--o{ ChiTietLapDat
+PhieuLapDat ||--o{ MayLapDat
+SanPhamSerial ||--o{ MayLapDat
+@enduml

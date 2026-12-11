@@ -24,8 +24,12 @@ class BaoHanhKhachBUS <<control>> {
   + traTheoSoDienThoai(sdt, maDon) : List<KetQuaBaoHanh>
   - dong(may) : KetQuaBaoHanh
 }
+class BaoHanhBUS <<control>> {
+  + soNgayOHang(ds) : long
+}
 class KetQuaBaoHanh <<control>> {
-  - ngayBan, hanBaoHanh : LocalDate
+  - ngayBan, hanGoc, hanBaoHanh : LocalDate
+  - soNgayOHang : long
   - conHan, daTraLai : boolean
   + getSoLanBaoHanh() : int
 }
@@ -58,6 +62,7 @@ BaoHanhKhachController ..> BaoHanhKhachBUS
 BaoHanhKhachBUS ..> KetQuaBaoHanh : tạo
 BaoHanhKhachBUS ..> TonKhoTruyVanKhach
 BaoHanhKhachBUS ..> HauMaiTruyVanKhach
+BaoHanhKhachBUS ..> BaoHanhBUS : cộng ngày ở hãng
 TonKhoTruyVanKhach ..> SanPhamSerial
 HauMaiTruyVanKhach ..> PhieuBaoHanh
 SanPhamSerial "*" --> "1" SanPham : thuộc mẫu

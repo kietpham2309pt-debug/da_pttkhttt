@@ -20,6 +20,7 @@ class "gio-hang.html" as T2 <<boundary>> {
 class GioHangKhachController <<boundary>> {
   + xem(model) : String
   + them(maSanPham, soLuong, lapDat, muaNgay, ra)
+  + themKhongChuyenTrang(maSanPham, soLuong, lapDat)
   + sua(maSanPham, soLuong, thayDoi, ra)
   + lapDat(maSanPham, co) : String
   + xoa(maSanPham, ve, ra) : String
@@ -34,7 +35,7 @@ class GioHang <<control>> {
 class DatHangBUS <<control>> {
   + themVaoGio(gio, ma, soLuong, lapDat)
   + suaSoLuong(gio, ma, soLuong)
-  + tinh(gio, noiThanh, maGiamGia) : BangTinh
+  + tinh(gio, maKhuVuc, maGiamGia) : BangTinh
 }
 class GiaBUS <<control>> {
   + tonKhaDung(dsMa) : Map
@@ -59,6 +60,12 @@ class SanPhamSerial <<entity>> {
   - trangThai : TrangThaiSerial
 }
 
+class "gio-hang-bay.js" as JS <<boundary>> {
+  gửi nền, nhận JSON,
+  cập nhật số món
+}
+T1 ..> JS
+JS ..> GioHangKhachController : POST /gio-hang/them\n(X-Requested-With)
 T1 ..> GioHangKhachController : /gio-hang/them
 T2 ..> GioHangKhachController : /gio-hang/**
 GioHangKhachController ..> DatHangBUS

@@ -12,22 +12,27 @@ actor "Nhân viên\n{abstract}" as NV
 actor "Quản trị\nhệ thống" as QTHT
 actor "Quản lý\ncửa hàng" as QL
 actor "Kế toán" as KT
+actor "Nhân viên\nbán hàng" as NVBH
 
 QTHT -|> NV
 QL -|> NV
 KT -|> NV
+NVBH -|> NV
 
 rectangle "Phân hệ Quản trị hệ thống và báo cáo" {
   usecase "UC-HT-01\nĐăng nhập" as HT1
+  usecase "UC-HT-07\nQuên mật khẩu" as HT7
   usecase "UC-HT-06\nĐổi mật khẩu" as HT6
   usecase "UC-HT-02\nQuản lý tài khoản\nnhân viên" as HT2
   usecase "UC-HT-03\nPhân quyền\ntheo vai trò" as HT3
   usecase "UC-HT-04\nXem báo cáo\ndoanh thu" as HT4
   usecase "UC-HT-05\nXem báo cáo tồn kho\nvà bảo hành" as HT5
+  usecase "UC-HT-08\nTrả lời tin nhắn\ntư vấn" as HT8
 }
 
 KH -- HT1
 KH -- HT6
+KH -- HT7
 NV -- HT1
 NV -- HT6
 QTHT -- HT2
@@ -35,4 +40,7 @@ QTHT -- HT3
 QL -- HT4
 KT -- HT4
 QL -- HT5
+QL -- HT8
+NVBH -- HT8
+HT7 .> HT1 : <<extend>>
 @enduml

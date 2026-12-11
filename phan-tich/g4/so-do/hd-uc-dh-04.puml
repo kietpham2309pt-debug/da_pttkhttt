@@ -4,7 +4,7 @@ skinparam defaultFontSize 16
 skinparam monochrome true
 skinparam shadowing false
 skinparam dpi 170
-skinparam wrapWidth 260
+skinparam wrapWidth 215
 
 |Kế toán|
 start
@@ -15,16 +15,24 @@ repeat
   |Kế toán|
   :Đếm tiền nhận, chọn phiếu, nhập số tiền thực nhận, ghi chú nếu lệch, bấm "Xác nhận đã nhận";
   |Hệ thống|
-  :Kiểm tra phiếu chưa được xác nhận, so số nộp với tổng tiền thu;
+  :Khoá các phiếu; kiểm tra phiếu chưa được xác nhận, so số nộp với tổng tiền thu;
   if () then ([đã xác nhận])
     :Báo "Phiếu … đã được … xác nhận lúc …";
     stop
   else ([chưa])
   endif
 repeat while (lệch mà chưa ghi chú?) is ([có, báo số lệch]) not ([khớp hoặc đã ghi chú])
-:Ghi kế toán xác nhận và thời điểm lên từng phiếu;
 if () then ([có lệch])
-  :Ghi khoản lệch vào đơn, nhắc báo quản lý cửa hàng;
+  :Lưu khoản lệch: tổng phải thu, số nhận, số lệch, ghi chú;
+else ([khớp])
+endif
+:Ghi kế toán xác nhận, thời điểm lên từng phiếu, gắn khoản lệch nếu có;
+if () then ([có lệch])
+  :Báo số khoản lệch; trang tổng quan của quản lý hiện "Khoản lệch tiền thu chưa xem";
+  |Quản lý cửa hàng|
+  :Mở trang "Khoản lệch tiền thu khi giao", ghi cách xử lý, bấm "Đã xem, đã xử lý";
+  |Hệ thống|
+  :Ghi quản lý xem, thời điểm, ghi chú;
 else ([khớp])
   :Báo đã nhận đủ;
 endif

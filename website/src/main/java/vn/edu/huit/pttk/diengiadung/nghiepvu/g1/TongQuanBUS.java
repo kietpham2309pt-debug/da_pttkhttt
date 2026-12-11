@@ -59,7 +59,7 @@ public class TongQuanBUS {
         }
         if (thuKho || quanLy) {
             long n = baoCaoBUS.mauSapHet().size();
-            ds.add(new OSo("Mẫu sắp hết (≤ " + BaoCaoBUS.MUC_TON_TOI_THIEU + " máy)", n, false, "/quan-tri/kho/ton-kho", n > 0));
+            ds.add(new OSo("Mẫu dưới mức tồn tối thiểu", n, false, "/quan-tri/kho/ton-kho", n > 0));
         }
         if (quanLy) {
             long n = sanPhamTruyVan.countByTrangThai(TrangThaiSanPham.CHUA_MO_BAN);

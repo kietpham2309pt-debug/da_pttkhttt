@@ -4,7 +4,7 @@ skinparam defaultFontSize 16
 skinparam monochrome true
 skinparam shadowing false
 skinparam dpi 170
-skinparam wrapWidth 220
+skinparam wrapWidth 250
 
 |Khách vãng lai|
 start
@@ -12,7 +12,7 @@ start
 |Hệ thống|
 :Kiểm tra mẫu máy đang bán, có giá, tồn khả dụng, tối đa 20 chiếc;
 if () then ([ngừng bán, hết hàng, vượt tồn])
-  :Báo lỗi ở trang chi tiết mẫu máy;
+  :Báo lỗi ngay tại trang chi tiết mẫu máy;
   stop
 else ([hợp lệ])
 endif
@@ -22,14 +22,20 @@ if () then ([Mua ngay])
   stop
 else ([Thêm vào giỏ])
 endif
+if () then ([có JavaScript])
+  :Ở lại trang chi tiết; tăng số món trên biểu tượng giỏ, hiện "Đã thêm vào giỏ hàng" kèm liên kết "Xem giỏ hàng";
+  |Khách vãng lai|
+  :Bấm biểu tượng giỏ hoặc "Xem giỏ hàng";
+else ([không có JavaScript])
+endif
+|Hệ thống|
 repeat
-  :Tính giá sau khuyến mãi, tồn, tạm tính; hiện giỏ, đánh dấu dòng lỗi;
+  :Tính giá sau khuyến mãi, tồn, tạm tính (như đơn nội thành); hiện giỏ, đánh dấu dòng lỗi;
   |Khách vãng lai|
   :Sửa số lượng (+, −), bật tắt "Lắp đặt" hoặc bấm "Xoá" một dòng;
   |Hệ thống|
   :Kiểm tra tồn khả dụng, tối đa 20; cập nhật giỏ, số lượng về 0 thì bỏ dòng;
 repeat while () is ([sửa tiếp hoặc giỏ còn dòng lỗi]) not ([bấm "Tiến hành đặt hàng"])
-|Hệ thống|
 :Chuyển sang trang đặt hàng (UC-MH-04);
 stop
 @enduml

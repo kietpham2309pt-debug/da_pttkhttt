@@ -14,6 +14,7 @@ import vn.edu.huit.pttk.diengiadung.khodulieu.g5.KiemKeTruyVanG5;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g5.PhieuNhapTruyVanG5;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g5.SanPhamTruyVanG5;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g5.SerialTruyVanG5;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.KetQuaPhanTrang;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.SerialBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.ChiTietDieuChinh;

@@ -17,7 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.TaiKhoanBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g4.DoiTraBUS;
-import vn.edu.huit.pttk.diengiadung.nghiepvu.g4.PhanTrang;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.KetQuaPhanTrang;
 import vn.edu.huit.pttk.diengiadung.thucthe.HinhThucDoiTra;
 import vn.edu.huit.pttk.diengiadung.thucthe.LoaiLyDoDoiTra;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiDoiTra;
@@ -64,9 +64,9 @@ public class DoiTraController {
                 chon = TAT_CA;
             }
         }
-        PhanTrang<YeuCauDoiTra> pt = doiTraBUS.danhSach(tt, trang);
+        KetQuaPhanTrang<YeuCauDoiTra> pt = doiTraBUS.danhSach(tt, trang);
         model.addAttribute("pt", pt);
-        model.addAttribute("ds", pt.ds());
+        model.addAttribute("ds", pt.getDanhSach());
         model.addAttribute("dem", doiTraBUS.demTheoTrangThai());
         model.addAttribute("dsTrangThai", TrangThaiDoiTra.values());
         model.addAttribute("chon", chon);

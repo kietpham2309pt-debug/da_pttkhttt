@@ -16,6 +16,7 @@ actor "Quản lý\ncửa hàng" as QL
 actor "Kế toán" as KT
 actor "Quản trị\nhệ thống" as QTHT
 actor "Cổng thanh toán" as CTT <<hệ thống ngoài>>
+actor "Thời gian" as TG <<hệ thống>>
 
 KH -up-|> KVL
 NVBH -up-|> NV

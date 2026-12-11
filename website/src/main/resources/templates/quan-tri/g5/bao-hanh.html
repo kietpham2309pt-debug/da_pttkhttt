@@ -155,7 +155,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <th:block th:with="lk=${trangDaTra != null ? '/quan-tri/bao-hanh?trangTra=' + trangDaTra : '/quan-tri/bao-hanh'}"><th:block th:replace="~{quan-tri/g5/phan-trang :: phanTrang(${dangMo}, ${lk}, 'trang')}"></th:block></th:block>
+                        <th:block th:with="lk=${trangDaTra != null ? '/quan-tri/bao-hanh?trangTra=' + trangDaTra : '/quan-tri/bao-hanh'}"><th:block th:replace="~{layout/phan-trang :: phanTrangTheo(${dangMo}, ${lk}, 'trang')}"></th:block></th:block>
                     </div>
 
                     <div class="khoi" th:unless="${daTra.trong}">
@@ -176,7 +176,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <th:block th:with="lk=${trangMo != null ? '/quan-tri/bao-hanh?trang=' + trangMo : '/quan-tri/bao-hanh'}"><th:block th:replace="~{quan-tri/g5/phan-trang :: phanTrang(${daTra}, ${lk}, 'trangTra')}"></th:block></th:block>
+                        <th:block th:with="lk=${trangMo != null ? '/quan-tri/bao-hanh?trang=' + trangMo : '/quan-tri/bao-hanh'}"><th:block th:replace="~{layout/phan-trang :: phanTrangTheo(${daTra}, ${lk}, 'trangTra')}"></th:block></th:block>
                     </div>
                 </div>
             </div>

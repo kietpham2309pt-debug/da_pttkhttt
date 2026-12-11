@@ -1,0 +1,41 @@
+@startuml tt-ht-mh12
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+
+actor "__: Thời gian__" as TG
+control "__: TuHuyDon__\n__QuaHan__" as TH
+control "__: DonHang__\n__KhachBUS__" as BUS
+control "__: DonHang__\n__BUS__" as DHB
+participant "__: DonHang__\n__TruyVan__\n__Khach__" as DHD <<DAO>>
+participant "__: GiaoDich__\n__TruyVan__\n__Khach__" as GDD <<DAO>>
+participant "__: KhuyenMai__\n__TruyVan__\n__Khach__" as KMD <<DAO>>
+
+TG -> TH ++ : 1: chay() [@Scheduled,\n10 phút một lần]
+TH -> TH : 2: moc = now()\n− soGio (24)
+TH -> DHD ++ : 3: quaHanThanhToan\n(CHO_XAC_NHAN,\nCONG_THANH_TOAN,\nCHUA_THANH_TOAN, moc)
+DHD --> TH -- : 4: dsMaDon
+loop mỗi mã đơn
+  TH -> BUS ++ : 5: tuHuyQuaHan\n(ma, moc, soGio)
+  BUS -> BUS : 6: khoaDon(ma)\n[PESSIMISTIC_WRITE]
+  BUS -> GDD ++ : 7: giao dịch của đơn
+  GDD --> BUS -- : 8: ds giao dịch
+  alt đơn vừa đổi trạng thái, cách trả hoặc đã có tiền trả
+    BUS --> TH : 9: false (bỏ qua)
+  else vẫn quá hạn, chưa trả
+    BUS -> BUS : 10: setLyDoHuy("Quá\n24 giờ chưa thanh\ntoán trực tuyến…")
+    BUS -> DHB ++ : 11: doiTrangThai(don,\nDA_HUY, null,\n"Hệ thống tự huỷ: …")
+    deactivate DHB
+    BUS -> KMD ++ : 12: traLuot(maKm)\n[nếu đơn dùng mã]
+    deactivate KMD
+    BUS --> TH : 13: true
+  end
+  deactivate BUS
+end
+TH -> TH : 14: ghi nhật ký số đơn\nquá hạn, đã huỷ
+deactivate TH
+@enduml

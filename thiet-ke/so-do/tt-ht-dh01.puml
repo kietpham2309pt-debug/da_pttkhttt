@@ -26,29 +26,31 @@ BUS -> SED ++ : 6: demTheo\nTrangThai(maSP,\nTRONG_KHO)
 SED --> BUS -- : 7: trongKho
 BUS --> CTL -- : 8: ChiTietDon
 CTL --> TR -- : 9: "don-hang-\nchi-tiet"
-NV -> TR : 10: Gọi khách,\nbấm Xác nhận\nđơn
+NV -> TR : 10: Gọi khách,\nbấm Xác nhận
 TR -> CTL ++ : 11: xacNhan(ma,\ntrangThaiLucMo)
 CTL -> BUS ++ : 12: xacNhan\n(ma, lucMo)
-BUS -> DHD ++ : 13: layDayDu(ma)
-DHD --> BUS -- : 14: DonHang
-BUS -> BUS : 15: kiemTra\nDangXuLy\n(don, lucMo)
+BUS -> DHB ++ : 13: khoa(ma)
+DHB --> BUS -- : 14: đơn đã khoá
+BUS -> DHD ++ : 15: layDayDu(ma)
+DHD --> BUS -- : 16: DonHang
+BUS -> BUS : 17: kiemTra\nDangXuLy\n(don, lucMo)
 loop mỗi dòng chi tiết đơn
-  BUS -> SED ++ : 16: demTheo\nTrangThai(maSP,\nTRONG_KHO)
-  SED --> BUS -- : 17: trongKho
-  BUS -> DHD ++ : 18: soLuong\nDangGiu(maSP, ma)
-  DHD --> BUS -- : 19: dangGiu
+  BUS -> SED ++ : 18: demTheo\nTrangThai(…)
+  SED --> BUS -- : 19: trongKho
+  BUS -> DHD ++ : 20: soLuong\nDangGiu(…)
+  DHD --> BUS -- : 21: dangGiu
 end
 alt đơn đã đổi trạng thái hoặc không đủ hàng
-  BUS --> CTL : 20: LoiNghiepVu\n("Không đủ\nhàng: …")
-  CTL --> TR : 21: báo lỗi; đơn\ngiữ Chờ xác nhận
+  BUS --> CTL : 22: LoiNghiepVu
+  CTL --> TR : 23: báo lỗi; đơn\ngiữ Chờ xác nhận
 else đủ hàng
-  BUS -> DHB ++ : 22: doiTrangThai\n(don, DA_XAC_NHAN,\nnv, ghiChu)
-  DHB -> DHB : 23: duocDoi(CHO_\nXAC_NHAN,\nDA_XAC_NHAN);\ndonHangDAO\n.save(don)
-  DHB -> LSD ++ : 24: save(ls)\n[cũ, mới, nhân\nviên, thời điểm]
+  BUS -> DHB ++ : 24: doiTrangThai\n(don, DA_XAC_NHAN,\nnv, ghiChu)
+  DHB -> DHB : 25: duocDoi(…);\nsave(don)
+  DHB -> LSD ++ : 26: save(ls)
   deactivate LSD
-  DHB --> BUS -- : 25: đã lưu
-  BUS --> CTL : 26: xong
-  CTL --> TR : 27: "Đã xác\nnhận đơn DH…"
+  DHB --> BUS -- : 27: đã lưu
+  BUS --> CTL : 28: xong
+  CTL --> TR : 29: "Đã xác\nnhận đơn DH…"
 end
 deactivate BUS
 deactivate CTL

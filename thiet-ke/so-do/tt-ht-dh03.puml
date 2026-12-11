@@ -21,30 +21,31 @@ NV -> TR : 1: Nhập tiền thu,\nbấm Đã giao
 activate TR
 TR -> CTL ++ : 2: daGiao\n(ma, tienThu)
 CTL -> BUS ++ : 3: daGiao\n(ma, tienThu)
-BUS -> PGD ++ : 4: layDayDu(ma)
-PGD --> BUS -- : 5: PhieuGiaoHang
-BUS -> BUS : 6: phieuDuoc\nCapNhat(ma)
-BUS -> BUS : 7: canBienBan;\nbienBanDAO\n.theoPhieuGiao(ma)
-alt đơn chưa Đang giao, hoặc có lắp mà khách chưa ký
-  BUS --> CTL : 8: LoiNghiepVu
-  CTL --> TR : 9: báo lỗi
+BUS -> BUS : 4: khoaPhieuDuoc\nCapNhat(ma):\nkhoa đơn, phiếu
+BUS -> PGD ++ : 5: layDayDu(ma)
+PGD --> BUS -- : 6: PhieuGiaoHang
+BUS -> BUS : 7: không phải khảo\nsát; canBienBan;\nbienBanDAO\n.theoPhieuGiao(ma)
+BUS -> BUS : 8: doiTraBUS\n.hoanTatLoiChayThu\n(don)
+alt khảo sát, đơn chưa Đang giao, có lắp mà khách chưa ký, hoặc máy đổi chưa xuất
+  BUS --> CTL : 9: LoiNghiepVu
+  CTL --> TR : 10: báo lỗi
 else hợp lệ
-  BUS -> PGD ++ : 10: save(p)\n[DA_GIAO,\ntienThu]
+  BUS -> PGD ++ : 11: save(p)\n[DA_GIAO,\ntienThu]
   deactivate PGD
   opt tienThu > 0
-    BUS -> GDD ++ : 11: save(g)\n[THANH_TOAN]
+    BUS -> GDD ++ : 12: save(g)\n[THANH_TOAN]
     deactivate GDD
   end
-  BUS -> PXD ++ : 12: theoDon\n(don)
-  PXD --> BUS -- : 13: phiếu xuất
+  BUS -> PXD ++ : 13: theoDon\n(don)
+  PXD --> BUS -- : 14: phiếu xuất
   loop mỗi máy DA_XUAT
-    BUS -> SB ++ : 14: doiTrangThai\n(s, DA_BAN)
+    BUS -> SB ++ : 15: doiTrangThai\n(s, DA_BAN)
     deactivate SB
   end
-  BUS -> DHB ++ : 15: doiTrangThai\n(don, HOAN_THANH,\nnv, ghiChu)
+  BUS -> DHB ++ : 16: doiTrangThai\n(don, HOAN_THANH,\nnv, ghiChu)
   deactivate DHB
-  BUS --> CTL : 16: "Đã ghi giao\nxong đơn …"
-  CTL --> TR : 17: thông báo
+  BUS --> CTL : 17: "Đã ghi giao\nxong đơn …"
+  CTL --> TR : 18: thông báo
 end
 deactivate BUS
 deactivate CTL

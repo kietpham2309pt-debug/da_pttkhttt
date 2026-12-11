@@ -9,7 +9,7 @@ public record BaoCaoTonKho(LocalDate tuNgay, LocalDate denNgay, String maDanhMuc
                            List<PhieuBaoHanh> baoHanh, String ghiChu, LocalDateTime thoiDiemLap) {
 
     public record Dong(String model, String tenSanPham, String danhMuc, String trangThai, long tonDau, long nhapMoi, long nhapLai,
-                       long xuat, long tonCuoi, boolean duoiToiThieu) {
+                       long xuat, long tonCuoi, int tonToiThieu, boolean duoiToiThieu) {
     }
 
     public boolean coDuLieu() {

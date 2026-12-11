@@ -8,44 +8,43 @@ skinparam sequenceMessageAlign left
 hide footbox
 
 actor "__: Quản trị__\n__hệ thống__" as QT
-boundary "__: tai-khoan-__\n__form.html__" as TR
+boundary "__: phan-quyen-__\n__nhan-vien__\n__.html__" as TR
 boundary "__: QuanTri__\n__TaiKhoan__\n__Controller__" as CTL
+control "__: PhanQuyen__\n__BUS__" as PQ
 control "__: QuanTri__\n__TaiKhoan__\n__BUS__" as BUS
 participant "__: NhanVien__\n__TruyVan__\n__G12__" as TV <<DAO>>
-participant "__: TaiKhoan__\n__DAO__" as TKD <<DAO>>
-control "__: Spring__\n__Security__\n__(BaoMat)__" as SS
+control "__: ChanTai__\n__KhoanBiKhoa__" as CH
 actor "__: Nhân__\n__viên__" as NV
 
-QT -> TR : 1: Bấm Sửa\ntrên dòng\nnhân viên
+QT -> CTL ++ : 1: GET /{ma}/\nphan-quyen
+CTL -> BUS ++ : 2: nhanVien(ma)
+BUS --> CTL -- : 3: NhanVien\n(vai đang gán)
+CTL -> PQ ++ : 4: chucNang\nTheoVai()
+PQ -> PQ : 5: vaiMoDuoc\n(vai, đường\ndẫn)
+PQ --> CTL -- : 6: chức năng\ntừng vai
+CTL --> TR -- : 7: trang phân\nquyền
 activate TR
-TR -> CTL ++ : 2: sua(ma)
-CTL -> BUS ++ : 3: bieuMauSua(ma)
-BUS -> TV ++ : 4: timKem\nTaiKhoan(ma)
-TV --> BUS -- : 5: NhanVien
-BUS --> CTL -- : 6: bm (các vai\nđang gán)
-CTL --> TR -- : 7: biểu mẫu,\nvaiChoNhanVien()
 QT -> TR : 8: Đánh dấu,\nbỏ vai, Lưu
-TR -> CTL ++ : 9: luu(bm)
-CTL -> BUS ++ : 10: suaNhan\nVien(bm)
-alt chưa chọn vai nào
-  BUS --> CTL : 11: LoiNhapLieu\n("Chọn ít nhất\nmột vai.")
-else bỏ vai QUAN_TRI của tài khoản đang dùng
+TR -> CTL ++ : 9: luuPhanQuyen\n(ma, vaiTro)
+CTL -> BUS ++ : 10: phanQuyen\n(ma, vai)
+alt không vai
+  BUS --> CTL : 11: LoiNghiepVu\n("Chọn ít nhất\nmột vai.")
+else bỏ vai quản trị cuối
   BUS -> TV ++ : 12: demQuanTri\nKhac(DANG_DUNG,\nma)
   TV --> BUS -- : 13: 0
   BUS --> CTL : 14: LoiNghiepVu\n("Phải còn ít nhất\nmột tài khoản\nQuản trị …")
 else hợp lệ
-  BUS -> BUS : 15: layVai(ma)\n[VaiTroDAO.\nfindById(m)]
-  BUS -> TKD ++ : 16: save(tk)\n[tập vai mới]
-  deactivate TKD
+  BUS -> BUS : 15: layVai(ds)
+  BUS -> BUS : 16: taiKhoanDAO.\nsave(tk)\n[tập vai mới]
+  BUS --> CTL -- : 17: tên đăng nhập
 end
-BUS --> CTL -- : 17: kết quả
-CTL --> TR -- : 18: danh sách,\n"Đã cập nhật"\nhoặc lỗi
+CTL --> TR -- : 18: "Đã cập nhật\nquyền" hoặc lỗi
 deactivate TR
-NV -> SS ++ : 19: mở\n/quan-tri/…
-SS -> SS : 20: so vai\nROLE_… (nạp\nlúc đăng nhập)\nvới đường dẫn
-alt thiếu vai
-  SS --> NV : 21: chuyển tới\n/khong-co-\nquyen
-else đủ vai
-  SS --> NV -- : 22: trang chức\nnăng, menu\ntheo vai
+NV -> CH ++ : 19: yêu cầu\nkế tiếp
+CH -> BUS ++ : 20: trangThai\nPhien(ten)
+BUS --> CH -- : 21: vai\ntrong CSDL
+opt vai đã đổi
+  CH -> CH : 22: lamMoi\nQuyen()
 end
+CH --> NV -- : 23: trang chức\nnăng hoặc\n/khong-co-\nquyen
 @enduml

@@ -14,8 +14,9 @@ class "giao-hang.html" as T1 <<boundary>> {
   lịch ngày theo nhân viên
 }
 class "phan-cong.html" as T2 <<boundary>> {
-  ngày, khung giờ, người,
-  loại việc, lý do trùng
+  ngày, khung giờ, người, người đi
+  cùng, loại việc, lý do trùng, lý do
+  đổi lịch, lịch sử đổi lịch
 }
 class GiaoHangController <<boundary>> {
   + trangChinh(ngay, nv, model)
@@ -28,9 +29,13 @@ class GiaoHangBUS <<control>> {
   + lich(ngay, maNhanVien)
   + formMoi(maDon) : PhanCongForm
   + formSua(maPhieu) : PhanCongForm
+  + lichSuDoiLich(maPhieu)
   + phanCong(f) : KetQuaPhanCong
   - trungLich(maNV, ngay, bd, kt, boQua)
   - khungTrongGanNhat(maNV, ngay, …)
+}
+class DonHangBUS <<control>> {
+  + khoa(maDon)
 }
 class TaiKhoanBUS <<control>> {
   + coVai(vai) : boolean
@@ -43,11 +48,22 @@ class DonHangTruyVanG4 <<DAO>> {
 class PhieuGiaoTruyVanG4 <<DAO>> {
   + theoDon(don)
   + lichNgay(ngay, nv)
+  + khoa(maPhieu)
   + layDayDu(ma)
   + save(p)
 }
 class NhanVienTruyVanG4 <<DAO>> {
   + theoVai(maVaiTro)
+  + khoa(maNhanVien)
+}
+class LichSuDoiLichTruyVanG4 <<DAO>> {
+  + theoPhieu(maPhieu)
+  + save(ls)
+}
+class LichSuDoiLich <<entity>> {
+  - ngayHenCu, gioBatDauCu, gioKetThucCu
+  - nhanVienGiaoCu, nhanVienDiCungCu
+  - nguoiDoi, thoiDiem, lyDo
 }
 class PhieuGiaoHang <<entity>> {
   - loaiViec : LoaiViecGiao
@@ -55,6 +71,7 @@ class PhieuGiaoHang <<entity>> {
   - gioBatDau, gioKetThuc
   - donViVanChuyen : String
   - lyDoTrungLich : String
+  - nhanVienDiCung : NhanVien
   - trangThai : TrangThaiPhieuGiao
 }
 class DonHang <<entity>> {
@@ -72,6 +89,10 @@ GiaoHangController ..> TaiKhoanBUS
 GiaoHangBUS ..> DonHangTruyVanG4
 GiaoHangBUS ..> PhieuGiaoTruyVanG4
 GiaoHangBUS ..> NhanVienTruyVanG4
+GiaoHangBUS ...> DonHangBUS
+GiaoHangBUS ...> LichSuDoiLichTruyVanG4
+LichSuDoiLichTruyVanG4 ..> LichSuDoiLich
+PhieuGiaoHang "1" -- "0..*" LichSuDoiLich
 DonHangTruyVanG4 ..> DonHang
 PhieuGiaoTruyVanG4 ..> PhieuGiaoHang
 NhanVienTruyVanG4 ..> NhanVien

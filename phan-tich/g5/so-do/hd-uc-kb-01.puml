@@ -4,34 +4,35 @@ skinparam defaultFontSize 15
 skinparam monochrome true
 skinparam shadowing false
 skinparam dpi 170
-skinparam wrapWidth 200
+skinparam wrapWidth 180
 
 |Thủ kho|
 start
 :Mở trang Nhà cung cấp;
 |Hệ thống|
-:Hiện danh sách nhà cung cấp, đang hợp tác ở đầu;
+:Hiện danh sách nhà cung cấp, mẫu máy cung cấp, người cập nhật lần cuối;
 |Thủ kho|
 if () then ([thêm, sửa])
-  :Nhập tên, số điện thoại, email, địa chỉ; bấm Lưu;
+  :Nhập tên, số điện thoại, email, địa chỉ; đánh dấu mẫu máy cung cấp; bấm Lưu;
   |Hệ thống|
   :Kiểm tra định dạng, trùng tên;
+  :Kiểm tra mỗi mẫu tối đa 2 nhà cung cấp, bỏ gắn không làm mẫu mất hết nhà cung cấp;
   if () then ([hợp lệ])
-  else ([sai, trùng])
+  else ([sai, trùng, quá 2])
     :Báo lỗi, giữ biểu mẫu;
     stop
   endif
-  :Lưu nhà cung cấp (mới: Đang hợp tác);
+  :Lưu nhà cung cấp và các mẫu đã gắn, ghi người sửa, thời điểm;
 else ([ngừng, hợp tác lại, xoá])
   |Thủ kho|
   :Bấm Ngừng hợp tác, Hợp tác lại hoặc Xoá;
   |Hệ thống|
-  if () then ([chưa có chứng từ])
+  if () then ([được làm])
   else ([có chứng từ])
     :Báo không xoá được, gợi ý Ngừng hợp tác;
     stop
   endif
-  :Đổi trạng thái hợp tác hoặc xoá;
+  :Đổi trạng thái hợp tác (ghi người sửa) hoặc xoá;
 endif
 :Báo kết quả, hiện lại danh sách;
 stop

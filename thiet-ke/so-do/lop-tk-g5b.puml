@@ -1,0 +1,31 @@
+@startuml lop-tk-g5b
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+class PhieuXuat {
+  - maPhieuXuat : long
+  - ngayXuat : LocalDateTime
+  - lyDoXuat : String
+  --
+  + chonSerial(may : SanPhamSerial) : void
+}
+class DongPhieuXuat {
+  - soLuongYeuCau : int
+  - soLuongThucXuat : int
+  --
+}
+class DonHang <<G3>>
+class NhanVien <<G1>>
+class SanPham <<G2>>
+class SanPhamSerial <<G5>>
+DonHang "1" -- "*" PhieuXuat : donHang
+NhanVien "1" -- "*" PhieuXuat : thuKho
+SanPhamSerial "*" -- "*" PhieuXuat : serial
+PhieuXuat "1" -- "*" DongPhieuXuat : phieuXuat
+SanPham "1" -- "*" DongPhieuXuat : sanPham
+@enduml

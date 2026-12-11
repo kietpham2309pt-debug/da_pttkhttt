@@ -46,6 +46,51 @@ Người làm việc trong cửa hàng giả định; ghi người thực hiện
 
 Phương thức: `capNhatThongTin(hoTen : String, soDienThoai : String)` → void.
 
+### LichSuSerial
+
+Mỗi lần một chiếc máy đổi trạng thái (ghi ở `SerialBUS.doiTrangThai`), nguồn của báo cáo nhập – xuất – tồn (UC-HT-05).
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maLichSu | long | Mã dòng lịch sử |
+| serial | SanPhamSerial | Số serial hãng in trên chiếc máy |
+| trangThaiCu | TrangThaiSerial | Trạng thái trước khi đổi |
+| trangThaiMoi | TrangThaiSerial | Trạng thái sau khi đổi |
+| thoiDiem | LocalDateTime | Thời điểm chiếc máy đổi trạng thái |
+
+### PhienTuVan
+
+Một cuộc nhắn tin tư vấn của một khách (khách hàng theo tài khoản, khách vãng lai theo mã ở cookie) (UC-MH-09, UC-HT-08).
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maPhien | long | Mã phiên tư vấn |
+| khachHang | KhachHang | Khách hàng đã đăng nhập (rỗng với khách vãng lai) |
+| maPhienKhach | String | Mã ngẫu nhiên lưu ở cookie của khách vãng lai, duy nhất |
+| hoTenKhach | String | Họ tên khách để lại trong khung chat |
+| soDienThoai | String | Số điện thoại |
+| trangThai | TrangThaiPhienTuVan | Trạng thái |
+| nhanVien | NhanVien | Nhân viên đang nhận phiên |
+| soChuaDocNhanVien | int | Số tin của khách nhân viên chưa đọc |
+| soChuaDocKhach | int | Số tin trả lời khách chưa đọc |
+| ngayTao | LocalDateTime | Thời điểm tạo |
+| capNhatLuc | LocalDateTime | Thời điểm có tin mới nhất |
+
+Phương thức: `guiTin(nguoiGui : NguoiGuiTin, noiDung : String)` → TinNhanTuVan; `nhanVienNhan(nv : NhanVien)` → void; `ketThuc()` → void.
+
+### TinNhanTuVan
+
+Một tin trong phiên tư vấn: của khách, nhân viên, trợ lý tự động hoặc thông báo hệ thống.
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maTinNhan | long | Mã tin nhắn |
+| phien | PhienTuVan | Phiên tư vấn chứa tin |
+| nguoiGui | NguoiGuiTin | Bên gửi tin: khách, nhân viên, trợ lý tự động, hệ thống |
+| nhanVien | NhanVien | Nhân viên gửi tin (khi bên gửi là nhân viên) |
+| noiDung | String | Nội dung |
+| thoiDiem | LocalDateTime | Thời điểm ghi |
+
 ## G2 · Sản phẩm và khuyến mãi
 
 
@@ -88,11 +133,13 @@ Một mẫu máy (thông tin, giá, thời hạn bảo hành). Khác với chi�
 | canLapDat | boolean | Có cần lắp đặt tận nơi hay không |
 | moTa | String | Mô tả chi tiết |
 | anh | String | Đường dẫn ảnh đại diện của mẫu máy |
+| nhanNangLuong | String | Nhãn năng lượng của mẫu máy (số sao), hiện ở trang chi tiết |
 | trangThai | TrangThaiSanPham | Trạng thái |
 | ngayTao | LocalDateTime | Thời điểm tạo |
+| tonToiThieu | int | Tồn tối thiểu riêng của mẫu máy; 0 là không theo dõi |
 | thongSo | List<ThongSoKyThuat> | Danh sách ThongSoKyThuat liên quan |
 
-Phương thức: `capNhatGia(giaMoi : long, lyDo : String, nhanVien : NhanVien)` → LichSuGia; `moBan()` → void; `ngungBan()` → void; `soMayTrongKho()` → int; `giaSauKhuyenMai()` → long.
+Phương thức: `capNhatGia(giaMoi : long, lyDo : String, nhanVien : NhanVien)` → LichSuGia; `moBan()` → void; `ngungBan()` → void; `soMayTrongKho()` → int; `giaSauKhuyenMai()` → long; `duoiTonToiThieu()` → boolean.
 
 ### ThongSoKyThuat
 
@@ -141,6 +188,7 @@ Chương trình giảm theo sản phẩm hoặc mã giảm giá; mỗi đơn áp
 | soLuotDaDung | int | Số lượt mã đã được dùng |
 | trangThai | TrangThaiKhuyenMai | Trạng thái |
 | nguoiTao | NhanVien | Nhân viên tạo |
+| thuongHieu | ThuongHieu | Mã thương hiệu |
 | sanPham | Set<SanPham> | Danh sách SanPham liên quan |
 
 Phương thức: `conHieuLuc(ngay : LocalDate)` → boolean; `tinhTienGiam(tienHang : long)` → long; `tamDung()` → void; `tangLuotDung()` → void.
@@ -188,10 +236,29 @@ Sổ địa chỉ của khách hàng đã đăng ký.
 | hoTenNguoiNhan | String | Họ tên người nhận hàng |
 | soDienThoai | String | Số điện thoại |
 | diaChi | String | Địa chỉ |
+| quanHuyen | String | Quận, huyện của địa chỉ |
+| tinhThanh | String | Tỉnh, thành phố của địa chỉ |
+| khuVuc | KhuVucGiao | Khu vực giao của địa chỉ, quyết định phí giao |
 | noiThanh | boolean | Giao trong nội thành (cửa hàng tự giao) |
 | macDinh | boolean | Địa chỉ mặc định |
 
 Phương thức: `datMacDinh()` → void.
+
+### KhuVucGiao
+
+Khu vực giao hàng và phí giao, mức miễn phí của khu vực; quản lý sửa ở UC-DH-07, dùng khi đặt hàng (UC-MH-04).
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maKhuVuc | String | Mã khu vực giao |
+| tenKhuVuc | String | Tên khu vực giao |
+| moTa | String | Các tỉnh, thành thuộc khu vực |
+| noiThanh | boolean | Khu vực cửa hàng tự giao (nội thành) |
+| phiGiao | long | Phí giao của khu vực |
+| mienPhiTu | long | Giá trị đơn (sau giảm) từ mức này thì miễn phí giao; rỗng là không miễn |
+| thuTu | int | Thứ tự hiển thị |
+
+Phương thức: `tinhPhiGiao(giaTriDon : long)` → long.
 
 ### DonHang
 
@@ -259,6 +326,28 @@ Một lần thu cọc, thu tiền hoặc hoàn tiền qua cổng thanh toán ho�
 | trangThai | TrangThaiGiaoDich | Trạng thái |
 | thoiDiem | LocalDateTime | Thời điểm ghi |
 
+### YeuThich
+
+Một mẫu máy trong danh sách yêu thích của khách hàng (UC-MH-10).
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| khachHang | KhachHang | Thuộc khoá: KhachHang |
+| sanPham | SanPham | Thuộc khoá: SanPham |
+| ngayThem | LocalDateTime | Thời điểm khách thêm mẫu máy vào danh sách yêu thích |
+
+### LanDongY
+
+Một lần khách đồng ý điều khoản, điều kiện giao dịch, xử lý dữ liệu hoặc nhận tin (UC-MH-01, UC-MH-04).
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maLanDongY | long | Mã lần đồng ý |
+| mucDich | MucDichDongY | Mục đích khách đồng ý (điều khoản, điều kiện giao dịch, xử lý dữ liệu, nhận tin khuyến mãi) |
+| khachHang | KhachHang | Khách hàng đồng ý (rỗng nếu là khách vãng lai) |
+| donHang | DonHang | Đơn hàng kèm lần đồng ý (nếu đồng ý lúc đặt hàng) |
+| thoiDiem | LocalDateTime | Thời điểm đồng ý |
+
 ## G4 · Đơn hàng, giao lắp, đổi trả
 
 
@@ -298,8 +387,49 @@ Lịch giao, lắp hoặc khảo sát cho một đơn: người phụ trách ho�
 | keToanXacNhan | NhanVien | Kế toán xác nhận tiền thu |
 | thoiDiemXacNhanTien | LocalDateTime | Thời điểm kế toán xác nhận đã nhận tiền |
 | nguoiPhanCong | NhanVien | Quản lý phân công |
+| nhanVienDiCung | NhanVien | Nhân viên đi cùng (lắp đặt cần hai người) |
+| ketQuaKhaoSat | String | Kết quả khảo sát chỗ lắp đặt |
+| sanSangLap | boolean | Chỗ lắp đặt đã sẵn sàng sau khảo sát |
+| khoanLech | KhoanLechTienThu | Khoản lệch tiền thu gắn với lần xác nhận (nếu có) |
 
-Phương thức: `trungLichVoi(khac : PhieuGiaoHang)` → boolean; `baoDaGiao(tienThu : long)` → void; `baoKhongThanhCong(lyDo : String)` → void; `xacNhanTienThu(keToan : NhanVien)` → void.
+Phương thức: `trungLichVoi(khac : PhieuGiaoHang)` → boolean; `baoDaGiao(tienThu : long)` → void; `baoKhongThanhCong(lyDo : String)` → void; `xacNhanTienThu(keToan : NhanVien)` → void; `ghiKhaoSat(ketQua : String, sanSangLap : boolean)` → void; `doiLich(ngay : LocalDate, lyDo : String, nv : NhanVien)` → LichSuDoiLich.
+
+### LichSuDoiLich
+
+Mỗi lần đổi lịch một phiếu giao: lịch cũ, người phụ trách cũ, người đổi, lý do (UC-DH-02).
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maLichSu | long | Mã dòng lịch sử |
+| phieuGiao | PhieuGiaoHang | Mã phiếu giao hàng |
+| thoiDiem | LocalDateTime | Thời điểm ghi |
+| nguoiDoi | NhanVien | Nhân viên đổi lịch |
+| ngayHenCu | LocalDate | Ngày hẹn trước khi đổi lịch |
+| gioBatDauCu | LocalTime | Giờ bắt đầu trước khi đổi lịch |
+| gioKetThucCu | LocalTime | Giờ kết thúc trước khi đổi lịch |
+| nhanVienGiaoCu | NhanVien | Nhân viên phụ trách trước khi đổi lịch |
+| nhanVienDiCungCu | NhanVien | Nhân viên đi cùng trước khi đổi lịch |
+| donViVanChuyenCu | String | Đơn vị vận chuyển trước khi đổi lịch |
+| lyDo | String | Lý do |
+
+### KhoanLechTienThu
+
+Khoản chênh giữa tiền phải thu và tiền kế toán nhận, chờ quản lý xem và xử lý (UC-DH-04).
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maKhoanLech | long | Mã khoản lệch |
+| thoiDiem | LocalDateTime | Thời điểm kế toán ghi nhận khoản lệch |
+| keToan | NhanVien | Kế toán ghi nhận |
+| tongPhaiThu | long | Tổng tiền phải thu theo các phiếu giao được xác nhận |
+| soTienNhan | long | Số tiền kế toán thực nhận |
+| soTienLech | long | Số tiền lệch (thực nhận trừ phải thu, khác 0) |
+| ghiChu | String | Giải thích của kế toán |
+| quanLyXem | NhanVien | Quản lý đã xem khoản lệch |
+| thoiDiemXem | LocalDateTime | Thời điểm quản lý ghi đã xem, đã xử lý |
+| ghiChuQuanLy | String | Cách quản lý đã xử lý khoản lệch |
+
+Phương thức: `ghiDaXem(quanLy : NhanVien, ghiChu : String)` → void.
 
 ### PhieuLapDat
 
@@ -316,8 +446,40 @@ Biên bản lắp đặt: kết quả chạy thử, phát sinh, phí, chữ ký 
 | phiVatTu | long | Phí vật tư phát sinh |
 | khachDaKy | boolean | Khách đã ký biên bản |
 | ngayLap | LocalDateTime | Thời điểm lập |
+| phiPhatSinh | long | Phí vật tư, công việc phát sinh ngoài bảng giá |
+| chiTiet | List<ChiTietLapDat> | Danh sách ChiTietLapDat liên quan |
+| may | Set<SanPhamSerial> | Danh sách SanPhamSerial liên quan |
 
 Phương thức: `tongPhi()` → long.
+
+### ChiTietLapDat
+
+Một dòng công lắp hoặc vật tư trong biên bản lắp đặt, giữ đơn giá lúc lập (UC-DH-05).
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maChiTiet | long | Mã dòng chi tiết |
+| phieuLapDat | PhieuLapDat | Mã biên bản lắp đặt |
+| mucLapDat | BangGiaLapDat | Mục trong bảng giá lắp đặt |
+| soLuong | int | Số lượng công hoặc vật tư đã dùng |
+| donGia | long | Đơn giá của mục lúc lập biên bản |
+
+Phương thức: `thanhTien()` → long.
+
+### BangGiaLapDat
+
+Bảng giá công lắp và vật tư do quản lý cửa hàng duy trì (UC-DH-08).
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maMuc | long | Mã mục bảng giá |
+| tenMuc | String | Tên mục công lắp hoặc vật tư, duy nhất |
+| loai | LoaiMucLapDat | Loại mục: công lắp hay vật tư |
+| donVi | String | Đơn vị tính |
+| donGia | long | Đơn giá hiện hành của mục |
+| dangDung | boolean | Mục còn được dùng khi lập biên bản lắp đặt |
+
+Phương thức: `ngungDung()` → void.
 
 ### YeuCauDoiTra
 
@@ -329,7 +491,7 @@ Yêu cầu đổi máy hoặc trả hàng của khách, người duyệt, số t
 | donHang | DonHang | Mã đơn hàng |
 | ngayYeuCau | LocalDateTime | Thời điểm khách yêu cầu |
 | loaiLyDo | LoaiLyDoDoiTra | Loại lý do đổi trả |
-| lyDo | String | Lý do |
+| lyDo | String | Lý do khách nêu |
 | hinhThuc | HinhThucDoiTra | Hình thức xử lý: đổi máy hay trả hàng |
 | tinhTrangMay | String | Tình trạng máy khi nhận lại |
 | conSeal | boolean | Máy còn niêm phong của hãng khi khách yêu cầu đổi trả |
@@ -343,8 +505,14 @@ Yêu cầu đổi máy hoặc trả hàng của khách, người duyệt, số t
 | ngayDuyet | LocalDateTime | Thời điểm duyệt |
 | lyDoTuChoi | String | Lý do từ chối yêu cầu |
 | serial | Set<SanPhamSerial> | Danh sách SanPhamSerial liên quan |
+| ngayNhanMay | LocalDateTime | Thời điểm cửa hàng nhận lại máy của khách |
+| nhanVienNhanMay | NhanVien | Nhân viên bán hàng nhận lại máy |
+| cachHoanTien | String | Cách hoàn tiền (tiền mặt, chuyển khoản, qua cổng) |
+| ngayHoanTien | LocalDateTime | Thời điểm kế toán hoàn tiền |
+| keToanHoan | NhanVien | Kế toán hoàn tiền |
+| loiKhiChayThu | boolean | Yêu cầu đổi máy tự tạo do máy lỗi khi chạy thử lúc lắp |
 
-Phương thức: `trongHanDoiTra(ngay : LocalDate)` → boolean; `duyet(quanLy : NhanVien)` → void; `tuChoi(quanLy : NhanVien, lyDo : String)` → void; `hoanTien(soTien : long)` → void.
+Phương thức: `trongHanDoiTra(ngay : LocalDate)` → boolean; `duyet(quanLy : NhanVien)` → void; `tuChoi(quanLy : NhanVien, lyDo : String)` → void; `nhanMay(nhanVien : NhanVien)` → void; `hoanTien(soTien : long, cachHoan : String, keToan : NhanVien)` → void.
 
 ## G5 · Kho, nhà cung cấp, bảo hành
 
@@ -361,8 +529,11 @@ Hãng hoặc nhà phân phối bán hàng cho cửa hàng.
 | email | String | Địa chỉ email |
 | diaChi | String | Địa chỉ |
 | dangHopTac | boolean | Cửa hàng còn hợp tác với nhà cung cấp |
+| nguoiCapNhat | NhanVien | Người sửa thông tin nhà cung cấp gần nhất |
+| ngayCapNhat | LocalDateTime | Thời điểm sửa thông tin nhà cung cấp gần nhất |
+| sanPham | Set<SanPham> | Danh sách SanPham liên quan |
 
-Phương thức: `ngungHopTac()` → void.
+Phương thức: `ngungHopTac()` → void; `ganSanPham(sp : SanPham)` → void.
 
 ### DonDatHangNCC
 
@@ -377,6 +548,10 @@ Phương thức: `ngungHopTac()` → void.
 | nguoiLap | NhanVien | Thủ kho lập đề xuất |
 | nguoiGui | NhanVien | Quản lý gửi đơn cho nhà cung cấp |
 | ghiChu | String | Ghi chú |
+| ngayGiaoDuKien | LocalDate | Ngày nhà cung cấp dự kiến giao (không trước ngày lập) |
+| yKienChu | String | Ý kiến của chủ cửa hàng về đơn đặt |
+| lyDoHuy | String | Lý do huỷ đơn đặt |
+| donHangKhach | DonHang | Đơn của khách mà đơn đặt nhập hàng về để giao |
 | chiTiet | List<ChiTietDonDatHangNCC> | Danh sách ChiTietDonDatHangNCC liên quan |
 
 Phương thức: `guiNhaCungCap(quanLy : NhanVien)` → void; `huy()` → void.
@@ -404,9 +579,11 @@ Phiếu nhập kho theo mẫu 01-VT.
 | ngayNhap | LocalDateTime | Thời điểm nhập kho |
 | thuKho | NhanVien | Thủ kho lập phiếu |
 | ghiChu | String | Ghi chú |
+| nguoiGiao | String | Họ tên người giao hàng của nhà cung cấp (mẫu 01-VT) |
+| ngayHoaDon | LocalDate | Ngày trên hoá đơn của nhà cung cấp |
 | chiTiet | List<ChiTietPhieuNhap> | Danh sách ChiTietPhieuNhap liên quan |
 
-Phương thức: `themDong(sp : SanPham, soChungTu : int, soThucNhap : int, donGia : long)` → ChiTietPhieuNhap.
+Phương thức: `themDong(sp : SanPham, soCT : int, soThuc : int, gia : long)` → ChiTietPhieuNhap.
 
 ### ChiTietPhieuNhap
 
@@ -451,8 +628,20 @@ Phiếu xuất kho cho một đơn, ghi đúng những chiếc máy đã xuất.
 | lyDoXuat | String | Lý do xuất kho |
 | thuKho | NhanVien | Thủ kho lập phiếu |
 | serial | Set<SanPhamSerial> | Danh sách SanPhamSerial liên quan |
+| dong | List<DongPhieuXuat> | Danh sách DongPhieuXuat liên quan |
 
 Phương thức: `chonSerial(may : SanPhamSerial)` → void.
+
+### DongPhieuXuat
+
+Một dòng mẫu máy trên phiếu xuất: số lượng yêu cầu và thực xuất theo mẫu 02-VT.
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| phieuXuat | PhieuXuat | Thuộc khoá: PhieuXuat |
+| sanPham | SanPham | Thuộc khoá: SanPham |
+| soLuongYeuCau | int | Số lượng phải xuất theo đơn (mẫu 02-VT) |
+| soLuongThucXuat | int | Số lượng thực xuất (mẫu 02-VT) |
 
 ### PhieuBaoHanh
 
@@ -475,5 +664,84 @@ Phiếu tiếp nhận bảo hành một chiếc máy, theo dõi gửi hãng và 
 | ketQua | String | Kết quả sửa chữa của hãng |
 | trangThai | TrangThaiBaoHanh | Trạng thái |
 | nhanVien | NhanVien | Mã nhân viên |
+| loaiXuLy | LoaiXuLyBaoHanh | Cách xử lý bảo hành: gửi hãng, lỗi do lắp đặt, bảo hành tại nhà |
+| coPhi | boolean | Bảo hành có thu phí (hết hạn hoặc lỗi do người dùng) |
+| hanBaoHanhMoi | LocalDate | Hạn bảo hành sau khi trả khách (hạn gốc cộng số ngày máy ở hãng) |
 
 Phương thức: `guiHang(ngay : LocalDateTime)` → void; `nhanVe(ketQua : String)` → void; `traKhach()` → void.
+
+### PhieuGuiMayLoi
+
+Một lần gửi máy lỗi cho trung tâm bảo hành hãng hoặc đổi với nhà cung cấp và kết quả nhận về (UC-KB-08).
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maPhieuGui | long | Mã phiếu gửi máy lỗi |
+| serial | SanPhamSerial | Số serial hãng in trên chiếc máy |
+| nhaCungCap | NhaCungCap | Nhà cung cấp nhận máy (khi đổi với nhà cung cấp) |
+| noiNhan | String | Nơi nhận máy lỗi: trung tâm bảo hành hãng hoặc nhà cung cấp |
+| ngayGui | LocalDateTime | Thời điểm gửi máy đi |
+| nguoiGui | NhanVien | Thủ kho gửi máy |
+| ngayNhanVe | LocalDateTime | Thời điểm nhận máy về |
+| nguoiNhan | NhanVien | Thủ kho nhận máy về |
+| ketQua | KetQuaGuiHang | Kết quả: sửa xong, đổi máy mới, không sửa được |
+| serialMoi | SanPhamSerial | Serial máy mới hãng đổi cho |
+| ghiChu | String | Ghi chú |
+| trangThai | TrangThaiGuiHang | Trạng thái |
+
+Phương thức: `nhanVe(kq : KetQuaGuiHang, moi : SanPhamSerial)` → void.
+
+### PhienKiemKe
+
+Một lần kiểm kê kho được lưu lại (UC-KB-05).
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maPhien | long | Mã phiên kiểm kê |
+| thoiDiem | LocalDateTime | Thời điểm ghi |
+| nguoiLap | NhanVien | Thủ kho hoặc quản lý lưu phiên |
+| ghiChu | String | Ghi chú |
+| chiTiet | List<ChiTietKiemKe> | Danh sách ChiTietKiemKe liên quan |
+
+Phương thức: `themDong(sp : SanPham, soHeThong : int, soThucTe : int)` → ChiTietKiemKe.
+
+### ChiTietKiemKe
+
+Số hệ thống và số thực tế của một mẫu máy trong phiên kiểm kê.
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| phien | PhienKiemKe | Thuộc khoá: PhienKiemKe |
+| sanPham | SanPham | Thuộc khoá: SanPham |
+| soHeThong | int | Số máy Trong kho theo hệ thống lúc kiểm |
+| soThucTe | int | Số máy đếm được thực tế |
+
+Phương thức: `chenhLech()` → int.
+
+### PhieuDieuChinh
+
+Phiếu điều chỉnh phiếu nhập (thêm, bỏ serial) hoặc biên bản hao hụt sau kiểm kê.
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maPhieuDieuChinh | long | Mã phiếu điều chỉnh |
+| loai | LoaiDieuChinh | Loại: điều chỉnh phiếu nhập hay biên bản hao hụt |
+| phieuNhap | PhieuNhap | Phiếu nhập gốc được điều chỉnh |
+| phien | PhienKiemKe | Phiên kiểm kê sinh ra biên bản hao hụt |
+| lyDo | String | Lý do |
+| ngayLap | LocalDateTime | Thời điểm lập |
+| nguoiLap | NhanVien | Thủ kho lập phiếu |
+| chiTiet | List<ChiTietDieuChinh> | Danh sách ChiTietDieuChinh liên quan |
+
+Phương thức: `themDong(may : SanPhamSerial, thaoTac : ThaoTacDieuChinh)` → ChiTietDieuChinh.
+
+### ChiTietDieuChinh
+
+Một serial được thêm hoặc bỏ trong phiếu điều chỉnh.
+
+| Thuộc tính | Kiểu | Ý nghĩa |
+|---|---|---|
+| maChiTietDieuChinh | long | Mã dòng điều chỉnh |
+| phieuDieuChinh | PhieuDieuChinh | Mã phiếu điều chỉnh |
+| serial | SanPhamSerial | Số serial hãng in trên chiếc máy |
+| thaoTac | ThaoTacDieuChinh | Thêm hay bỏ serial |

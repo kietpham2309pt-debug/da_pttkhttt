@@ -29,15 +29,16 @@ endif
 :Xử lý giao dịch, gửi kết quả về hệ thống;
 |Hệ thống|
 :Kiểm tra kết quả đúng cổng gửi, đúng mã đơn, số tiền, còn hạn;
-if () then ([thành công, xác minh được])
+:Khoá dòng đơn hàng, kiểm lại đơn vẫn cần thanh toán;
+if () then ([thành công, đơn còn mở])
   :Ghi giao dịch (mã giao dịch đã ghi thì bỏ qua), cộng số tiền đã trả;
   -[dashed]->
   :Giao dịch thanh toán; <<object>>
   -[dashed]->
   :Đổi trạng thái thanh toán: Đã đặt cọc hoặc Đã thanh toán;
   :Hiện mã giao dịch, số đã trả, số còn phải trả;
-else ([bị từ chối, khách huỷ, sai số tiền hoặc quá hạn])
-  :Giữ nguyên đơn; lưu kết quả lạ để kế toán đối chiếu; báo khách, cho thử lại;
+else ([không thành công])
+  :Bị từ chối, khách huỷ, sai số tiền, quá hạn hoặc đơn vừa bị huỷ: giữ nguyên đơn; lưu kết quả lạ để kế toán đối chiếu; báo khách, cho thử lại;
 endif
 stop
 @enduml

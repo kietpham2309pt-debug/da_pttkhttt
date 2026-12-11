@@ -1,0 +1,48 @@
+@startuml hd-uc-ht-07
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam wrapWidth 170
+
+|Khách hàng|
+start
+:Bấm "Quên mật khẩu?" ở trang đăng nhập;
+|Hệ thống|
+:Hiện ô tên đăng nhập, ô số điện thoại hoặc email;
+repeat
+  |Khách hàng|
+  :Nhập hai ô, bấm Xác minh;
+  |Hệ thống|
+  if () then ([đang bị chặn])
+    :Phiên đã sai 5 lần: báo gọi hotline; tài khoản bị chặn: báo thử lại sau 15 phút;
+    stop
+  else ([được xác minh])
+  endif
+  :So tên đăng nhập kèm số điện thoại hoặc email với hồ sơ;
+  if () then ([nhân viên, Đã khoá])
+    :Báo liên hệ quản trị hệ thống, hoặc "Tài khoản đã bị khoá";
+    stop
+  else ([khác])
+  endif
+  backward :Tăng số lần sai (5 lần thì chặn tài khoản 15 phút); báo chung "không khớp";
+repeat while () is ([không khớp]) not ([khớp khách hàng])
+:Tạo phiếu đặt lại trong phiên, hạn 10 phút, dùng một lần;
+:Hiện ô mật khẩu mới, nhập lại;
+repeat
+  |Khách hàng|
+  :Nhập mật khẩu mới hai lần, bấm Đặt lại;
+  |Hệ thống|
+  if () then ([phiếu hết hạn])
+    :Báo xác minh lại;
+    stop
+  else ([còn hạn])
+  endif
+  :Kiểm tra 6–64 ký tự, hai lần nhập giống nhau;
+  backward :Báo lỗi, giữ phiếu;
+repeat while () is ([không hợp lệ]) not ([hợp lệ])
+:Lưu mật khẩu mới đã băm, gỡ tạm khoá, kết thúc mọi phiên của tài khoản, huỷ phiếu;
+:Về trang đăng nhập, báo "Đã đặt lại mật khẩu";
+stop
+@enduml

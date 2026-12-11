@@ -20,16 +20,63 @@ spec.loader.exec_module(stt)
 sys.argv = luu_argv
 
 GOI = {
-    "G1": ("Quản trị hệ thống", ["VaiTro", "TaiKhoan", "NhanVien"]),
+    "G1": ("Quản trị hệ thống", ["VaiTro", "TaiKhoan", "NhanVien", "LichSuSerial", "PhienTuVan", "TinNhanTuVan"]),
     "G2": ("Sản phẩm và khuyến mãi", ["DanhMuc", "ThuongHieu", "SanPham", "ThongSoKyThuat", "LichSuGia", "KhuyenMai", "DanhGia"]),
-    "G3": ("Mua hàng và thanh toán", ["KhachHang", "DiaChiGiaoHang", "DonHang", "ChiTietDonHang", "GiaoDichThanhToan"]),
-    "G4": ("Đơn hàng, giao lắp, đổi trả", ["LichSuTrangThaiDon", "PhieuGiaoHang", "PhieuLapDat", "YeuCauDoiTra"]),
+    "G3": ("Mua hàng và thanh toán", ["KhachHang", "DiaChiGiaoHang", "KhuVucGiao", "DonHang", "ChiTietDonHang", "GiaoDichThanhToan",
+                                      "YeuThich", "LanDongY"]),
+    "G4": ("Đơn hàng, giao lắp, đổi trả", ["LichSuTrangThaiDon", "PhieuGiaoHang", "LichSuDoiLich", "KhoanLechTienThu", "PhieuLapDat",
+                                           "ChiTietLapDat", "BangGiaLapDat", "YeuCauDoiTra"]),
     "G5": ("Kho, nhà cung cấp, bảo hành", ["NhaCungCap", "DonDatHangNCC", "ChiTietDonDatHangNCC", "PhieuNhap", "ChiTietPhieuNhap",
-                                           "SanPhamSerial", "PhieuXuat", "PhieuBaoHanh"]),
+                                           "SanPhamSerial", "PhieuXuat", "DongPhieuXuat", "PhieuBaoHanh", "PhieuGuiMayLoi",
+                                           "PhienKiemKe", "ChiTietKiemKe", "PhieuDieuChinh", "ChiTietDieuChinh"]),
 }
+BANG_TRUNG_GIAN = {"G1": ["TaiKhoanVaiTro"], "G2": ["KhuyenMaiSanPham"], "G4": ["MayLapDat", "ChiTietDoiTra"],
+                   "G5": ["NhaCungCapSanPham", "ChiTietPhieuXuat"]}
+TACH_SO_DO = {
+    "G3": [("a", "khách hàng, địa chỉ, yêu thích", ["KhachHang", "DiaChiGiaoHang", "KhuVucGiao", "YeuThich", "LanDongY"]),
+           ("b", "đơn hàng, thanh toán", ["DonHang", "ChiTietDonHang", "GiaoDichThanhToan"])],
+    "G4": [("a", "giao hàng, lắp đặt, tiền thu", ["PhieuGiaoHang", "LichSuDoiLich", "KhoanLechTienThu", "PhieuLapDat", "ChiTietLapDat",
+                                                 "BangGiaLapDat", "MayLapDat"]),
+           ("b", "trạng thái đơn, đổi trả", ["LichSuTrangThaiDon", "YeuCauDoiTra", "ChiTietDoiTra"])],
+    "G5": [("a", "nhà cung cấp, nhập kho", ["NhaCungCap", "NhaCungCapSanPham", "DonDatHangNCC", "ChiTietDonDatHangNCC", "PhieuNhap",
+                                           "ChiTietPhieuNhap", "SanPhamSerial"]),
+           ("b", "xuất kho", ["PhieuXuat", "DongPhieuXuat", "ChiTietPhieuXuat"]),
+           ("c", "bảo hành, gửi hãng", ["PhieuBaoHanh", "PhieuGuiMayLoi"]),
+           ("d", "kiểm kê, điều chỉnh", ["PhienKiemKe", "ChiTietKiemKe", "PhieuDieuChinh", "ChiTietDieuChinh"])],
+}
+
+
+def cac_so_do(g, ds, co_trung_gian):
+    """Chia gói lớn thành vài sơ đồ để ảnh không quá rộng; trả về (tên tệp con, danh sách lớp/bảng)."""
+    tg = BANG_TRUNG_GIAN.get(g, []) if co_trung_gian else []
+    if g not in TACH_SO_DO:
+        return [(g.lower(), ds + tg)]
+    kq = []
+    for hau_to, _, phan in TACH_SO_DO[g]:
+        kq.append((g.lower() + hau_to, [x for x in phan if x in ds or x in tg]))
+    return kq
+
+
 GOI_CUA = {l: g for g, (_, ds) in GOI.items() for l in ds}
 
 PHUONG_THUC = {
+    "LichSuSerial": [],
+    "PhienTuVan": [("guiTin", "nguoiGui : NguoiGuiTin, noiDung : String", "TinNhanTuVan"), ("nhanVienNhan", "nv : NhanVien", "void"),
+                   ("ketThuc", "", "void")],
+    "TinNhanTuVan": [],
+    "KhuVucGiao": [("tinhPhiGiao", "giaTriDon : long", "long")],
+    "YeuThich": [],
+    "LanDongY": [],
+    "LichSuDoiLich": [],
+    "KhoanLechTienThu": [("ghiDaXem", "quanLy : NhanVien, ghiChu : String", "void")],
+    "ChiTietLapDat": [("thanhTien", "", "long")],
+    "BangGiaLapDat": [("ngungDung", "", "void")],
+    "DongPhieuXuat": [],
+    "PhieuGuiMayLoi": [("nhanVe", "kq : KetQuaGuiHang, moi : SanPhamSerial", "void")],
+    "PhienKiemKe": [("themDong", "sp : SanPham, soHeThong : int, soThucTe : int", "ChiTietKiemKe")],
+    "ChiTietKiemKe": [("chenhLech", "", "int")],
+    "PhieuDieuChinh": [("themDong", "may : SanPhamSerial, thaoTac : ThaoTacDieuChinh", "ChiTietDieuChinh")],
+    "ChiTietDieuChinh": [],
     "TaiKhoan": [("kiemTraMatKhau", "matKhau : String", "boolean"), ("khoa", "", "void"), ("moKhoa", "", "void"),
                  ("ghiSaiMatKhau", "", "void"), ("doiMatKhau", "matKhauMoi : String", "void"), ("coVai", "maVaiTro : String", "boolean")],
     "NhanVien": [("capNhatThongTin", "hoTen : String, soDienThoai : String", "void")],
@@ -37,7 +84,8 @@ PHUONG_THUC = {
     "DiaChiGiaoHang": [("datMacDinh", "", "void")],
     "DanhMuc": [("coSanPham", "", "boolean")],
     "SanPham": [("capNhatGia", "giaMoi : long, lyDo : String, nhanVien : NhanVien", "LichSuGia"), ("moBan", "", "void"),
-                ("ngungBan", "", "void"), ("soMayTrongKho", "", "int"), ("giaSauKhuyenMai", "", "long")],
+                ("ngungBan", "", "void"), ("soMayTrongKho", "", "int"), ("giaSauKhuyenMai", "", "long"),
+                ("duoiTonToiThieu", "", "boolean")],
     "LichSuGia": [],
     "KhuyenMai": [("conHieuLuc", "ngay : LocalDate", "boolean"), ("tinhTienGiam", "tienHang : long", "long"), ("tamDung", "", "void"),
                   ("tangLuotDung", "", "void")],
@@ -48,13 +96,16 @@ PHUONG_THUC = {
     "GiaoDichThanhToan": [],
     "LichSuTrangThaiDon": [],
     "PhieuGiaoHang": [("trungLichVoi", "khac : PhieuGiaoHang", "boolean"), ("baoDaGiao", "tienThu : long", "void"),
-                      ("baoKhongThanhCong", "lyDo : String", "void"), ("xacNhanTienThu", "keToan : NhanVien", "void")],
+                      ("baoKhongThanhCong", "lyDo : String", "void"), ("xacNhanTienThu", "keToan : NhanVien", "void"),
+                      ("ghiKhaoSat", "ketQua : String, sanSangLap : boolean", "void"),
+                      ("doiLich", "ngay : LocalDate, lyDo : String, nv : NhanVien", "LichSuDoiLich")],
     "PhieuLapDat": [("tongPhi", "", "long")],
     "YeuCauDoiTra": [("trongHanDoiTra", "ngay : LocalDate", "boolean"), ("duyet", "quanLy : NhanVien", "void"),
-                     ("tuChoi", "quanLy : NhanVien, lyDo : String", "void"), ("hoanTien", "soTien : long", "void")],
-    "NhaCungCap": [("ngungHopTac", "", "void")],
+                     ("tuChoi", "quanLy : NhanVien, lyDo : String", "void"), ("nhanMay", "nhanVien : NhanVien", "void"),
+                     ("hoanTien", "soTien : long, cachHoan : String, keToan : NhanVien", "void")],
+    "NhaCungCap": [("ngungHopTac", "", "void"), ("ganSanPham", "sp : SanPham", "void")],
     "DonDatHangNCC": [("guiNhaCungCap", "quanLy : NhanVien", "void"), ("huy", "", "void")],
-    "PhieuNhap": [("themDong", "sp : SanPham, soChungTu : int, soThucNhap : int, donGia : long", "ChiTietPhieuNhap")],
+    "PhieuNhap": [("themDong", "sp : SanPham, soCT : int, soThuc : int, gia : long", "ChiTietPhieuNhap")],
     "ChiTietPhieuNhap": [("ghiSerial", "dsSerial : List<String>", "void")],
     "SanPhamSerial": [("hanBaoHanh", "", "LocalDate"), ("conBaoHanh", "ngay : LocalDate", "boolean"),
                       ("doiTrangThai", "moi : TrangThaiSerial", "void")],
@@ -136,14 +187,13 @@ def tu_dien(bang):
 def luoc_do(bang):
     out = ["# Lược đồ quan hệ\n",
            "Chuyển từ sơ đồ lớp thiết kế theo quy tắc mục 6.3: mỗi lớp thành một bảng; quan hệ 1–n đặt khoá ngoại ở phía nhiều; "
-           "quan hệ n–n tách bảng trung gian (`TaiKhoanVaiTro`, `KhuyenMaiSanPham`, `ChiTietPhieuXuat`, `ChiTietDoiTra`); "
-           "lớp kết hợp `ChiTietDonHang`, `ChiTietPhieuNhap`, `ChiTietDonDatHangNCC` thành bảng có khoá riêng hoặc khoá ghép. "
+           "quan hệ n–n tách bảng trung gian (`TaiKhoanVaiTro`, `KhuyenMaiSanPham`, `MayLapDat`, `ChiTietDoiTra`, `NhaCungCapSanPham`, "
+           "`ChiTietPhieuXuat`); lớp kết hợp thành bảng có khoá riêng (`ChiTietDonHang`, `ChiTietPhieuNhap`, `ChiTietLapDat`) hoặc khoá ghép "
+           "(`ChiTietDonDatHangNCC`, `DongPhieuXuat`, `ChiTietKiemKe`, `YeuThich`). "
            "Gạch dưới là khoá chính, `#` là khoá ngoại.\n"]
     for g, (ten_goi, ds) in GOI.items():
         out.append(f"\n## {g} · {ten_goi}\n")
-        for t in ds + [x for x in bang if x not in GOI_CUA and g == "G1" and x in ("TaiKhoanVaiTro",)] + \
-                [x for x in ("KhuyenMaiSanPham",) if g == "G2"] + [x for x in ("ChiTietPhieuXuat",) if g == "G5"] + \
-                [x for x in ("ChiTietDoiTra",) if g == "G4"]:
+        for t in ds + BANG_TRUNG_GIAN.get(g, []):
             b = bang[t]
             fkm = {f[0] for f in b["fk"]}
             cs = []
@@ -169,11 +219,10 @@ hide circle
 
 
 def csdl_puml(bang):
-    for g, (ten_goi, ds) in GOI.items():
+    for g, (ten_goi, ds_goi) in GOI.items():
+      for ten_so_do, tat_ca in cac_so_do(g, ds_goi, True):
         ngoai = set()
         dong = []
-        bo_sung = {"G1": ["TaiKhoanVaiTro"], "G2": ["KhuyenMaiSanPham"], "G4": ["ChiTietDoiTra"], "G5": ["ChiTietPhieuXuat"]}.get(g, [])
-        tat_ca = ds + bo_sung
         for t in tat_ca:
             b = bang[t]
             fkm = {f[0]: f[1] for f in b["fk"]}
@@ -198,9 +247,9 @@ def csdl_puml(bang):
             for f in b["fk"]:
                 trai = "|o" if cot_null[f[0]] else "||"
                 dong.append(f"{f[1]} {trai}--o{{ {t}")
-        text = "@startuml csdl-" + g.lower() + "\n!pragma layout smetana\n" + DAU_PUML + "skinparam defaultFontSize 14\n" + \
+        text = "@startuml csdl-" + ten_so_do + "\n!pragma layout smetana\n" + DAU_PUML + "skinparam defaultFontSize 14\n" + \
                "\n".join(dong) + "\n@enduml\n"
-        io.open(os.path.join(SD, f"csdl-{g.lower()}.puml"), "w", encoding="utf-8", newline="\n").write(text)
+        io.open(os.path.join(SD, f"csdl-{ten_so_do}.puml"), "w", encoding="utf-8", newline="\n").write(text)
 
 
 def kieu_hien(t):
@@ -215,7 +264,8 @@ def kieu_hien(t):
 
 def lop_puml(bang, thiet_ke):
     E = {ten: (ids, truong) for ten, ids, truong in stt.E}
-    for g, (ten_goi, ds) in GOI.items():
+    for g, (ten_goi, ds_goi) in GOI.items():
+      for ten_so_do, ds in cac_so_do(g, ds_goi, False):
         dong, ngoai, lien_ket = [], set(), []
         for ten in ds:
             ids, truong = E[ten]
@@ -252,16 +302,30 @@ def lop_puml(bang, thiet_ke):
         for t in sorted(ngoai):
             dong.append(f"class {t} <<{GOI_CUA.get(t)}>>")
         da = set()
+        gop = {}
+        for a, b2, ba, bb, f in lien_ket:
+            if b2 == "NhanVien" and a != "TaiKhoan":
+                gop.setdefault(a, [])
+                if f not in [x[0] for x in gop[a]]:
+                    gop[a].append((f, bb))
+        for a, ds_vai in gop.items():
+            if len(ds_vai) == 1:
+                continue
+            nhan = "\\n".join(f"{f} [{bb}]" for f, bb in ds_vai)
+            dong.append(f'NhanVien -- "*" {a} : {nhan}')
         for a, b2, ba, bb, f in lien_ket:
             if (a, b2, f) in da:
                 continue
             da.add((a, b2, f))
+            if b2 == "NhanVien" and len(gop.get(a, [])) > 1:
+                continue
             thanh_phan = (a, b2) in {("ChiTietDonHang", "DonHang"), ("ChiTietPhieuNhap", "PhieuNhap"), ("ThongSoKyThuat", "SanPham"),
-                                     ("ChiTietDonDatHangNCC", "DonDatHangNCC"), ("LichSuTrangThaiDon", "DonHang")}
+                                     ("ChiTietDonDatHangNCC", "DonDatHangNCC"), ("LichSuTrangThaiDon", "DonHang"),
+                                     ("ChiTietLapDat", "PhieuLapDat"), ("ChiTietKiemKe", "PhienKiemKe")}
             mui = "*--" if thanh_phan else "--"
             nhan = f" : {f}" if (thiet_ke or f not in (b2[0].lower() + b2[1:],)) else ""
             dong.append(f'{b2} "{bb}" {mui} "{ba}" {a}{nhan}')
-        ten_file = f"lop-{'tk' if thiet_ke else 'pt'}-{g.lower()}"
+        ten_file = f"lop-{'tk' if thiet_ke else 'pt'}-{ten_so_do}"
         text = f"@startuml {ten_file}\n!pragma layout smetana\n" + DAU_PUML + \
                "\n".join(dong) + "\n@enduml\n"
         io.open(os.path.join(SD, ten_file + ".puml"), "w", encoding="utf-8", newline="\n").write(text)
@@ -292,7 +356,7 @@ def lop_tong(bang):
                     dong.append(f'{dich} "1" -- "0..1" {ten}')
                 else:
                     dong.append(f'{dich} "1" -- "*" {ten}')
-    text = "@startuml lop-tong-hop\n!pragma layout smetana\n" + DAU_PUML + "skinparam defaultFontSize 14\nhide members\n" + \
+    text = "@startuml lop-tong-hop\n!pragma layout smetana\n" + DAU_PUML + "skinparam defaultFontSize 14\nhide members\nleft to right direction\n" + \
            "\n".join(dong) + "\n@enduml\n"
     io.open(os.path.join(SD, "lop-tong-hop.puml"), "w", encoding="utf-8", newline="\n").write(text)
 
@@ -325,6 +389,22 @@ Y_NGHIA_LOP = {
     "SanPhamSerial": "Một chiếc máy cụ thể theo số serial; vòng đời từ nhập kho tới bán, bảo hành, trả về.",
     "PhieuXuat": "Phiếu xuất kho cho một đơn, ghi đúng những chiếc máy đã xuất.",
     "PhieuBaoHanh": "Phiếu tiếp nhận bảo hành một chiếc máy, theo dõi gửi hãng và trả khách.",
+    "LichSuSerial": "Mỗi lần một chiếc máy đổi trạng thái (ghi ở `SerialBUS.doiTrangThai`), nguồn của báo cáo nhập – xuất – tồn (UC-HT-05).",
+    "PhienTuVan": "Một cuộc nhắn tin tư vấn của một khách (khách hàng theo tài khoản, khách vãng lai theo mã ở cookie) (UC-MH-09, UC-HT-08).",
+    "TinNhanTuVan": "Một tin trong phiên tư vấn: của khách, nhân viên, trợ lý tự động hoặc thông báo hệ thống.",
+    "KhuVucGiao": "Khu vực giao hàng và phí giao, mức miễn phí của khu vực; quản lý sửa ở UC-DH-07, dùng khi đặt hàng (UC-MH-04).",
+    "YeuThich": "Một mẫu máy trong danh sách yêu thích của khách hàng (UC-MH-10).",
+    "LanDongY": "Một lần khách đồng ý điều khoản, điều kiện giao dịch, xử lý dữ liệu hoặc nhận tin (UC-MH-01, UC-MH-04).",
+    "LichSuDoiLich": "Mỗi lần đổi lịch một phiếu giao: lịch cũ, người phụ trách cũ, người đổi, lý do (UC-DH-02).",
+    "KhoanLechTienThu": "Khoản chênh giữa tiền phải thu và tiền kế toán nhận, chờ quản lý xem và xử lý (UC-DH-04).",
+    "ChiTietLapDat": "Một dòng công lắp hoặc vật tư trong biên bản lắp đặt, giữ đơn giá lúc lập (UC-DH-05).",
+    "BangGiaLapDat": "Bảng giá công lắp và vật tư do quản lý cửa hàng duy trì (UC-DH-08).",
+    "DongPhieuXuat": "Một dòng mẫu máy trên phiếu xuất: số lượng yêu cầu và thực xuất theo mẫu 02-VT.",
+    "PhieuGuiMayLoi": "Một lần gửi máy lỗi cho trung tâm bảo hành hãng hoặc đổi với nhà cung cấp và kết quả nhận về (UC-KB-08).",
+    "PhienKiemKe": "Một lần kiểm kê kho được lưu lại (UC-KB-05).",
+    "ChiTietKiemKe": "Số hệ thống và số thực tế của một mẫu máy trong phiên kiểm kê.",
+    "PhieuDieuChinh": "Phiếu điều chỉnh phiếu nhập (thêm, bỏ serial) hoặc biên bản hao hụt sau kiểm kê.",
+    "ChiTietDieuChinh": "Một serial được thêm hoặc bỏ trong phiếu điều chỉnh.",
 }
 
 

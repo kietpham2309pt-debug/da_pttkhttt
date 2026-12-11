@@ -25,6 +25,8 @@ rectangle "Phân hệ G4 · Xử lý đơn, giao hàng, lắp đặt, đổi tr�
   usecase "Duyệt, xác nhận\nđơn hàng" as DH1
   usecase "Xử lý đổi trả,\nhoàn tiền" as DH6
   usecase "Phân công giao hàng,\nlắp đặt" as DH2
+  usecase "Quản lý phí giao\ntheo khu vực" as DH7
+  usecase "Quản lý bảng giá\nlắp đặt" as DH8
   usecase "Xác nhận tiền\nthu khi giao" as DH4
 }
 
@@ -35,6 +37,9 @@ NVBH -- DH1
 NVBH -- DH6
 QL -- DH6
 QL -- DH2
+QL -- DH7
+QL -- DH8
+QL -- DH4
 KT -- DH6
 KT -- DH4
 @enduml

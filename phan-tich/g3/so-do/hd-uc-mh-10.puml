@@ -1,0 +1,43 @@
+@startuml hd-uc-mh-10
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam wrapWidth 190
+
+|Khách hàng|
+start
+if () then ([xem danh sách])
+  :Bấm "Sản phẩm yêu thích" ở trang Tài khoản;
+  |Hệ thống|
+  :Hiện thẻ các mẫu máy đã lưu, mới nhất trước: giá sau khuyến mãi, sao, tình trạng còn hàng;
+  |Khách hàng|
+  :Bấm trái tim đã tô để bỏ mẫu máy, hoặc bấm thẻ để mở trang chi tiết (UC-SP-06);
+  stop
+else ([lưu từ thẻ, trang chi tiết])
+endif
+:Bấm trái tim của một mẫu máy;
+|Hệ thống|
+if () then ([chưa đăng nhập])
+  :Chuyển sang trang đăng nhập kèm lời nhắn; đăng nhập xong quay lại trang đang xem;
+  stop
+else ([đã đăng nhập])
+endif
+if () then ([không hợp lệ])
+  :Tài khoản nhân viên, mẫu máy không có hoặc chưa mở bán: báo lỗi, không đổi gì;
+  stop
+else ([hợp lệ])
+endif
+if () then ([đã có trong danh sách])
+  :Bỏ khỏi danh sách, báo "Đã bỏ…";
+else ([chưa có])
+  if () then ([đủ 100 mẫu máy])
+    :Báo bỏ bớt rồi thêm lại;
+  else ([còn chỗ])
+    :Thêm kèm ngày giờ, báo "Đã thêm…";
+  endif
+endif
+:Quay lại đúng trang khách đang xem;
+stop
+@enduml

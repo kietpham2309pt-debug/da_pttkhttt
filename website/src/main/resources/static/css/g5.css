@@ -22,8 +22,6 @@
     .qt-ben,.duong-dan,.chan,.dau,header,.hang-nut,.khong-in{display:none !important}
     .qt{display:block}
 }
-.phan-trang-g5{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between; margin-top:14px}
-.phan-trang-g5 .trang{margin-top:0}
 .kq-serial{margin-top:6px; font-size:12.5px; line-height:1.45}
 .kq-serial__dem{color:var(--chu-mo)}
 .kq-serial__dem--lech{color:var(--dong)}

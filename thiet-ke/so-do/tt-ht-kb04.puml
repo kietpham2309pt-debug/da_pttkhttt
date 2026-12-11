@@ -30,8 +30,8 @@ CTL --> TR -- : 9: "phieu-xuat-lap"\n(báo nếu thiếu máy)
 TK -> TR : 10: Quét, chọn\nserial; bấm Lưu
 TR -> CTL ++ : 11: luu(loai, ma, p)
 CTL -> BUS ++ : 12: luu(loai, ma,\nserialChon, nv)
-BUS -> BUS : 13: taoPhieu(loai,\nma), duMay()
-BUS -> SED ++ : 14: dayDuNhieu\n(chon)
+BUS -> BUS : 13: khoá đơn;\ntaoPhieu(loai,\nma), duMay()
+BUS -> SED ++ : 14: khoaNhieu\n(chon)
 SED --> BUS -- : 15: các chiếc máy
 alt thiếu máy, serial trùng, sai mẫu,\nkhông TRONG_KHO, giữ cho đơn\nkhác hoặc số serial khác yêu cầu
   BUS --> CTL : 16: LoiNghiepVu\n("Serial … không\nxuất được: …")
@@ -40,11 +40,11 @@ else hợp lệ
   loop mỗi serial đã chọn
     BUS -> BUS : 18: serialBUS.\ndoiTrangThai\n(s, DA_XUAT)
   end
-  BUS -> PXD ++ : 19: save(p)
+  BUS -> PXD ++ : 19: save(p) [kèm\nDongPhieuXuat:\nyêu cầu, thực xuất]
   deactivate PXD
   BUS -> BUS : 20: donHangBUS.\ndoiTrangThai(don,\nDANG_GIAO, nv, …)
   BUS --> CTL : 21: maPhieu
-  CTL --> TR : 22: redirect /phieu-\nxuat/{ma}, "Phiếu\nđã khoá"
+  CTL --> TR : 22: redirect /phieu-\nxuat/{ma}; nút In\n02-VT
 end
 deactivate BUS
 deactivate CTL

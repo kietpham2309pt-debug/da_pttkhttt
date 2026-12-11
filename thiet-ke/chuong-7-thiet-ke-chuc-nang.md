@@ -1,6 +1,6 @@
 # Chương 7. Thiết kế chức năng hệ thống
 
-Bản 1.0 (14/11/2026) · nhóm 4 · đối chiếu với mã nguồn website ở `website/` (Spring Boot 3, Thymeleaf, Spring Data JPA, MySQL 8)
+Bản 1.1 (30/11/2026, cập nhật theo website sau đợt hoàn thiện; bản 1.0 ngày 14/11/2026) · nhóm 4 · đối chiếu với mã nguồn website ở `website/` (Spring Boot 3, Thymeleaf, Spring Data JPA, MySQL 8)
 
 Chương này hiện thực hoá 10 use case ★ của danh mục chung (`phan-tich/chung/danh-muc-use-case.md`) trên kiến trúc 3 tầng.
 Mọi tên lớp, phương thức, URL trong chương lấy đúng từ mã nguồn; tham số dài được rút gọn bằng dấu `…`.
@@ -19,13 +19,15 @@ chỉ viết một lần ở `DonHangBUS` và được dùng lại ở mọi mà
 
 | Tầng | Package / thư mục | Nội dung | Stereotype trên sơ đồ |
 |---|---|---|---|
-| Giao diện: trang | `resources/templates/khach/`, `templates/quan-tri/g1…g5/`, `templates/dang-nhap.html`, `doi-mat-khau.html`, `thong-diep.html` | 61 trang Thymeleaf; khung chung ở `templates/layout/khung.html`, `layout/quan-tri.html` | `«boundary»` |
-| Giao diện: điều khiển trang | `java/…/web/` (`ChungController`), `web/khach/` (8 controller), `web/quantri/g1…g5/` (17 controller) | Nhận yêu cầu HTTP, đọc tham số, gọi BUS, chọn trang trả về | `«boundary»` |
-| Nghiệp vụ | `java/…/nghiepvu/` (`DonHangBUS`, `SerialBUS`, `TaiKhoanBUS`, `XuLyDangNhap`, `GioHang`), `nghiepvu/khach/`, `nghiepvu/g1`, `g2`, `g4`, `g5` | Lớp `…BUS` giữ quy tắc nghiệp vụ; lỗi nghiệp vụ ném `LoiNghiepVu` để controller hiện lên trang | `«control»` |
-| Bảo mật | `java/…/cauhinh/BaoMat.java`, `web/quantri/g1/ChanTaiKhoanBiKhoa.java` | Cấu hình Spring Security: trang đăng nhập, phân quyền URL theo vai, băm mật khẩu BCrypt | `«control»` |
-| Truy cập dữ liệu | `java/…/khodulieu/` (27 interface `…DAO`), `khodulieu/g12`, `g4`, `g5`, `khach` (32 interface `…TruyVan…`) | Interface kế thừa `JpaRepository` của Spring Data JPA; câu truy vấn viết bằng JPQL trong `@Query` | `«DAO»` |
-| Thực thể | `java/…/thucthe/` | 27 lớp `@Entity` ứng với 27 lớp thiết kế ở chương 6, 17 kiểu liệt kê trạng thái | `«entity»` |
-| Cơ sở dữ liệu | `resources/db/schema.sql`, `resources/db/data.sql` | 31 bảng MySQL, dữ liệu mẫu | |
+| Giao diện: trang | `resources/templates/khach/`, `templates/quan-tri/g1…g5/`, `templates/dang-nhap.html`, `quen-mat-khau.html`, `dat-lai-mat-khau.html`, `doi-mat-khau.html`, `thong-diep.html` | 76 trang Thymeleaf (kể cả 5 trang in A4); 7 mảnh và khuôn dùng chung ở `templates/layout/` (`khung.html`, `quan-tri.html`, `phan-trang.html`, `tu-van.html`), `khach/manh.html`, `mau-khach.html`, `quan-tri/mau.html`; mã JavaScript ở `resources/static/js/` | `«boundary»` |
+| Giao diện: điều khiển trang | `java/…/web/` (`ChungController`, `QuenMatKhauController`, `TuVanKhachController`), `web/khach/` (9 controller), `web/quantri/g1…g5/` (20 controller) | Nhận yêu cầu HTTP, đọc tham số, gọi BUS, chọn trang trả về | `«boundary»` |
+| Giao diện: kênh thời gian thực | `java/…/web/tuvan/` (`XuLyTuVanKhach`, `XuLyTuVanNhanVien`, `BatTayTuVan`, `KenhTuVan`), `cauhinh/CauHinhTuVan.java` | WebSocket `/ws/tu-van` (khách), `/ws/tu-van-nhan-vien` (nhân viên) cho nhắn tin tư vấn | `«boundary»` |
+| Nghiệp vụ | `java/…/nghiepvu/` (`DonHangBUS`, `SerialBUS`, `TaiKhoanBUS`, `XuLyDangNhap`, `GioHang`, `KetQuaPhanTrang`), `nghiepvu/khach/`, `nghiepvu/g1`, `g2`, `g4`, `g5` | Lớp `…BUS` giữ quy tắc nghiệp vụ; lỗi nghiệp vụ ném `LoiNghiepVu` để controller hiện lên trang | `«control»` |
+| Tác vụ định kỳ | `nghiepvu/khach/TuHuyDonQuaHan.java` (`@Scheduled`), `cauhinh/LichChayTuDong.java` (`@EnableScheduling`) | Mỗi 10 phút tự huỷ đơn thanh toán trực tuyến quá hạn (UC-MH-12, tác nhân Thời gian) | `«control»` |
+| Bảo mật | `java/…/cauhinh/BaoMat.java`, `web/quantri/g1/ChanTaiKhoanBiKhoa.java`, `nghiepvu/g1/PhienDangNhapBUS.java` | Cấu hình Spring Security: trang đăng nhập, ghi nhớ đăng nhập, phân quyền URL theo vai, băm mật khẩu BCrypt, sổ phiên để huỷ phiên khi khoá, đổi mật khẩu | `«control»` |
+| Truy cập dữ liệu | `java/…/khodulieu/` (43 interface `…DAO`), `khodulieu/g12`, `g4`, `g5`, `khach` (42 interface `…TruyVan…` và DAO riêng của phân hệ) | Interface kế thừa `JpaRepository` của Spring Data JPA; câu truy vấn viết bằng JPQL trong `@Query`; chỗ chống ghi đè dùng khoá bi quan (`PESSIMISTIC_WRITE`) | `«DAO»` |
+| Thực thể | `java/…/thucthe/` | 43 lớp `@Entity` ứng với 43 lớp thiết kế ở chương 6, 27 kiểu liệt kê trạng thái, phân loại | `«entity»` |
+| Cơ sở dữ liệu | `resources/db/schema.sql`, `resources/db/data.sql` | 49 bảng MySQL (43 lớp + 6 bảng trung gian), dữ liệu mẫu | |
 
 (`…` là `vn/edu/huit/pttk/diengiadung`.)
 
@@ -34,7 +36,20 @@ chỉ viết một lần ở `DonHangBUS` và được dùng lại ở mọi mà
 nên CSDL chỉ lưu mật khẩu đã băm. Kết quả đăng nhập được chuyển cho `XuLyDangNhap` để đếm số lần sai, khoá 15 phút, bắt đổi mật khẩu lần đầu.
 Phân quyền làm theo URL: ví dụ `/quan-tri/bao-cao/**` chỉ cho vai `QUAN_LY`, `KE_TOAN`; `/quan-tri/kho/**` cho `THU_KHO`, `QUAN_LY`.
 Những chỗ cần phân quyền mịn hơn (chỉ Quản lý cửa hàng được đặt giá, chỉ Thủ kho lập phiếu nhập) controller kiểm thêm bằng `TaiKhoanBUS.coVai()` hoặc `QuyenG5.batBuoc()`.
-Bộ lọc `ChanTaiKhoanBiKhoa` chạy ở mỗi yêu cầu: tài khoản bị quản trị khoá giữa chừng thì phiên đang mở bị huỷ ngay.
+Bộ lọc `ChanTaiKhoanBiKhoa` chạy ở mỗi yêu cầu: tài khoản bị quản trị khoá giữa chừng thì phiên đang mở bị huỷ ngay; vai trong CSDL khác vai trong phiên
+(vừa được phân quyền lại) thì nạp lại quyền mà không bắt đăng nhập lại. Mọi phiên đăng nhập được ghi vào sổ phiên `SessionRegistry`; `PhienDangNhapBUS`
+dùng sổ này để kết thúc mọi phiên của một tài khoản khi bị khoá, được đặt lại mật khẩu, tự đặt lại mật khẩu (UC-HT-07), hoặc kết thúc các phiên khác khi đổi mật khẩu.
+Ô "Ghi nhớ đăng nhập" dùng cơ chế remember-me của Spring Security (cookie `ghi-nho-dang-nhap` 14 ngày, ký kèm mật khẩu đã băm nên đổi mật khẩu là cookie cũ mất hiệu lực).
+
+**Nhắn tin tư vấn thời gian thực.** Khung chat nổi ở mọi trang khách (`layout/tu-van.html`, `static/js/tu-van.js`) và trang `/quan-tri/tin-nhan` của nhân viên
+(`static/js/tu-van-nhan-vien.js`) nói chuyện với máy chủ qua WebSocket do `CauHinhTuVan` đăng ký. `BatTayTuVan` kiểm lúc bắt tay: kênh nhân viên chỉ cho vai
+`NV_BAN_HANG`, `QUAN_LY`; kênh khách xác định phiên trò chuyện ở máy chủ (khách hàng theo tài khoản, khách vãng lai theo cookie `ma-tu-van` httpOnly, phiên tạo bằng
+POST `/tu-van/phien` có CSRF). `KenhTuVan` giữ danh sách kết nối đang mở để đẩy tin tới đúng khách và mọi nhân viên; tin vẫn lưu ở bảng `PhienTuVan`, `TinNhanTuVan`
+qua `TuVanBUS` nên mất kết nối không mất tin. `TraLoiTuDong` trả lời các câu hỏi thường gặp và tra đơn theo mã đơn kèm số điện thoại.
+
+**Tác vụ định kỳ.** `LichChayTuDong` bật `@EnableScheduling`; `TuHuyDonQuaHan.chay()` (`@Scheduled`, mặc định 10 phút một lần) tìm đơn thanh toán trực tuyến
+còn Chờ xác nhận, chưa trả, đặt quá `cuahang.tu-huy.sau-gio` (mặc định 24) giờ rồi gọi `DonHangKhachBUS.tuHuyQuaHan()` huỷ từng đơn trong giao dịch riêng.
+Trên sơ đồ use case, người kích hoạt việc này là tác nhân hệ thống **Thời gian** (UC-MH-12).
 
 **Phiên làm việc (giỏ hàng).** Giỏ hàng không lưu CSDL (đã chốt ở chương 5). Hai lớp `GioHang` và `PhienKhach` mang chú thích `@SessionScope`:
 mỗi phiên trình duyệt có một đối tượng riêng. `GioHang` giữ mã mẫu máy, số lượng, có lắp đặt hay không; `PhienKhach` giữ bản nháp phiếu đặt hàng,
@@ -68,7 +83,9 @@ Thông điệp có dạng `đối_tượng.phương_thức()` trên một mũi t
 
 Quy tắc nghiệp vụ nằm ở: `TaiKhoanBUS.loadUserByUsername()` (tài khoản `DA_KHOA` thì `disabled`, `khoaDenLuc` còn hiệu lực thì `accountLocked`, vai trò thành quyền `ROLE_…`);
 `XuLyDangNhap.onAuthenticationFailure()` (sai liên tiếp `SO_LAN_SAI_TOI_DA = 5` lần thì đặt `khoaDenLuc` sau `PHUT_KHOA = 15` phút, báo chung "Tên đăng nhập hoặc mật khẩu không đúng");
-`XuLyDangNhap.onAuthenticationSuccess()` (đặt lại bộ đếm, `phaiDoiMatKhau` thì chuyển `/doi-mat-khau?lanDau`, khách về `/`, nhân viên về `/quan-tri`).
+`XuLyDangNhap.onAuthenticationSuccess()` (đặt lại bộ đếm, `phaiDoiMatKhau` thì chuyển `/doi-mat-khau?lanDau`, có tham số `tiep` an toàn thì về trang đang xem dở, khách về `/`, nhân viên về `/quan-tri`);
+`BaoMat.chuoiLoc()` bật remember-me với ô `ghiNho` (cookie `COOKIE_GHI_NHO` sống `NGAY_GHI_NHO = 14` ngày, luồng ghi nhớ ở bước 4); `XuLyDangNhap.onExpiredSessionDetected()`
+đưa phiên bị kết thúc từ nơi khác về `/dang-nhap?daKhoa` hoặc `?hetPhien` (luồng 4b). Liên kết "Quên mật khẩu?" mở UC-HT-07 (`QuenMatKhauController`, mục hiện thực hoá G1).
 
 ### 7.2.2 UC-HT-04 Xem báo cáo doanh thu
 
@@ -100,7 +117,7 @@ Nhân viên bán hàng thêm, sửa mẫu máy cùng danh sách thông số trê
 
 Quy tắc nghiệp vụ nằm ở `QuanTriSanPhamBUS.luu()`: ô bắt buộc (tên, model, danh mục, thương hiệu, bảo hành 0–120 tháng), model không trùng
 (`findFirstByModelIgnoreCase`, trùng thì trả mã mẫu máy đã có để mở sửa), thông số có đơn vị `(W)`, `(lít)`, `(mm)`, `(dB)` phải là số,
-bếp kiểu lắp âm phải có kích thước khoét đá; mẫu máy mới luôn ở `CHUA_MO_BAN`, ô giá chỉ xem. Ngừng bán, mở bán ở `ngungBan()`, `moBan()`
+bếp kiểu lắp âm phải có kích thước khoét đá, nhãn năng lượng (`nhanNangLuong`, không bắt buộc) tối đa 60 ký tự; mẫu máy mới luôn ở `CHUA_MO_BAN`, ô giá chỉ xem. Ngừng bán, mở bán ở `ngungBan()`, `moBan()`
 (mở bán bắt buộc đã có giá); đặt giá ở `capNhatGia()` (UC-SP-03) ghi `LichSuGia`.
 
 ### 7.2.4 UC-SP-05 Tìm kiếm, lọc sản phẩm
@@ -115,10 +132,12 @@ bếp kiểu lắp âm phải có kích thước khoét đá; mẫu máy mới l
 
 *Hình 7.9: Sơ đồ tuần tự hệ thống UC-SP-05 Tìm kiếm, lọc sản phẩm*
 
-Quy tắc nghiệp vụ nằm ở: `LocSanPham.chuanHoa()` (giá "từ" lớn hơn giá "đến" thì đổi chỗ, luồng 5b; cách sắp xếp lạ thì về "mới nhất");
-`SanPhamKhachBUS.timKiem()` (chỉ mẫu máy `DANG_BAN` đã có giá, tên hoặc model chứa từ khoá, 12 mẫu mỗi trang, trang vượt quá thì lùi về trang cuối);
+Quy tắc nghiệp vụ nằm ở: `LocSanPham.chuanHoa()` (giá "từ" lớn hơn giá "đến" thì đổi chỗ, luồng 5b; cách sắp xếp lạ thì về "mới nhất"; chưa chọn danh mục thì bỏ điều kiện thông số `ts`, luồng 5c);
+`SanPhamKhachBUS.timKiem()` (chỉ mẫu máy `DANG_BAN` đã có giá, tên hoặc model chứa từ khoá, 12 mẫu mỗi trang, trang vượt quá thì lùi về trang cuối;
+`LocSanPham.thongSoTheoTen()` gom giá trị đã chọn theo tên thông số, mỗi tên thành một truy vấn con `exists` trên `ThongSoKyThuat` với `giaTri in (…)`, nên cùng thông số là HOẶC, khác thông số là VÀ);
+`SanPhamKhachBUS.boLocThongSo()` (từ `thongSoCuaDanhMuc()` chỉ giữ thông số có 2–`SO_GIA_TRI_LOC_TOI_DA = 6` giá trị, mỗi giá trị không quá 30 ký tự, có giá trị chung của ít nhất 2 mẫu máy);
 `GiaBUS.dongThe()` (giá sau khuyến mãi theo chương trình `GIAM_THEO_SAN_PHAM` đang chạy, chọn mức giảm tốt nhất; tồn khả dụng = số chiếc `TRONG_KHO`
-trừ số đang giữ cho đơn chờ, đã xác nhận chưa xuất kho, bằng 0 thì hiện "Tạm hết hàng").
+trừ số đang giữ cho đơn chờ, đã xác nhận chưa xuất kho, bằng 0 thì hiện "Tạm hết hàng"; điểm sao trung bình và số đánh giá lấy một lần cho cả trang bằng `KhachHangTruyVanKhach.tongSao()`).
 
 ### 7.2.5 UC-MH-04 Đặt hàng
 
@@ -132,11 +151,14 @@ trừ số đang giữ cho đơn chờ, đã xác nhận chưa xuất kho, bằn
 
 *Hình 7.11: Sơ đồ tuần tự hệ thống UC-MH-04 Đặt hàng*
 
-Quy tắc nghiệp vụ nằm ở: `PhieuDatHang.kiemTra()` (ô bắt buộc, số điện thoại 10 chữ số bắt đầu bằng 0, email đúng dạng); `DatHangBUS.tinh()` cùng `GiaBUS`
-(giá sau khuyến mãi, `kiemMaGiamGia()` cho UC-MH-08 – mỗi đơn một mã, mã mới thay mã cũ; `phiLapDat()` miễn phí khi đơn trên 5 triệu, dưới thì 250 000 đ, chỉ đơn nội thành;
-`tienCoc()` 10 % khi tổng trên 10 triệu); `DatHangBUS.datHang()` (bắt buộc hai ô đồng ý, kiểm lại tồn kho và so tổng tiền với `tongDaXem` khách đã xem – khác thì báo luồng 6b,
-lưu giá lúc đặt vào `ChiTietDonHang`, trạng thái `CHO_XAC_NHAN`, `CHUA_THANH_TOAN`, tăng lượt dùng mã giảm giá, lưu địa chỉ khi khách chọn, làm trống giỏ);
-`DonHangBUS.ghiTaoMoi()` ghi dòng `LichSuTrangThaiDon` đầu tiên; `PhienKhach.dungMaLuotDat()` chống tạo hai đơn khi bấm hai lần. Cả `datHang()` chạy trong một giao dịch (`@Transactional`) nên lỗi thì không có đơn dở dang.
+Quy tắc nghiệp vụ nằm ở: `PhieuDatHang.kiemTra()` (họ tên 2–60 ký tự, số điện thoại 10 chữ số bắt đầu bằng 0, email đúng dạng, tỉnh thành và quận huyện tối đa 60 ký tự, địa chỉ cụ thể tối đa 160 ký tự, bắt buộc chọn khu vực giao);
+`DatHangBUS.tinh(gio, maKhuVuc, maGiamGia)` cùng `GiaBUS` và `BangTinh` (giá sau khuyến mãi; khu vực đọc từ `KhuVucGiaoDAO`, `BangTinh.getPhiGiao()` lấy `phiGiao` của khu vực, miễn khi giá trị đơn sau giảm đạt `mienPhiTu`;
+`kiemMaGiamGia()` cho UC-MH-08 – mỗi đơn chỉ một khuyến mãi giảm giá, mã hoặc khuyến mãi theo mẫu máy, chọn bên giảm nhiều hơn; `phiLapDat()` miễn phí khi đơn trên 5 triệu, dưới thì 250 000 đ, chỉ khu vực nội thành; `tienCoc()` 10 % khi tổng trên 10 triệu);
+`DatHangBUS.datHang()` chạy `@Transactional(isolation = READ_COMMITTED)`: bắt buộc hai ô đồng ý; khoá bi quan các dòng `SanPham` trong giỏ theo mã tăng dần (`SanPhamTruyVanKhach.khoaTheoThuTu()`, thứ tự cố định để hai giao dịch không khoá chéo nhau)
+và khoá dòng mã giảm giá nếu mã có giới hạn lượt (`em.refresh(km, PESSIMISTIC_WRITE)`), rồi mới tính lại tồn khả dụng, mã, phí và so tổng tiền với `tongDaXem` – khác thì báo luồng 6b;
+lưu giá lúc đặt vào `ChiTietDonHang`, phí giao, phí lắp, trạng thái `CHO_XAC_NHAN`, `CHUA_THANH_TOAN`, tăng lượt dùng mã (`congLuot()`), ghi `LanDongY` cho từng mục đích (Điều kiện giao dịch, Xử lý dữ liệu, Nhận tin khuyến mãi nếu tích) gắn đơn và khách,
+lưu địa chỉ (kèm quận huyện, tỉnh thành, khu vực) khi khách chọn, làm trống giỏ; `DonHangBUS.ghiTaoMoi()` ghi dòng `LichSuTrangThaiDon` đầu tiên; `PhienKhach.dungMaLuotDat()` chống tạo hai đơn khi bấm hai lần.
+Cả `datHang()` là một giao dịch nên lỗi thì không có đơn dở dang; trang `hoan-tat.html` hiện hạn thanh toán do `TuHuyDonQuaHan.hanThanhToan()` tính (UC-MH-12).
 
 ### 7.2.6 UC-MH-05 Thanh toán trực tuyến (cổng mô phỏng)
 
@@ -152,12 +174,12 @@ Trang `thanh-toan.html` vừa là trang chọn cách trả vừa đóng vai tran
 
 Quy tắc nghiệp vụ nằm ở `DonHangKhachBUS`: `coTheThanhToan()` (đơn đang `CHO_XAC_NHAN` hoặc `DA_XAC_NHAN`, còn nợ, chưa trả đủ, chọn cổng thanh toán hoặc đang chờ cọc – sai thì "Đơn không cần thanh toán", luồng 1a);
 `soTienPhaiTra()` (tiền cọc còn thiếu hoặc toàn bộ phần còn lại khi khách chọn trả hết, luồng 1b); `ghiKetQuaThanhToan()` (mã giao dịch cổng đã ghi thì bỏ qua – chống ghi trùng;
-ghi `GiaoDichThanhToan` loại `COC` hoặc `THANH_TOAN`, thành công thì đơn sang `DA_DAT_COC` hoặc `DA_THANH_TOAN`); `doiSangTienMat()` (đơn không thuộc diện cọc được đổi sang trả khi nhận, luồng 3a).
+khoá bi quan dòng đơn bằng `khoaDon()` rồi mới kiểm lại `coTheThanhToan()`, nên đơn vừa bị khách huỷ, nhân viên huỷ hoặc hệ thống tự huỷ (UC-MH-12) không bị ghi tiền – luồng 4b; ghi `GiaoDichThanhToan` loại `COC` hoặc `THANH_TOAN`, thành công thì đơn sang `DA_DAT_COC` hoặc `DA_THANH_TOAN`); `doiSangTienMat()` (đơn không thuộc diện cọc được đổi sang trả khi nhận, luồng 3a).
 Phần xác minh kết quả cổng (mã có trong phiên, đúng đơn, chưa quá 15 phút – luồng 3b, 4a) nằm ở `ThanhToanController.ketQuaCong()` cùng `PhienKhach.layYeuCau()`.
 
 ### 7.2.7 UC-DH-01 Duyệt, xác nhận đơn hàng
 
-Nhân viên bán hàng mở đơn chờ, gọi khách rồi bấm "Xác nhận đơn"; mọi lần đổi trạng thái đơn đều đi qua `DonHangBUS.doiTrangThai()`.
+Nhân viên bán hàng mở đơn chờ (danh sách chia trang), gọi khách rồi bấm "Xác nhận đơn"; mọi thao tác ghi đều khoá dòng đơn trước, mọi lần đổi trạng thái đơn đều đi qua `DonHangBUS.doiTrangThai()`; từ trang chi tiết in được hoá đơn A4.
 
 ![Sơ đồ lớp hiện thực hoá UC-DH-01](so-do/lht-dh01.png)
 
@@ -167,14 +189,16 @@ Nhân viên bán hàng mở đơn chờ, gọi khách rồi bấm "Xác nhận �
 
 *Hình 7.15: Sơ đồ tuần tự hệ thống UC-DH-01 Duyệt, xác nhận đơn hàng*
 
-Quy tắc nghiệp vụ nằm ở `DonHangQuanTriBUS`: `danhSach()` tính số phút chờ và tô đơn chờ quá `PHUT_GOI_TOI_DA = 30` phút; `xacNhan()` kiểm đơn vẫn ở trạng thái lúc mở
+Quy tắc nghiệp vụ nằm ở `DonHangQuanTriBUS`: `danhSach()` lấy một trang đơn qua `DonHangTruyVanG4.timDonTheoTrang()` (lọc trạng thái, mã đơn hoặc số điện thoại; `PhanTrang.CO_TRANG_MAC_DINH = 15` đơn một trang, trang quá cuối thì lùi về trang cuối), tính số phút chờ và tô đơn chờ quá `PHUT_GOI_TOI_DA = 30` phút;
+`xacNhan()`, `goiLaiSau()`, `huy()` đều gọi `DonHangBUS.khoa()` (khoá bi quan dòng đơn) rồi mới đọc lại đơn, nên hai người bấm cùng lúc thì người sau thấy trạng thái mới; `xacNhan()` kiểm đơn vẫn ở trạng thái lúc mở
 (`trangThaiLucMo`, luồng 4b), mỗi mẫu máy còn đủ chiếc `TRONG_KHO` sau khi trừ số đang giữ cho đơn đã xác nhận khác (luồng 4a), ghi `nhanVienDuyet`;
-`goiLaiSau()` đếm số lần gọi (luồng 3a, tối đa `SO_LAN_GOI_TOI_DA = 3`); `huy()` bắt buộc lý do trong danh sách, không huỷ đơn đã có phiếu xuất, ghi giao dịch hoàn cọc (luồng 1b, 3b).
+`goiLaiSau()` đếm số lần gọi (luồng 3a, tối đa `SO_LAN_GOI_TOI_DA = 3`); `huy()` bắt buộc lý do trong danh sách, không huỷ đơn đã có phiếu xuất, ghi giao dịch hoàn đủ số đã nhận, chuyển phiếu giao Đã phân công sang Không thành công, trả lại lượt mã giảm giá (luồng 1b, 3b).
+`hoaDon()` gom serial đã xuất theo từng dòng hàng (máy đã trả lại ghi rõ), cộng số đã trả, đã hoàn, còn phải thu cho trang `hoa-don-in.html` (luồng 2a).
 Bảng chuyển trạng thái (Chờ xác nhận → Đã xác nhận hoặc Đã huỷ…) nằm ở `DonHangBUS.duocDoi()`; `doiTrangThai()` lưu đơn và ghi `LichSuTrangThaiDon` kèm nhân viên, thời điểm.
 
 ### 7.2.8 UC-DH-06 Xử lý đổi trả, hoàn tiền
 
-Một yêu cầu đổi trả đi qua ba vai: nhân viên bán hàng lập, quản lý cửa hàng duyệt, kế toán ghi hoàn tiền; sơ đồ tuần tự chia ba đoạn tương ứng.
+Một yêu cầu đổi trả đi qua ba vai: nhân viên bán hàng lập và nhận lại máy, quản lý cửa hàng duyệt, kế toán ghi hoàn tiền; sơ đồ tuần tự chia bốn đoạn: tiếp nhận, duyệt, nhận máy, hoàn tiền.
 
 ![Sơ đồ lớp hiện thực hoá UC-DH-06](so-do/lht-dh06.png)
 
@@ -186,13 +210,15 @@ Một yêu cầu đổi trả đi qua ba vai: nhân viên bán hàng lập, qu�
 
 Quy tắc nghiệp vụ nằm ở `DoiTraBUS`: `donDeTao()` (chỉ đơn `HOAN_THANH`); `tao()` (serial phải thuộc đơn và đang `DA_BAN` – luồng 2a; đã có yêu cầu chờ duyệt thì mở yêu cầu đó – luồng 2b);
 `doiChieu()` (đổi ý: trong `HAN_DOI_Y = 7` ngày, còn seal, chưa lắp; lỗi nhà sản xuất: trong `HAN_LOI_NHA_SAN_XUAT = 30` ngày, quá hạn thì gợi ý bảo hành; không đúng mô tả: luôn nhận);
-`phiGoiY()` (đổi ý mà trả hàng thì gợi ý khấu trừ 10 %); `duyet()` (yêu cầu ngoại lệ phải có ý kiến chủ cửa hàng, phí khấu trừ không vượt giá máy, chiếc máy sang `TRA_VE_KHO` qua `SerialBUS.doiTrangThai()`);
-`tuChoi()` (bắt buộc lý do, không được từ chối lý do "không đúng mô tả" – luồng 6c); `hoanTien()` (chỉ hoàn theo cách khách đã trả – luồng 9b, khách trả toàn bộ đơn thì đơn sang `DA_TRA_HANG`, thanh toán `DA_HOAN_TIEN`).
-Bảng chuyển trạng thái chiếc máy nằm ở `SerialBUS`.
+`phiGoiY()` (đổi ý mà trả hàng thì gợi ý khấu trừ 10 %); `duyet()` (yêu cầu ngoại lệ phải có ý kiến chủ cửa hàng, phí khấu trừ không vượt giá máy, máy phải còn `DA_BAN`, ghi số tiền hoàn; chiếc máy giữ `DA_BAN`);
+`tuChoi()` (bắt buộc lý do, không được từ chối lý do "không đúng mô tả" – luồng 6c); `daNhanMay()` (chỉ yêu cầu `DA_DUYET` chưa nhận máy – luồng 7a, chiếc máy sang `TRA_VE_KHO` qua `SerialBUS.doiTrangThai()`, ghi `ngayNhanMay`, `nhanVienNhanMay`);
+`hoanTien()` (chỉ yêu cầu Trả hàng đã nhận máy – luồng 8b, chỉ hoàn theo cách khách đã trả – luồng 9b; lưu giao dịch `HOAN_TIEN`, `cachHoanTien`, `ngayHoanTien`, `keToanHoan`, yêu cầu sang `HOAN_TAT`; khách trả toàn bộ đơn thì đơn sang `DA_TRA_HANG`, thanh toán `DA_HOAN_TIEN`);
+`daGiaoMayDoi()` (yêu cầu Đổi máy đã nhận máy cũ và đã có phiếu xuất mang lý do `PhieuXuatBUS.lyDoDoiMay()`; máy mới sang `DA_BAN`, yêu cầu `HOAN_TAT` – luồng 8a). Yêu cầu Đổi máy đã duyệt hiện cho thủ kho qua `PhieuXuatBUS.yeuCauDoiMayChoXuat()` (UC-KB-04).
+Mọi thao tác ghi gọi `khoaYeuCau()` (khoá đơn rồi yêu cầu) và `kiemTraLucMo()` so bước lúc mở trang để không ghi đè người xử lý trước. Danh sách yêu cầu chia trang qua `YeuCauDoiTraTruyVanG4.maTheoTrang()`. Bảng chuyển trạng thái chiếc máy nằm ở `SerialBUS`.
 
 ### 7.2.9 UC-KB-03 Lập phiếu nhập kho, ghi số serial
 
-Thủ kho chọn đơn đặt hàng nhà cung cấp đang chờ nhập, hệ thống chép sẵn số còn thiếu và đơn giá gần nhất; mỗi chiếc máy thực nhập một dòng serial.
+Thủ kho chọn đơn đặt hàng nhà cung cấp đang chờ nhập, hệ thống chép sẵn số còn thiếu, đơn giá gần nhất và đơn khách được giữ máy; mỗi chiếc máy thực nhập một dòng serial, được trang kiểm ngay khi quét qua `GET /kiem-serial` rồi máy chủ kiểm lại lúc lưu.
 
 ![Sơ đồ lớp hiện thực hoá UC-KB-03](so-do/lht-kb03.png)
 
@@ -202,10 +228,12 @@ Thủ kho chọn đơn đặt hàng nhà cung cấp đang chờ nhập, hệ th�
 
 *Hình 7.19: Sơ đồ tuần tự hệ thống UC-KB-03 Lập phiếu nhập kho, ghi số serial*
 
-Quy tắc nghiệp vụ nằm ở `PhieuNhapBUS`: `taoNhap()` (chỉ nhận hàng cho đơn đặt đã gửi nhà cung cấp – QĐ1 của BUC-05; đánh dấu mẫu giá trị cao từ `MUC_GIA_TRI_CAO = 15 000 000` đ để nhắc bật thử);
-`luu()` (số thực nhập không lớn hơn số chứng từ – luồng 3b, không vượt số còn phải nhận của đơn đặt, số serial đúng bằng số thực nhập – luồng 5a, serial không trùng trên phiếu và trong hệ thống – luồng 4a,
-có chênh lệch thì bắt ghi tình trạng hàng – luồng 3a, serial đặt riêng cho đơn khách – luồng 4b); phiếu, chi tiết và serial `TRONG_KHO` được `persist` trong một giao dịch, lỗi trùng lúc ghi thì không lưu gì.
-`DonDatBUS.capNhatSauNhap()` chuyển đơn đặt sang "Đã nhận" khi nhận đủ.
+Quy tắc nghiệp vụ nằm ở `PhieuNhapBUS`: `taoNhap()` (chỉ nhận hàng cho đơn đặt đã gửi nhà cung cấp – QĐ1 của BUC-05, luồng 2a; điền sẵn mã đơn khách của đơn đặt vào ô giữ máy; đánh dấu mẫu giá trị cao từ `MUC_GIA_TRI_CAO = 15 000 000` đ để nhắc bật thử);
+`loiDinhDang()` và `kiemSerial()` dùng chung cho trang (tệp `g5-nhap-serial.js` gọi `kiemSerial` mỗi lần quét, chặn gửi khi còn lỗi – luồng 4a, 5a) và cho `luu()`;
+`luu()` khoá đơn đặt rồi kiểm số thực nhập không lớn hơn số chứng từ và không vượt số còn phải nhận của đơn đặt, số serial đúng bằng số thực nhập, serial không trùng trên phiếu và trong hệ thống (luồng 5b), có chênh lệch thì bắt ghi tình trạng hàng (luồng 3a), serial giữ cho đơn khách (luồng 4b);
+phiếu (kèm `ngayHoaDon`, `nguoiGiao`) được `saveAndFlush`, từng serial `TRONG_KHO` thêm qua `SerialTruyVanG5.themMoi()` trong cùng giao dịch, lỗi trùng lúc ghi thì không lưu gì; `DonDatBUS.capNhatSauNhap()` chuyển đơn đặt sang "Đã nhận" khi nhận đủ.
+Trang `in-phieu-nhap.html` (`GET /{ma}/in`) in mẫu 01-VT 2 liên từ `PhieuNhapBUS.xem()` (bước 8).
+Phiếu điều chỉnh (luồng 7a) nằm ở `DieuChinhBUS.lapDieuChinhNhap()`: khoá các serial bị bỏ, chỉ bỏ máy của phiếu còn `TRONG_KHO` (chuyển `DA_LOAI_BO` qua `SerialBUS.doiTrangThai()`), serial thêm đúng định dạng, chưa có, số máy mỗi dòng sau điều chỉnh không vượt số chứng từ (luồng 7b); lưu `PhieuDieuChinh` loại `DIEU_CHINH_NHAP` với các `ChiTietDieuChinh` (`BO`, `THEM`), phiếu gốc giữ nguyên.
 
 ### 7.2.10 UC-KB-06 Tiếp nhận bảo hành
 
@@ -220,9 +248,11 @@ Tiếp nhận bảo hành luôn bắt đầu bằng tra cứu (`«include»` UC-
 *Hình 7.21: Sơ đồ tuần tự hệ thống UC-KB-06 Tiếp nhận bảo hành*
 
 Quy tắc nghiệp vụ nằm ở `BaoHanhBUS`: `traCuu()` (chỉ máy do cửa hàng bán – luồng 2a; hạn = ngày bán + thời hạn bảo hành của mẫu + tổng số ngày máy nằm ở hãng – QĐ6);
-`tiepNhan()` (máy đang có phiếu mở thì không tạo phiếu mới – luồng 3d, máy phải `DA_BAN`, đã bảo hành `SO_LAN_TOI_DA = 3` lần thì chuyển sang đổi trả – luồng 3c,
-hết hạn chỉ nhận khi khách đồng ý sửa có phí – luồng 3a, ghi `lanThu`, máy sang `DANG_BAO_HANH`); `canhBao()` nhắc lần bảo hành thứ 3 (luồng 3b);
-`guiHang()` chỉ cho phiếu loại gửi hãng (lỗi lắp đặt, bảo hành tại nhà không vào danh sách gửi – luồng 4a, 5a); `nhanVe()`, `traKhach()` (máy về `DA_BAN`, giữ nguyên `ngayBan`).
+`tiepNhan()` khoá chiếc máy rồi kiểm (máy đang có phiếu mở thì không tạo phiếu mới – luồng 3d, máy phải `DA_BAN`, đã bảo hành `SO_LAN_TOI_DA = 3` lần thì chuyển sang đổi trả – luồng 3c,
+hết hạn chỉ nhận khi khách đồng ý sửa có phí – luồng 3a), lưu `loaiXuLy` (`GUI_HANG`, `LAP_DAT`, `TAI_NHA`), `coPhi` (máy hết hạn), `lanThu`, máy sang `DANG_BAO_HANH`; `canhBao()` nhắc lần bảo hành thứ 3 (luồng 3b);
+`guiHang()` chỉ cho phiếu loại `GUI_HANG` (lỗi lắp đặt, bảo hành tại nhà không vào danh sách gửi – luồng 5a, 5b); `nhanVe()` ghi kết quả "sửa xong" hoặc "không sửa được" (luồng 8a);
+`traKhach()` (phiếu gửi hãng phải đã nhận về, phiếu xử lý tại chỗ phải ghi kết quả) tính `hanBaoHanhMoi` bằng `hanBaoHanh()` = hạn gốc cộng số ngày ở hãng của các phiếu, lưu vào phiếu, máy về `DA_BAN`, giữ nguyên `ngayBan`; `doiHen()` lưu ngày hẹn mới, ghi hẹn cũ vào kết quả (luồng 7a).
+Trang `in-phieu-bao-hanh.html` (`GET /{ma}/in`) in phiếu tiếp nhận 2 liên (bước 6).
 
 ## 7.3 Thiết kế giao diện
 

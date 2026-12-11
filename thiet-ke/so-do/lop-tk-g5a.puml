@@ -1,0 +1,85 @@
+@startuml lop-tk-g5a
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+class NhaCungCap {
+  - maNhaCungCap : long
+  - tenNhaCungCap : String
+  - soDienThoai : String
+  - email : String
+  - diaChi : String
+  - dangHopTac : boolean
+  - ngayCapNhat : LocalDateTime
+  --
+  + ngungHopTac() : void
+  + ganSanPham(sp : SanPham) : void
+}
+class DonDatHangNCC {
+  - maDonDat : long
+  - ngayLap : LocalDateTime
+  - trangThai : TrangThaiDonDat
+  - ghiChu : String
+  - ngayGiaoDuKien : LocalDate
+  - yKienChu : String
+  - lyDoHuy : String
+  --
+  + guiNhaCungCap(quanLy : NhanVien) : void
+  + huy() : void
+}
+class ChiTietDonDatHangNCC {
+  - soLuong : int
+  --
+}
+class PhieuNhap {
+  - maPhieuNhap : long
+  - soHoaDonNCC : String
+  - ngayNhap : LocalDateTime
+  - ghiChu : String
+  - nguoiGiao : String
+  - ngayHoaDon : LocalDate
+  --
+  + themDong(sp : SanPham, soCT : int, soThuc : int, gia : long) : ChiTietPhieuNhap
+}
+class ChiTietPhieuNhap {
+  - maChiTietNhap : long
+  - soLuongChungTu : int
+  - soLuongThucNhap : int
+  - donGiaNhap : long
+  --
+  + ghiSerial(dsSerial : List<String>) : void
+}
+class SanPhamSerial {
+  - soSerial : String
+  - ngayNhap : LocalDateTime
+  - ngayBan : LocalDateTime
+  - trangThai : TrangThaiSerial
+  - /hanBaoHanh : LocalDate
+  --
+  + hanBaoHanh() : LocalDate
+  + conBaoHanh(ngay : LocalDate) : boolean
+  + doiTrangThai(moi : TrangThaiSerial) : void
+}
+class DonHang <<G3>>
+class NhanVien <<G1>>
+class SanPham <<G2>>
+NhanVien -- "*" DonDatHangNCC : nguoiLap [1]\nnguoiGui [0..1]
+NhanVien "0..1" -- "*" NhaCungCap : nguoiCapNhat
+SanPham "*" -- "*" NhaCungCap : sanPham
+NhaCungCap "1" -- "*" DonDatHangNCC : nhaCungCap
+DonHang "0..1" -- "*" DonDatHangNCC : donHangKhach
+DonDatHangNCC "1" *-- "*" ChiTietDonDatHangNCC : donDat
+SanPham "1" -- "*" ChiTietDonDatHangNCC : sanPham
+NhaCungCap "1" -- "*" PhieuNhap : nhaCungCap
+DonDatHangNCC "0..1" -- "*" PhieuNhap : donDat
+NhanVien "1" -- "*" PhieuNhap : thuKho
+PhieuNhap "1" *-- "*" ChiTietPhieuNhap : phieuNhap
+SanPham "1" -- "*" ChiTietPhieuNhap : sanPham
+SanPham "1" -- "*" SanPhamSerial : sanPham
+ChiTietPhieuNhap "1" -- "*" SanPhamSerial : chiTietNhap
+DonHang "0..1" -- "*" SanPhamSerial : donHangBan
+@enduml

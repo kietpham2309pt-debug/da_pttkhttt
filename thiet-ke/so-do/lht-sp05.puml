@@ -11,30 +11,34 @@ hide empty members
 
 class "danh-sach.html" as Trang <<boundary>> {
   ô tìm, danh mục, khoảng giá,
-  thương hiệu, sắp xếp, phân trang
+  thương hiệu, nhóm thông số,
+  sắp xếp, phân trang, thẻ có sao
 }
 class SanPhamKhachController <<boundary>> {
   + danhSach(loc, model) : String
 }
 class SanPhamKhachBUS <<control>> {
   + SO_MOI_TRANG = 12
+  + SO_GIA_TRI_LOC_TOI_DA = 6
   + timKiem(loc) : Page<TheSanPham>
-  + danhMuc() : List<DanhMuc>
-  + thuongHieu() : List<ThuongHieu>
+  + boLocThongSo(maDanhMuc)
+  + danhMuc(), thuongHieu()
 }
 class LocSanPham {
   danhMuc, thuongHieu, giaTu,
-  giaDen, tuKhoa, sapXep, trang
+  giaDen, tuKhoa, sapXep,
+  trang, ts
   + chuanHoa()
+  + thongSoTheoTen() : Map
 }
 class GiaBUS <<control>> {
   + dongThe(dsSanPham) : List<TheSanPham>
   + khuyenMaiDangApDung(dsSanPham)
   + tonKhaDung(dsMaSanPham)
-  + giamMoiChiec(km, giaBan) : long
 }
 class SanPhamTruyVanKhach <<DAO>> {
   + findAll(dieuKien, trang) : Page<SanPham>
+  + thongSoCuaDanhMuc(dm, trangThai)
 }
 class KhuyenMaiTruyVanKhach <<DAO>> {
   + dangChay(loai, trangThai, homNay)
@@ -43,20 +47,27 @@ class TonKhoTruyVanKhach <<DAO>> {
   + demTrongKho(trangThai, dsMa)
   + demDangGiu(dsMa, trangThaiDon)
 }
+class KhachHangTruyVanKhach <<DAO>> {
+  + tongSao(dsMa)
+}
 class SanPham <<entity>> {
-  - tenSanPham : String
-  - model : String
+  - tenSanPham, model : String
   - giaBan : Long
   - trangThai : TrangThaiSanPham
+}
+class ThongSoKyThuat <<entity>> {
+  - tenThongSo : String
+  - giaTri : String
 }
 class KhuyenMai <<entity>> {
   - loai : LoaiKhuyenMai
   - mucGiam : long
-  - ngayBatDau, ngayKetThuc
 }
 class SanPhamSerial <<entity>> {
-  - soSerial : String
   - trangThai : TrangThaiSerial
+}
+class DanhGia <<entity>> {
+  - soSao : int
 }
 
 Trang ..> SanPhamKhachController : GET /san-pham
@@ -67,9 +78,14 @@ SanPhamKhachBUS ..> GiaBUS
 SanPhamKhachBUS ..> SanPhamTruyVanKhach
 GiaBUS ..> KhuyenMaiTruyVanKhach
 GiaBUS ..> TonKhoTruyVanKhach
+GiaBUS ..> KhachHangTruyVanKhach
 SanPhamTruyVanKhach ..> SanPham
+SanPhamTruyVanKhach ..> ThongSoKyThuat
 KhuyenMaiTruyVanKhach ..> KhuyenMai
 TonKhoTruyVanKhach ..> SanPhamSerial
+KhachHangTruyVanKhach ..> DanhGia
+SanPham "1" *-- "*" ThongSoKyThuat : có
 KhuyenMai "*" --> "*" SanPham : áp cho
 SanPhamSerial "*" --> "1" SanPham : là chiếc của
+DanhGia "*" --> "1" SanPham : cho
 @enduml

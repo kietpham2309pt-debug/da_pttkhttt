@@ -10,35 +10,36 @@ skinparam wrapWidth 200
 start
 :Mở trang Xuất kho;
 |Hệ thống|
-:Hiện đơn Đã xác nhận chờ xuất, hẹn giao sớm ở đầu;
+:Hiện đơn Đã xác nhận chờ xuất (hẹn sớm ở đầu) và yêu cầu đổi máy chờ xuất;
 |Thủ kho|
-:Chọn đơn, bấm Lập phiếu xuất;
+if () then ([đơn bán])
+  :Chọn đơn, bấm Lập phiếu xuất;
+else ([yêu cầu đổi máy])
+  :Chọn yêu cầu đổi máy, bấm Lập phiếu xuất;
+endif
 |Hệ thống|
-:Tạo phiếu nháp, chép mẫu máy, số lượng; hiện serial Trong kho (máy giữ riêng cho đơn nếu có);
+:Tạo phiếu nháp: mẫu máy, số lượng yêu cầu; gợi ý serial Trong kho nhập trước (máy giữ riêng cho đơn nếu có);
 if () then ([đủ máy])
 else ([thiếu máy])
   :Báo thiếu máy, không cho lưu;
   stop
 endif
 |Thủ kho|
-repeat
-  :Quét hoặc chọn serial chiếc máy lấy trên kệ;
-  |Hệ thống|
-  if () then ([lỗi])
-    :Báo lý do (sai mẫu, không Trong kho, giữ cho đơn khác, trùng), bỏ serial đó;
-  else ([hợp lệ])
-  endif
-  |Thủ kho|
-repeat while () is ([còn máy])
--> [đủ máy];
-:Bấm Lưu phiếu xuất;
+:Quét hoặc chọn serial các chiếc máy lấy trên kệ; bấm Lưu phiếu xuất;
 |Hệ thống|
+:Khoá đơn và serial; kiểm đúng mẫu, Trong kho, không giữ cho đơn khác, không trùng, đủ số yêu cầu;
 if () then ([hợp lệ])
 else ([lỗi])
-  :Báo lỗi (số serial khác yêu cầu, đơn đã đổi trạng thái), không lưu;
+  :Báo lỗi, giữ serial đã chọn, không lưu;
   stop
 endif
-:Lưu phiếu xuất; máy sang Đã xuất, giảm tồn, khoá phiếu;
-:Chuyển đơn sang Đang giao, ghi lịch sử; hiện phiếu để in;
+:Lưu phiếu xuất, số lượng yêu cầu và thực xuất từng mẫu; máy sang Đã xuất, khoá phiếu;
+if () then ([đơn bán])
+  :Chuyển đơn sang Đang giao, ghi lịch sử;
+else ([đổi máy])
+  :Giữ đơn Hoàn thành; máy mới chờ nhân viên bán hàng giao (UC-DH-06);
+endif
+|Thủ kho|
+:Bấm In phiếu, in mẫu 02-VT 2 liên, người nhận hàng ký;
 stop
 @enduml

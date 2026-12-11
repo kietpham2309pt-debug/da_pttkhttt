@@ -32,9 +32,9 @@ alt để trống, sai định dạng,\nkhông thấy hoặc máy chưa bán
   CTL --> TR : 11: báo lỗi
 else tìm thấy
   loop mỗi chiếc máy
-    BUS -> BUS : 12: dong(may):\nhạn là ngayBan +\nthoiHanBaoHanh
+    BUS -> BUS : 12: dong(may): hạn là\nngayBan + thoiHan\ncộng số ngày ở hãng
     BUS -> HMD ++ : 13: phieuBaoHanh\n(soSerial)
-    HMD --> BUS -- : 14: các lần\nbảo hành
+    HMD --> BUS -- : 14: các lần bảo hành\n→ BaoHanhBUS.\nsoNgayOHang(ds)
   end
   BUS --> CTL : 15: List<Ket\nQuaBaoHanh>
   CTL --> TR : 16: ngày bán, hạn,\ncòn hạn, các lần\nbảo hành

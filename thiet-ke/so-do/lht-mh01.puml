@@ -45,6 +45,13 @@ class KhachHangTruyVanKhach <<DAO>> {
   + existsBySoDienThoai(sdt)
   + save(kh) : KhachHang
 }
+class DongYTruyVanKhach <<DAO>> {
+  + save(dy) : LanDongY
+}
+class LanDongY <<entity>> {
+  - mucDich : MucDichDongY
+  - thoiDiem : LocalDateTime
+}
 class TaiKhoan <<entity>> {
   - tenDangNhap : String
   - matKhau : String
@@ -70,9 +77,12 @@ TaiKhoanKhachBUS ..> PasswordEncoder
 TaiKhoanKhachBUS ..> TaiKhoanDAO
 TaiKhoanKhachBUS ..> VaiTroDAO
 TaiKhoanKhachBUS ..> KhachHangTruyVanKhach
+TaiKhoanKhachBUS ..> DongYTruyVanKhach
+DongYTruyVanKhach ..> LanDongY
 TaiKhoanDAO ..> TaiKhoan
 VaiTroDAO ..> VaiTro
 KhachHangTruyVanKhach ..> KhachHang
 TaiKhoan "*" -- "1..*" VaiTro : có
 KhachHang "0..1" -- "1" TaiKhoan : dùng
+LanDongY "*" --> "0..1" KhachHang : của
 @enduml

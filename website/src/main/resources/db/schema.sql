@@ -702,8 +702,8 @@ CREATE TABLE IF NOT EXISTS LichSuSerial (
     PRIMARY KEY (maLichSu),
     KEY ix_LichSuSerial_thoiDiem (thoiDiem),
     CONSTRAINT fk_LichSuSerial_Serial FOREIGN KEY (soSerial) REFERENCES SanPhamSerial (soSerial),
-    CONSTRAINT ck_LichSuSerial_cu CHECK (trangThaiCu IN ('TRONG_KHO','DA_XUAT','DA_BAN','DANG_BAO_HANH','TRA_VE_KHO','LOI_CHO_GUI_HANG')),
-    CONSTRAINT ck_LichSuSerial_moi CHECK (trangThaiMoi IN ('TRONG_KHO','DA_XUAT','DA_BAN','DANG_BAO_HANH','TRA_VE_KHO','LOI_CHO_GUI_HANG'))
+    CONSTRAINT ck_LichSuSerial_cu CHECK (trangThaiCu IN ('TRONG_KHO','DA_XUAT','DA_BAN','DANG_BAO_HANH','TRA_VE_KHO','LOI_CHO_GUI_HANG','DANG_GUI_HANG','DA_TRA_NCC','DA_LOAI_BO')),
+    CONSTRAINT ck_LichSuSerial_moi CHECK (trangThaiMoi IN ('TRONG_KHO','DA_XUAT','DA_BAN','DANG_BAO_HANH','TRA_VE_KHO','LOI_CHO_GUI_HANG','DANG_GUI_HANG','DA_TRA_NCC','DA_LOAI_BO'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS PhienTuVan (

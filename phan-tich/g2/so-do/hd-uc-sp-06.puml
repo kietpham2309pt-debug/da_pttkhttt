@@ -15,9 +15,9 @@ if () then ([không có hoặc Chưa mở bán])
   :Báo "Không tìm thấy";
   stop
 else ([có])
-  :Tính giá sau khuyến mãi còn hạn, số máy còn bán được;
+  :Tính giá sau khuyến mãi còn hạn, số máy còn bán được, sao trung bình;
 endif
-:Hiện ảnh, giá, khuyến mãi, tình trạng, bảo hành, thông số, đánh giá, mẫu cùng danh mục (Ngừng bán, Tạm hết hàng: ẩn nút mua);
+:Hiện ảnh, sao, giá, khuyến mãi, tình trạng, bảo hành, nhãn năng lượng, thông số, đánh giá, mẫu cùng danh mục (Ngừng bán, Tạm hết hàng: ẩn nút mua);
 |Khách vãng lai|
 if () then ([đặt mua])
   :Chọn số lượng, lắp đặt, bấm Thêm vào giỏ hoặc Mua ngay (sang G3);

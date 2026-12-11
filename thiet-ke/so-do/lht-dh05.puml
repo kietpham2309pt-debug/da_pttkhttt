@@ -10,57 +10,71 @@ hide circle
 hide empty members
 
 class "phieu-giao.html" as T1 <<boundary>> {
-  máy, serial theo phiếu xuất;
-  form biên bản lắp đặt
+  máy đang giao để đánh dấu;
+  số lượng theo bảng giá;
+  nút Máy lỗi khi chạy thử
 }
 class GiaoHangController <<boundary>> {
   + chiTietPhieu(ma, model, ra)
   + bienBan(ma, ketQuaChayThu, …, ra)
+  + mayLoi(ma, soSerial, moTaLoi, ra)
 }
 class GiaoHangBUS <<control>> {
+  + NGUONG_MIEN_PHI_LAP = 5.000.000
   + chiTietPhieu(maPhieu) : ChiTietPhieu
-  + luuBienBan(maPhieu, ketQuaChayThu, …)
-  - phieuDuocCapNhat(maPhieu)
+  + luuBienBan(maPhieu, ketQua, …)
+  + mayLoiKhiChayThu(maPhieu, so, moTa)
+  + mienPhiLap(don) : boolean
+  - khoaPhieuDuocCapNhat(maPhieu)
   - canBienBan(p, don) : boolean
+  - mayDangGiao(don) : List
 }
-class TaiKhoanBUS <<control>> {
-  + nhanVienHienTai()
-  + coVai(vai) : boolean
-}
-class PhieuGiaoTruyVanG4 <<DAO>> {
-  + layDayDu(ma)
-}
-class PhieuXuatTruyVanG4 <<DAO>> {
-  + theoDon(don)
+class DoiTraBUS <<control>> {
+  + ghiLoiChayThu(don, may, moTa, nv)
 }
 class PhieuLapDatTruyVanG4 <<DAO>> {
   + theoPhieuGiao(ma)
   + save(bb)
 }
-class PhieuGiaoHang <<entity>> {
-  - loaiViec : LoaiViecGiao
-  - nhanVienGiao : NhanVien
+class BangGiaLapDatTruyVanG4 <<DAO>> {
+  + dangDung()
+}
+class PhieuXuatTruyVanG4 <<DAO>> {
+  + theoDon(don)
 }
 class PhieuLapDat <<entity>> {
   - ketQuaChayThu : String
   - tinhTrangCongTrinh : String
   - phatSinh : String
   - phiLapDat, phiVatTu : Long
+  - phiPhatSinh : Long
   - khachDaKy : Boolean
   - ngayLap : LocalDateTime
 }
-class PhieuXuat <<entity>> {
-  - serial : List<SanPhamSerial>
+class ChiTietLapDat <<entity>> {
+  - soLuong : int
+  - donGia : Long
+}
+class BangGiaLapDat <<entity>> {
+  - tenMuc, donVi : String
+  - loai : LoaiMucLapDat
+  - donGia : Long
+  - dangDung : Boolean
+}
+class SanPhamSerial <<entity>> {
+  - soSerial : String
+  - trangThai : TrangThaiSerial
 }
 
-T1 ..> GiaoHangController : POST /phieu/{ma}/bien-ban
+T1 ..> GiaoHangController : POST /phieu/{ma}/bien-ban,\n/phieu/{ma}/may-loi
 GiaoHangController ..> GiaoHangBUS
-GiaoHangBUS ..> TaiKhoanBUS
-GiaoHangBUS ..> PhieuGiaoTruyVanG4
-GiaoHangBUS ..> PhieuXuatTruyVanG4
 GiaoHangBUS ..> PhieuLapDatTruyVanG4
-PhieuGiaoTruyVanG4 ..> PhieuGiaoHang
-PhieuXuatTruyVanG4 ..> PhieuXuat
+GiaoHangBUS ..> BangGiaLapDatTruyVanG4
+GiaoHangBUS ..> PhieuXuatTruyVanG4
+GiaoHangBUS ..> DoiTraBUS
 PhieuLapDatTruyVanG4 ..> PhieuLapDat
-PhieuGiaoHang "1" -- "0..1" PhieuLapDat
+BangGiaLapDatTruyVanG4 ..> BangGiaLapDat
+PhieuLapDat "1" *-- "0..*" ChiTietLapDat
+ChiTietLapDat "*" --> "1" BangGiaLapDat : mục
+PhieuLapDat "*" --> "1..*" SanPhamSerial : máy đã lắp
 @enduml

@@ -13,7 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g4.DonHangQuanTriBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.g4.G4Chung;
-import vn.edu.huit.pttk.diengiadung.nghiepvu.g4.PhanTrang;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.KetQuaPhanTrang;
 import vn.edu.huit.pttk.diengiadung.thucthe.TrangThaiDonHang;
 
 @Controller
@@ -44,9 +44,9 @@ public class DonHangQuanTriController {
                 chon = TAT_CA;
             }
         }
-        PhanTrang<DonHangQuanTriBUS.DongDon> pt = donBUS.danhSach(tt, tuKhoa, trang);
+        KetQuaPhanTrang<DonHangQuanTriBUS.DongDon> pt = donBUS.danhSach(tt, tuKhoa, trang);
         model.addAttribute("pt", pt);
-        model.addAttribute("ds", pt.ds());
+        model.addAttribute("ds", pt.getDanhSach());
         model.addAttribute("dem", donBUS.demTheoTrangThai());
         model.addAttribute("dsTrangThai", TrangThaiDonHang.values());
         model.addAttribute("chon", chon);

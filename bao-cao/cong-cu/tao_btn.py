@@ -259,10 +259,10 @@ def ve_chuong_md(d, duong, so, dem, bo_muc=(), bo_h3=(), text=None):
 
 
 THANH_VIEN = [
-    ("G1", "Tổng quan, tích hợp và quản trị", "Phạm Tuấn Kiệt (nhóm trưởng)", "2001240237", "BUC-07", "UC-HT-01 đến UC-HT-06"),
+    ("G1", "Tổng quan, tích hợp và quản trị", "Phạm Tuấn Kiệt (nhóm trưởng)", "2001240237", "BUC-07", "UC-HT-01 đến UC-HT-08"),
     ("G2", "Sản phẩm và khuyến mãi", "Lê Đạt Tuấn Kiệt", "2001240229", "BUC-01", "UC-SP-01 đến UC-SP-07"),
-    ("G3", "Mua hàng trực tuyến và thanh toán", "Huỳnh Văn Lân", "2001240244", "BUC-02", "UC-MH-01 đến UC-MH-08"),
-    ("G4", "Xử lý đơn, giao hàng – lắp đặt và đổi trả", "Võ Trí Thức", "2001240486", "BUC-03, BUC-04, BUC-08", "UC-DH-01 đến UC-DH-06"),
+    ("G3", "Mua hàng trực tuyến và thanh toán", "Huỳnh Văn Lân", "2001240244", "BUC-02", "UC-MH-01 đến UC-MH-12"),
+    ("G4", "Xử lý đơn, giao hàng – lắp đặt và đổi trả", "Võ Trí Thức", "2001240486", "BUC-03, BUC-04, BUC-08", "UC-DH-01 đến UC-DH-08"),
     ("G5", "Kho, nhà cung cấp và bảo hành", "Nguyễn Đăng Khoa", "2001240205", "BUC-05, BUC-06, BUC-09", "UC-KB-01 đến UC-KB-08"),
 ]
 TEN_PHAN_HE = {"g1": "Quản trị hệ thống và báo cáo", "g2": "Sản phẩm và khuyến mãi", "g3": "Mua hàng trực tuyến và thanh toán",
@@ -288,10 +288,10 @@ HE_THONG_HO_TRO = [
 ]
 
 DU_KIEN = [
-    ["UC-HT-07", "Quản lý trang thông tin và chính sách cửa hàng", "Quản lý cửa hàng", "YC-HT-06; luật thương mại điện tử bắt buộc công bố thông tin người bán và chính sách (TL-20 Đ11, TL-21). Bản chạy thử đã có hai trang chính sách tĩnh."],
-    ["UC-HT-08", "Tiếp nhận yêu cầu về dữ liệu cá nhân", "Khách vãng lai, Quản trị hệ thống", "YC-HT-07 (TL-24, TL-25)"],
-    ["UC-HT-09", "Gửi và xử lý khiếu nại", "Khách vãng lai, Nhân viên bán hàng", "YC-HT-08 (TL-22 Đ31, TL-23 Đ22)"],
-    ["UC-DH-07", "Đặt lịch khảo sát lắp đặt", "Khách hàng", "Vai đại lý mô phỏng muốn có (MP3 F2); bản chạy thử để quản lý xếp loại việc Khảo sát trong UC-DH-02"],
+    ["UC-HT-09", "Quản lý trang thông tin và chính sách cửa hàng", "Quản lý cửa hàng", "YC-HT-06; luật thương mại điện tử bắt buộc công bố thông tin người bán và chính sách (TL-20 Đ11, TL-21). Bản chạy thử đã có hai trang chính sách tĩnh."],
+    ["UC-HT-10", "Tiếp nhận yêu cầu về dữ liệu cá nhân", "Khách vãng lai, Quản trị hệ thống", "YC-HT-07 (TL-24, TL-25)"],
+    ["UC-HT-11", "Gửi và xử lý khiếu nại", "Khách vãng lai, Nhân viên bán hàng", "YC-HT-08 (TL-22 Đ31, TL-23 Đ22)"],
+    ["UC-DH-09", "Khách tự đặt lịch khảo sát lắp đặt", "Khách hàng", "Vai đại lý mô phỏng muốn có (MP3 F2); bản chạy thử để quản lý xếp loại việc Khảo sát trong UC-DH-02 và ghi kết quả khảo sát ở UC-DH-03"],
 ]
 
 GIA_DINH = [
@@ -299,8 +299,8 @@ GIA_DINH = [
     "Mức cụ thể không có trong nguồn được nhóm chọn cho bản chạy thử: cọc 10% với đơn có tiền hàng trên 10 triệu đồng (vai mô phỏng xin 10–20%); phí lắp 250.000 đ với đơn nội thành không quá 5 triệu (vai mô phỏng thu 200–300 nghìn); phí khấu trừ 10% khi khách đổi ý trả hàng; mức tồn tối thiểu 2 máy. Tất cả là mức chủ cửa hàng quy định, sửa được.",
     "Chủ cửa hàng duyệt giá, khuyến mãi, đơn đặt hàng nhà cung cấp và đổi trả ngoại lệ từ bên ngoài hệ thống nghiệp vụ: quản lý cửa hàng xin ý kiến, chủ trả lời. Trên website chủ dùng tài khoản vai Quản lý cửa hàng.",
     "Nhân viên đã có tài khoản và đã đăng nhập trước khi thực hiện các use case hệ thống phía cửa hàng; sơ đồ không vẽ include Đăng nhập.",
-    "Ngoài phạm vi: bán và đồng bộ giá, tồn kho lên sàn thương mại điện tử, mạng xã hội; bán theo dự án qua kiến trúc sư; chấm công, tính lương; kế toán thuế; phát hành hoá đơn điện tử; phí giao tỉnh.",
-    "Thanh toán trực tuyến trong bản chạy thử là cổng mô phỏng, không kết nối ngân hàng thật; email xác nhận chỉ hiện thông báo, không gửi thật.",
+    "Ngoài phạm vi: bán và đồng bộ giá, tồn kho lên sàn thương mại điện tử, mạng xã hội; bán theo dự án qua kiến trúc sư; chấm công, tính lương; kế toán thuế; phát hành hoá đơn điện tử; kết nối đơn vị vận chuyển (phí giao tỉnh tính theo bảng phí khu vực do quản lý đặt, UC-DH-07).",
+    "Thanh toán trực tuyến trong bản chạy thử là cổng mô phỏng, không kết nối ngân hàng thật; email xác nhận chỉ hiện thông báo, không gửi thật; quên mật khẩu xác minh bằng số điện thoại hoặc email đã đăng ký thay cho gửi mã qua email.",
 ]
 
 HAN_CHE = [

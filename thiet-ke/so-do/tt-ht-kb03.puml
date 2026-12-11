@@ -8,48 +8,48 @@ skinparam sequenceMessageAlign left
 hide footbox
 
 actor "__: Thủ kho__" as TK
-boundary "__: phieu-nhap-__\n__lap.html__" as TR
+boundary "__: phieu-nhap-__\n__*.html__" as TR
 boundary "__: PhieuNhap__\n__Controller__" as CTL
 control "__: PhieuNhap__\n__BUS__" as BUS
 control "__: DonDat__\n__BUS__" as DDB
-participant "__: PhieuNhap__\n__TruyVanG5__" as PND <<DAO>>
 participant "__: Serial__\n__TruyVanG5__" as SED <<DAO>>
-participant "__: Entity__\n__Manager__\n__(JPA)__" as EM <<DAO>>
+participant "__: PhieuNhap__\n__TruyVanG5__" as PND <<DAO>>
 
-TK -> TR : 1: Chọn đơn đặt\nhàng chờ nhập
+TK -> TR : 1: Chọn đơn đặt
 activate TR
 TR -> CTL ++ : 2: lap(donDat)
-CTL -> BUS ++ : 3: taoNhap\n(maDonDat)
-BUS -> DDB ++ : 4: xem\n(maDonDat)
-DDB --> BUS -- : 5: DonDatXem\n[DA_GUI]
-BUS -> PND ++ : 6: donGia\nGanNhat(maSP)
-PND --> BUS -- : 7: đơn giá
-BUS --> CTL -- : 8: PhieuNhap\nNhap
-CTL --> TR -- : 9: "phieu-\nnhap-lap"
-TK -> TR : 10: Nhập số hoá\nđơn, chứng từ,\nthực nhập, đơn\ngiá, quét serial;\nbấm Lưu
-TR -> CTL ++ : 11: luu(maDonDat, p)
-CTL -> BUS ++ : 12: luu(f, nv)
-BUS -> DDB ++ : 13: daNhap\nTheoMau(ma)
-DDB --> BUS -- : 14: số đã nhập
-BUS -> BUS : 15: tachSerial\n(serial) từng\nmẫu, kiểm số
-BUS -> SED ++ : 16: phieuNhap\nCuaSerial(ds)
-SED --> BUS -- : 17: serial đã có
-alt serial đã tồn tại, thiếu hoặc thừa serial
-  BUS --> CTL : 18: LoiNghiepVu\n("Serial … đã\ntồn tại")
-  CTL --> TR : 19: "phieu-nhap-lap"\n(giữ phiếu nháp)
+CTL -> BUS ++ : 3: taoNhap(maDonDat)
+BUS -> DDB ++ : 4: xem(maDonDat)
+DDB --> BUS -- : 5: DonDatXem [DA_GUI]
+BUS --> CTL -- : 6: PhieuNhapNhap
+CTL --> TR -- : 7: "phieu-nhap-lap"
+loop mỗi serial vừa quét
+  TK -> TR : 8: Quét serial
+  TR -> CTL ++ : 9: kiemSerial(so)\n[g5-nhap-serial.js]
+  CTL -> BUS ++ : 10: kiemSerial(so)
+  BUS -> SED ++ : 11: phieuNhapCuaSerial([so])
+  SED --> BUS -- : 12: đã có?
+  BUS --> CTL -- : 13: KetQuaKiemSerial
+  CTL --> TR -- : 14: JSON, báo lỗi\ndưới ô
+end
+TK -> TR : 15: Bấm Lưu
+TR -> CTL ++ : 16: luu(maDonDat, p)
+CTL -> BUS ++ : 17: luu(f, nv)
+BUS -> BUS : 18: khoá đơn đặt;\nkiểm số lượng, serial
+BUS -> SED ++ : 19: phieuNhapCuaSerial(ds)
+SED --> BUS -- : 20: serial đã có
+alt lỗi số lượng, thiếu, thừa hoặc trùng serial
+  BUS --> CTL : 21: LoiNghiepVu
+  CTL --> TR : 22: giữ phiếu nháp,\nbáo lỗi
 else hợp lệ
-  BUS -> EM ++ : 20: persist(p)\n[phiếu nhập,\nchi tiết]
-  deactivate EM
-  loop mỗi serial
-    BUS -> EM ++ : 21: persist(s)\n[TRONG_KHO,\nngayNhap]
-    deactivate EM
-  end
-  BUS -> EM ++ : 22: flush()
-  deactivate EM
-  BUS -> DDB ++ : 23: capNhat\nSauNhap(ma)
+  BUS -> PND ++ : 23: saveAndFlush(p)
+  deactivate PND
+  BUS -> SED ++ : 24: themMoi(s) [TRONG_KHO]
+  deactivate SED
+  BUS -> DDB ++ : 25: capNhatSauNhap(ma)
   deactivate DDB
-  BUS --> CTL : 24: maPhieu
-  CTL --> TR : 25: redirect /phieu-\nnhap/{ma}, "Phiếu\nđã khoá"
+  BUS --> CTL : 26: maPhieu
+  CTL --> TR : 27: redirect /{ma};\nnút In 01-VT
 end
 deactivate BUS
 deactivate CTL

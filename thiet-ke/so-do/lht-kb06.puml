@@ -21,6 +21,9 @@ class "bao-hanh-chi-tiet.html" as T3 <<boundary>> {
   nút Đã gửi hãng, Đã nhận về,
   Đã trả khách, Đổi hẹn
 }
+class "in-phieu-bao-hanh.html" as T4 <<boundary>> {
+  phiếu tiếp nhận, 2 liên A4
+}
 class BaoHanhController <<boundary>> {
   + xem(loai, q, model) : String
   + formTiepNhan(serial, model, ra)
@@ -29,6 +32,8 @@ class BaoHanhController <<boundary>> {
   + guiHang(ma, ngay, ra) : String
   + nhanVe(ma, ngay, ketQua, ghiChu, ra)
   + traKhach(ma, ketQua, ra) : String
+  + doiHen(ma, ngayHenTra, ra) : String
+  + in(ma, model, ra) : String
 }
 class QuyenG5 <<control>> {
   + batBuoc(vai…) : NhanVien
@@ -42,13 +47,15 @@ class BaoHanhBUS <<control>> {
   + guiHang(ma, ngay)
   + nhanVe(ma, ngay, ketQua, ghiChu)
   + traKhach(ma, ketQua)
+  + doiHen(ma, ngayMoi)
   + soNgayOHang(p) : long
+  ~ hanBaoHanh(hanGoc, lichSu) : LocalDate
 }
 class SerialBUS <<control>> {
   + doiTrangThai(may, moi)
 }
 class SerialTruyVanG5 <<DAO>> {
-  + dayDu(so)
+  + khoa(so), dayDu(so)
   + theoSoDienThoai(sdt)
   + theoDonHang(ma)
 }
@@ -66,6 +73,9 @@ class PhieuBaoHanh <<entity>> {
   - tinhTrangBenNgoai : String
   - ngayHenTra : LocalDate
   - lanThu : Integer
+  - loaiXuLy : LoaiXuLyBaoHanh
+  - coPhi : Boolean
+  - hanBaoHanhMoi : LocalDate
   - ngayGuiHang, ngayNhanTuHang
   - ngayTraKhach
   - trangThai : TrangThaiBaoHanh
@@ -82,6 +92,7 @@ class SanPham <<entity>> {
 T1 ..> BaoHanhController : GET /quan-tri/bao-hanh
 T2 ..> BaoHanhController : POST /tiep-nhan
 T3 ..> BaoHanhController
+T4 ..> BaoHanhController : GET /{ma}/in
 BaoHanhController ..> QuyenG5
 BaoHanhController ..> BaoHanhBUS
 BaoHanhBUS ..> SerialBUS

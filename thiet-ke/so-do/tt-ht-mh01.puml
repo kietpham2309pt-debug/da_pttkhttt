@@ -14,6 +14,7 @@ control "__: TaiKhoan__\n__KhachBUS__" as BUS
 control "__: FormDangKy__" as F
 participant "__: TaiKhoan__\n__DAO__" as TKD <<DAO>>
 participant "__: KhachHang__\n__TruyVan__\n__Khach__" as KHD <<DAO>>
+participant "__: DongY__\n__TruyVan__\n__Khach__" as DYD <<DAO>>
 
 KH -> DK : 1: Nhập họ tên, số\nđiện thoại, email,\ntên đăng nhập, mật\nkhẩu, tích đồng ý,\nbấm Đăng ký
 activate DK
@@ -35,9 +36,11 @@ else hợp lệ
   deactivate TKD
   BUS -> KHD ++ : 15: save(kh)\n[gắn tk]
   deactivate KHD
-  BUS --> CTL : 16: loi rỗng
-  CTL --> DK : 17: redirect\n/dang-nhap?daDangKy
-  DK --> KH : 18: "Đăng ký xong,\nmời bạn đăng nhập"
+  BUS -> DYD ++ : 16: save(dy)\n[DIEU_KHOAN_\nBAO_MAT,\nthoiDiem]
+  deactivate DYD
+  BUS --> CTL : 17: loi rỗng
+  CTL --> DK : 18: redirect\n/dang-nhap?daDangKy
+  DK --> KH : 19: "Đăng ký xong,\nmời bạn đăng nhập"
 end
 deactivate BUS
 deactivate CTL

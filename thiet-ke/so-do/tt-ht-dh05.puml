@@ -11,10 +11,10 @@ actor "__: Nhân viên__\n__giao hàng –__\n__kỹ thuật__" as NV
 boundary "__: phieu-giao__\n__.html__" as TR
 boundary "__: GiaoHang__\n__Controller__" as CTL
 control "__: GiaoHang__\n__BUS__" as BUS
-control "__: TaiKhoan__\n__BUS__" as TKB
 participant "__: PhieuGiao__\n__TruyVan__\n__G4__" as PGD <<DAO>>
 participant "__: PhieuXuat__\n__TruyVan__\n__G4__" as PXD <<DAO>>
 participant "__: PhieuLapDat__\n__TruyVan__\n__G4__" as PLD <<DAO>>
+participant "__: BangGia__\n__LapDat__\n__TruyVanG4__" as BGD <<DAO>>
 
 NV -> TR : 1: Mở phiếu\ngiao kèm lắp
 activate TR
@@ -26,26 +26,27 @@ BUS -> PXD ++ : 6: theoDon(don)
 PXD --> BUS -- : 7: máy, serial
 BUS -> PLD ++ : 8: theoPhieu\nGiao(ma)
 PLD --> BUS -- : 9: biên bản\n(có thể rỗng)
-BUS --> CTL -- : 10: ChiTietPhieu\n(canBienBan,\nduocCapNhat)
-CTL --> TR -- : 11: "phieu-giao"
-NV -> TR : 12: Nhập chạy thử,\nphát sinh, phí;\nđánh dấu khách ký
-TR -> CTL ++ : 13: bienBan(ma,\nketQuaChayThu,\n…, khachDaKy)
-CTL -> BUS ++ : 14: luuBienBan\n(maPhieu, …)
-BUS -> PGD ++ : 15: layDayDu(ma)
-PGD --> BUS -- : 16: PhieuGiaoHang
-BUS -> TKB ++ : 17: nhanVien\nHienTai()
-TKB --> BUS -- : 18: nv
-BUS -> BUS : 19: phieuDuoc\nCapNhat,\ncanBienBan
-alt không đúng người, không có việc lắp, hoặc phí âm
-  BUS --> CTL : 20: LoiNghiepVu
-  CTL --> TR : 21: báo lỗi
+BUS -> BGD ++ : 10: dangDung()
+BGD --> BUS -- : 11: mục bảng giá
+BUS --> CTL -- : 12: ChiTietPhieu
+CTL --> TR -- : 13: "phieu-giao"
+NV -> TR : 14: Nhập biên\nbản, khách ký
+TR -> CTL ++ : 15: bienBan\n(ma, …)
+CTL -> BUS ++ : 16: luuBienBan\n(maPhieu, …)
+BUS -> BUS : 17: khoaPhieu\nDuocCapNhat;\ncanBienBan
+BUS -> PXD ++ : 18: theoDon(don)
+PXD --> BUS -- : 19: máy DA_XUAT
+BUS -> BGD ++ : 20: dangDung()
+BGD --> BUS -- : 21: mục bảng giá
+alt sai người, serial không thuộc đơn, mục không có, số âm
+  BUS --> CTL : 22: LoiNghiepVu
+  CTL --> TR : 23: báo lỗi
 else hợp lệ
-  BUS -> PLD ++ : 22: theoPhieu\nGiao(ma)
-  PLD --> BUS -- : 23: bb cũ\nhoặc mới
-  BUS -> PLD ++ : 24: save(bb)\n[kết quả, phí,\nkhachDaKy]
+  BUS -> BUS : 24: cộng công lắp,\nvật tư; mienPhiLap\n(don) thì phí lắp 0
+  BUS -> PLD ++ : 25: save(bb)\n[máy, chi tiết]
   deactivate PLD
-  BUS --> CTL : 25: xong
-  CTL --> TR : 26: "Đã lưu biên\nbản lắp đặt"
+  BUS --> CTL : 26: xong
+  CTL --> TR : 27: "Đã lưu biên\nbản lắp đặt"
 end
 deactivate BUS
 deactivate CTL

@@ -87,7 +87,6 @@ public class BaoCaoController {
         model.addAttribute("bc", bc);
         model.addAttribute("dsDanhMuc", bus.danhMuc());
         model.addAttribute("sapHet", bus.mauSapHet());
-        model.addAttribute("mucToiThieu", BaoCaoBUS.MUC_TON_TOI_THIEU);
         return "quan-tri/g1/ton-kho";
     }
 

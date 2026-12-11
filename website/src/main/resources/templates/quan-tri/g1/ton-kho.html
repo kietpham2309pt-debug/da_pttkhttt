@@ -47,7 +47,7 @@
                         <p th:if="${!bc.coDuLieu()}">Không có dữ liệu.</p>
                         <th:block th:if="${bc.coDuLieu()}">
                             <p class="chu-phu">Tồn cuối kỳ = tồn đầu kỳ + nhập trong kỳ + nhập lại (máy giao không thành, máy trả về còn tốt) − xuất trong kỳ.
-                                Dòng tô màu: mẫu còn bán có tồn cuối kỳ từ <span th:text="${mucToiThieu}">2</span> máy trở xuống.</p>
+                                Dòng tô màu: mẫu còn bán có tồn cuối kỳ bằng hoặc dưới mức tồn tối thiểu đặt riêng cho mẫu đó (0 = không theo dõi).</p>
                             <div class="cuon-ngang">
                                 <table class="bang-dl">
                                     <thead>
@@ -61,6 +61,7 @@
                                         <th class="canh-phai">Nhập lại</th>
                                         <th class="canh-phai">Xuất trong kỳ</th>
                                         <th class="canh-phai">Tồn cuối kỳ</th>
+                                        <th class="canh-phai">Tồn tối thiểu</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -74,6 +75,7 @@
                                         <td class="canh-phai" th:text="${d.nhapLai()}">0</td>
                                         <td class="canh-phai" th:text="${d.xuat()}">0</td>
                                         <td class="canh-phai" th:text="${d.tonCuoi()}">0</td>
+                                        <td class="canh-phai" th:text="${d.tonToiThieu()}">0</td>
                                     </tr>
                                     <tr class="dong-tong">
                                         <td></td>
@@ -85,6 +87,7 @@
                                         <td class="canh-phai" th:text="${bc.tong().nhapLai()}">0</td>
                                         <td class="canh-phai" th:text="${bc.tong().xuat()}">0</td>
                                         <td class="canh-phai" th:text="${bc.tong().tonCuoi()}">0</td>
+                                        <td></td>
                                     </tr>
                                     </tbody>
                                 </table>
@@ -95,7 +98,7 @@
                     <div class="khoi">
                         <div class="khoi__dau">
                             <h2>Mẫu máy dưới mức tồn tối thiểu (hiện tại)</h2>
-                            <span class="the-nhan the-nhan--vang" th:text="'Còn từ ' + ${mucToiThieu} + ' máy trở xuống trong kho'">≤ 2</span>
+                            <span class="the-nhan the-nhan--vang">Trong kho ≤ tồn tối thiểu của mẫu</span>
                         </div>
                         <p th:if="${#lists.isEmpty(sapHet)}" class="chu-phu">Không có mẫu máy nào dưới mức tồn tối thiểu.</p>
                         <div class="cuon-ngang" th:if="${!#lists.isEmpty(sapHet)}">
@@ -106,6 +109,7 @@
                                     <th>Tên mẫu máy</th>
                                     <th>Danh mục</th>
                                     <th class="canh-giua">Trong kho</th>
+                                    <th class="canh-giua">Tồn tối thiểu</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -114,6 +118,7 @@
                                     <td th:text="${t.tenSanPham()}">Tên</td>
                                     <td th:text="${t.danhMuc()}">Danh mục</td>
                                     <td class="canh-giua"><span class="the-nhan the-nhan--do" th:text="${t.trongKho()}">0</span></td>
+                                    <td class="canh-giua" th:text="${t.tonToiThieu()}">2</td>
                                 </tr>
                                 </tbody>
                             </table>

@@ -1,0 +1,52 @@
+@startuml lop-pt-g4b
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+class LichSuTrangThaiDon {
+  maLichSu
+  trangThaiCu
+  trangThaiMoi
+  thoiDiem
+  ghiChu
+  --
+}
+class YeuCauDoiTra {
+  maYeuCau
+  ngayYeuCau
+  loaiLyDo
+  lyDo
+  hinhThuc
+  tinhTrangMay
+  conSeal
+  phiKhauTru
+  soTienHoan
+  laNgoaiLe
+  ghiChuYKienChu
+  trangThai
+  ngayDuyet
+  lyDoTuChoi
+  ngayNhanMay
+  cachHoanTien
+  ngayHoanTien
+  loiKhiChayThu
+  --
+  trongHanDoiTra()
+  duyet()
+  tuChoi()
+  nhanMay()
+  hoanTien()
+}
+class DonHang <<G3>>
+class NhanVien <<G1>>
+class SanPhamSerial <<G5>>
+NhanVien -- "*" YeuCauDoiTra : nhanVienTiepNhan [1]\nnguoiDuyet [0..1]\nnhanVienNhanMay [0..1]\nkeToanHoan [0..1]
+DonHang "1" *-- "*" LichSuTrangThaiDon
+NhanVien "0..1" -- "*" LichSuTrangThaiDon
+DonHang "1" -- "*" YeuCauDoiTra
+SanPhamSerial "*" -- "*" YeuCauDoiTra : serial
+@enduml

@@ -16,6 +16,15 @@ start
 |Hệ thống|
 :Hiện đơn, máy và serial theo phiếu xuất kho, số tiền còn phải thu;
 |Nhân viên giao hàng – kỹ thuật\n(hoặc Nhân viên bán hàng)|
+if () then ([khảo sát])
+  :Khảo sát chỗ lắp, chọn sẵn sàng hay chưa, nhập kết quả, bấm "Ghi kết quả khảo sát";
+  |Hệ thống|
+  :Lưu kết quả, phiếu sang Đã khảo sát, đơn không đổi;
+  stop
+else ([giao])
+endif
+|Nhân viên giao hàng – kỹ thuật\n(hoặc Nhân viên bán hàng)|
+:Bấm "In phiếu giao", in 2 liên;
 :Giao máy, khách kiểm hàng;
 if () then ([không nhận])
   :Nhập lý do, đánh dấu "chỉ hẹn giao lại" nếu khách hẹn, bấm "Không thành công";
@@ -31,13 +40,13 @@ else ([không lắp])
 endif
 :Khách ký phiếu giao; nhập tiền thu khi giao, bấm "Đã giao";
 |Hệ thống|
-:Kiểm tra đơn Đang giao, biên bản có chữ ký khách nếu có lắp;
+:Khoá đơn, phiếu; kiểm tra đơn Đang giao, biên bản có chữ ký khách nếu có lắp, máy đổi do lỗi chạy thử đã xuất;
 if () then ([lỗi])
   :Báo lỗi, không đổi trạng thái;
   stop
 else ([hợp lệ])
 endif
-:Ghi tiền thu, phiếu sang Đã giao; máy Đã xuất sang Đã bán, ghi ngày bán;
+:Ghi tiền thu, phiếu sang Đã giao; yêu cầu máy lỗi chạy thử sang Hoàn tất; máy Đã xuất sang Đã bán, ghi ngày bán;
 :Đơn sang Hoàn thành, thêm lịch sử; thu thiếu thì báo số còn thiếu;
 stop
 @enduml

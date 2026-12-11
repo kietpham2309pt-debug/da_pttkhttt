@@ -32,8 +32,8 @@ if () then ([chọn "Không"])
   stop
 else ([đồng ý huỷ])
 endif
-:Kiểm tra lại đơn vẫn Chờ xác nhận;
-if () then ([vừa được nhân viên xác nhận])
+:Khoá dòng đơn hàng, kiểm tra lại đơn vẫn Chờ xác nhận;
+if () then ([không còn Chờ xác nhận])
   :Báo gọi cửa hàng để huỷ, không đổi đơn;
   stop
 else ([vẫn Chờ xác nhận])

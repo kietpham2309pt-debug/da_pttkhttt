@@ -19,11 +19,15 @@ class "phieu-xuat-lap.html" as T2 <<boundary>> {
 class "phieu-xuat-chi-tiet.html" as T3 <<boundary>> {
   phiếu đã khoá, serial
 }
+class "in-phieu-xuat.html" as T4 <<boundary>> {
+  mẫu 02-VT, 2 liên A4
+}
 class PhieuXuatController <<boundary>> {
-  + danhSach(model) : String
+  + danhSach(trang, model) : String
   + lap(loai, ma, model, ra) : String
   + luu(loai, ma, p, model, ra) : String
   + chiTiet(ma, model, ra) : String
+  + in(ma, model, ra) : String
 }
 class QuyenG5 <<control>> {
   + batBuoc(vai…) : NhanVien
@@ -31,6 +35,7 @@ class QuyenG5 <<control>> {
 class PhieuXuatBUS <<control>> {
   + donChoXuat() : List<DonChoXuat>
   + yeuCauDoiMayChoXuat()
+  + trang(trang) : KetQuaPhanTrang
   + taoPhieu(loai, ma) : PhieuXuatNhap
   + luu(loai, ma, serialChon, thuKho) : Long
   + xem(ma) : PhieuXuatXem
@@ -44,20 +49,25 @@ class DonHangBUS <<control>> {
 class DonHangTruyVanG5 <<DAO>> {
   + chuaCoPhieuXuat(tt)
   + kemChiTiet(ma)
-  + daCoPhieuXuat(ma)
+  + daCoPhieuXuat(ma), khoa(ma)
 }
 class SerialTruyVanG5 <<DAO>> {
   + theoMauVaTrangThai(ma, tt)
-  + dayDuNhieu(ds)
+  + khoaNhieu(ds)
 }
 class PhieuXuatTruyVanG5 <<DAO>> {
-  + danhSach()
-  + chiTiet(ma)
+  + trang(trang), chiTiet(ma)
+  + dongSoLuong(ma)
+  + existsByLyDoXuat(lyDo)
   + save(p)
 }
 class PhieuXuat <<entity>> {
   - ngayXuat : LocalDateTime
   - lyDoXuat : String
+}
+class DongPhieuXuat <<entity>> {
+  - soLuongYeuCau : int
+  - soLuongThucXuat : int
 }
 class SanPhamSerial <<entity>> {
   - soSerial : String
@@ -70,6 +80,7 @@ class DonHang <<entity>> {
 T1 ..> PhieuXuatController : GET /lap
 T2 ..> PhieuXuatController : POST /lap
 T3 ..> PhieuXuatController
+T4 ..> PhieuXuatController : GET /{ma}/in
 PhieuXuatController ..> QuyenG5
 PhieuXuatController ..> PhieuXuatBUS
 PhieuXuatBUS ..> SerialBUS
@@ -81,5 +92,6 @@ PhieuXuatTruyVanG5 ..> PhieuXuat
 SerialTruyVanG5 ..> SanPhamSerial
 DonHangTruyVanG5 ..> DonHang
 PhieuXuat "*" --> "1" DonHang
+PhieuXuat "1" *-- "1..*" DongPhieuXuat
 PhieuXuat "*" -- "1..*" SanPhamSerial : ChiTietPhieuXuat
 @enduml

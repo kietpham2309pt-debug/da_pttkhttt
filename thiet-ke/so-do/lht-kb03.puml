@@ -9,59 +9,71 @@ skinparam classAttributeIconSize 0
 hide circle
 hide empty members
 
-class "phieu-nhap-chon-don.html" as T1 <<boundary>> {
-  đơn đặt hàng chờ nhập
+class "phieu-nhap-lap.html\n+ g5-nhap-serial.js" as T1 <<boundary>> {
+  số hoá đơn, người giao, chứng từ,
+  thực nhập, đơn giá, serial;
+  kiểm serial khi quét
 }
-class "phieu-nhap-lap.html" as T2 <<boundary>> {
-  số hoá đơn, chứng từ,
-  thực nhập, đơn giá, serial
+class "phieu-nhap-chi-tiet.html" as T2 <<boundary>> {
+  phiếu đã khoá, phiếu
+  điều chỉnh: bỏ, thêm serial
 }
-class "phieu-nhap-chi-tiet.html" as T3 <<boundary>> {
-  phiếu đã khoá, serial
+class "in-phieu-nhap.html" as T3 <<boundary>> {
+  mẫu 01-VT, 2 liên A4
 }
 class PhieuNhapController <<boundary>> {
-  + danhSach(model) : String
+  + kiemSerial(so) : KetQuaKiemSerial
   + lap(donDat, model, ra) : String
   + luu(maDonDat, p, model, ra) : String
   + chiTiet(ma, model, ra) : String
+  + in(ma, model, ra) : String
+  + dieuChinh(ma, p, ra) : String
 }
 class QuyenG5 <<control>> {
   + batBuoc(vai…) : NhanVien
 }
 class PhieuNhapBUS <<control>> {
   + MUC_GIA_TRI_CAO = 15 000 000
-  + danhSach() : List<PhieuNhapDong>
+  + loiDinhDang(s) : String
+  + kiemSerial(so) : KetQuaKiemSerial
   + taoNhap(maDonDat) : PhieuNhapNhap
   + luu(f, thuKho) : Long
   + xem(ma) : PhieuNhapXem
-  + tachSerial(s) : List<String>
+}
+class DieuChinhBUS <<control>> {
+  + cuaPhieuNhap(ma)
+  + lapDieuChinhNhap(ma, serialThem,
+      serialBo, lyDo, nguoiLap) : Long
 }
 class DonDatBUS <<control>> {
-  + choNhap() : List<DonDatHangNCC>
   + xem(ma) : DonDatXem
   + daNhapTheoMau(maDonDat)
   + capNhatSauNhap(maDonDat) : boolean
 }
+class SerialBUS <<control>> {
+  + doiTrangThai(may, moi)
+}
 class PhieuNhapTruyVanG5 <<DAO>> {
-  + danhSach()
   + chiTiet(ma)
   + donGiaGanNhat(maSP)
+  + saveAndFlush(p)
 }
 class SerialTruyVanG5 <<DAO>> {
-  + phieuNhapCuaSerial(dsSerial)
-  + theoPhieuNhap(ma)
+  + phieuNhapCuaSerial(ds)
+  + khoaNhieu(ds)
+  + themMoi(s)
 }
 class DonDatTruyVanG5 <<DAO>> {
-  + theoTrangThai(tt)
-  + chiTiet(ma)
-  + daNhapTheoMau(ma)
+  + khoa(ma)
 }
-class "EntityManager (JPA)" as EM <<DAO>> {
-  + persist(obj)
-  + flush()
+class DieuChinhTruyVanG5 <<DAO>> {
+  + theoPhieuNhap(ma)
+  + save(p)
 }
 class PhieuNhap <<entity>> {
   - soHoaDonNCC : String
+  - ngayHoaDon : LocalDate
+  - nguoiGiao : String
   - ngayNhap : LocalDateTime
   - ghiChu : String
 }
@@ -72,28 +84,38 @@ class ChiTietPhieuNhap <<entity>> {
 }
 class SanPhamSerial <<entity>> {
   - soSerial : String
-  - ngayNhap : LocalDateTime
   - trangThai : TrangThaiSerial
 }
-class DonDatHangNCC <<entity>> {
-  - trangThai : TrangThaiDonDat
+class PhieuDieuChinh <<entity>> {
+  - loai : LoaiDieuChinh
+  - lyDo : String
 }
+class ChiTietDieuChinh <<entity>> {
+  - thaoTac : ThaoTacDieuChinh
+}
+class DonDatHangNCC <<entity>>
 
-T1 ..> PhieuNhapController : GET /lap
-T2 ..> PhieuNhapController : POST /lap
-T3 ..> PhieuNhapController
+T1 ..> PhieuNhapController : GET /kiem-serial,\nPOST /lap
+T2 ..> PhieuNhapController : POST /{ma}/dieu-chinh
+T3 ..> PhieuNhapController : GET /{ma}/in
 PhieuNhapController ..> QuyenG5
 PhieuNhapController ..> PhieuNhapBUS
-PhieuNhapController ..> DonDatBUS
+PhieuNhapController ..> DieuChinhBUS
 PhieuNhapBUS ..> DonDatBUS
+PhieuNhapBUS ..> DieuChinhBUS
 PhieuNhapBUS ..> PhieuNhapTruyVanG5
 PhieuNhapBUS ..> SerialTruyVanG5
-PhieuNhapBUS ..> EM
-DonDatBUS ..> DonDatTruyVanG5
-EM ..> PhieuNhap
-EM ..> SanPhamSerial
-DonDatTruyVanG5 ..> DonDatHangNCC
+PhieuNhapBUS ..> DonDatTruyVanG5
+DieuChinhBUS ..> SerialBUS
+DieuChinhBUS ..> SerialTruyVanG5
+DieuChinhBUS ..> DieuChinhTruyVanG5
+PhieuNhapTruyVanG5 ..> PhieuNhap
+SerialTruyVanG5 ..> SanPhamSerial
+DieuChinhTruyVanG5 ..> PhieuDieuChinh
 PhieuNhap "1" *-- "1..*" ChiTietPhieuNhap
 ChiTietPhieuNhap "1" -- "0..*" SanPhamSerial
-PhieuNhap "*" --> "0..1" DonDatHangNCC
+PhieuNhap "*" --> "1" DonDatHangNCC
+PhieuDieuChinh "*" --> "0..1" PhieuNhap : phiếu gốc
+PhieuDieuChinh "1" *-- "1..*" ChiTietDieuChinh
+ChiTietDieuChinh "*" --> "1" SanPhamSerial
 @enduml

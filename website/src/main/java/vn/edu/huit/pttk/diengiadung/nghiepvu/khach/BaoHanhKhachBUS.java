@@ -63,7 +63,7 @@ public class BaoHanhKhachBUS {
         LocalDate hanGoc = ngayBan.plusMonths(thang);
         List<PhieuBaoHanh> phieu = hauMaiTV.phieuBaoHanh(may.getSoSerial());
         long oHang = BaoHanhBUS.soNgayOHang(phieu);
-        LocalDate han = hanGoc.plusDays(oHang);
+        LocalDate han = BaoHanhBUS.hanBaoHanh(hanGoc, phieu);
         Long maDon = may.getDonHangBan() == null ? null : may.getDonHangBan().getMaDonHang();
         boolean daTraLai = may.getTrangThai() != TrangThaiSerial.DA_BAN && may.getTrangThai() != TrangThaiSerial.DANG_BAO_HANH;
         KetQuaBaoHanh kq = new KetQuaBaoHanh(may.getSoSerial(), may.getSanPham().getTenSanPham(), may.getSanPham().getModel(),

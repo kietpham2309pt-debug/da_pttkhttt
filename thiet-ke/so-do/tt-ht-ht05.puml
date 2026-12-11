@@ -10,30 +10,41 @@ hide footbox
 actor "__: Quản lý__\n__cửa hàng__" as QL
 boundary "__: ton-kho__\n__.html__" as TR
 boundary "__: BaoCao__\n__Controller__" as CTL
-control "__: BaoCaoBUS__" as BUS
-participant "__: KhoTruy__\n__VanG12__" as KHO <<DAO>>
+control "__: BaoCao__\n__BUS__" as BUS
+participant "__: KhoTruyVan__\n__G12__" as KHO <<DAO>>
 participant "__: SanPham__\n__TruyVanG12__" as SP <<DAO>>
-database "__: CSDL__" as DB
 
-QL -> TR : 1: Chọn mục\nBáo cáo tồn\nkho, bảo hành
+QL -> TR : 1: Chọn từ ngày,\nđến ngày, danh\nmục, bấm Xem
 activate TR
-TR -> CTL ++ : 2: tonKho(model)
-CTL -> BUS ++ : 3: tonKho()
-BUS -> KHO ++ : 4: demSerialTheo\nTrangThai()
-KHO -> DB ++ : 5: select … group by\nmẫu máy, trạng thái
-DB --> KHO -- : 6: các dòng
-KHO --> BUS -- : 7: số chiếc máy\ntheo mẫu, trạng thái
-BUS -> SP ++ : 8: layTatCa\nKemDanhMuc()
-SP --> BUS -- : 9: List<SanPham>
-BUS -> BUS : 10: ghép mỗi mẫu một\nDongTonKho; sapHet nếu\nđang bán và trongKho\n≤ MUC_TON_TOI_THIEU
-BUS --> CTL -- : 11: List<DongTonKho>
-CTL -> BUS ++ : 12: mauSapHet()
-BUS --> CTL -- : 13: mẫu dưới mức tối\nthiểu, xếp tăng dần
-CTL -> BUS ++ : 14: phieuBaoHanh\nDangMo()
-BUS -> KHO ++ : 15: phieuBaoHanh\nDangMo()
-KHO --> BUS -- : 16: phiếu chưa\nDA_TRA_KHACH
-BUS --> CTL -- : 17: List<PhieuBaoHanh>
-CTL --> TR -- : 18: "quan-tri/g1/\nton-kho"
-TR --> QL : 19: bảng mẫu sắp hết,\nbảng tồn theo mẫu,\nbảng máy đang\nbảo hành, gửi hãng
+TR -> CTL ++ : 2: tonKho(tuNgay,\ndenNgay, danhMuc)
+CTL -> BUS ++ : 3: nhapXuatTon\n(tu, den, ma)
+alt kỳ không hợp lệ
+  BUS --> CTL : 4: LoiNghiepVu("Kỳ\nbáo cáo không\nhợp lệ.")
+  CTL -> BUS : 5: nhapXuatTon(đầu\ntháng, hôm nay,\nnull)
+else hợp lệ
+  BUS -> BUS : 6: đến ngày sau\nhôm nay thì cắt,\nghi chú
+end
+BUS -> KHO ++ : 7: demNhap\nTheoKy(…)
+KHO --> BUS -- : 8: số nhập trước kỳ,\ntrong kỳ theo mẫu
+BUS -> KHO ++ : 9: demRaVao\nKhoTheoKy(…,\nTRONG_KHO)
+KHO --> BUS -- : 10: số vào, ra kho\ntừ LichSuSerial
+BUS -> SP ++ : 11: layTatCa\nKemDanhMuc()
+SP --> BUS -- : 12: mẫu máy
+loop mỗi mẫu
+  BUS -> BUS : 13: tồn đầu, nhập\nmới, nhập lại,\nxuất, tồn cuối;\nTonKhoBUS.\ntonToiThieu(sp)
+end
+BUS -> KHO ++ : 14: phieuBaoHanh\nDangMo()
+KHO --> BUS -- : 15: phiếu chưa\ntrả khách
+BUS --> CTL -- : 16: BaoCaoTonKho\n(dòng, dòng tổng,\nbảo hành)
+CTL -> BUS ++ : 17: mauSapHet()
+BUS --> CTL -- : 18: mẫu sắp hết
+CTL --> TR -- : 19: bảng nhập –\nxuất – tồn
+opt xuất tệp
+  QL -> TR : 20: Bấm Xuất CSV
+  TR -> CTL ++ : 21: xuatTonKho(tuNgay,\ndenNgay, danhMuc)
+  CTL -> BUS ++ : 22: nhapXuatTon(…),\nxuatCsvTonKho(bc)
+  BUS --> CTL -- : 23: byte[] CSV
+  CTL --> TR -- : 24: tệp\nbao-cao-ton-kho_…csv
+end
 deactivate TR
 @enduml

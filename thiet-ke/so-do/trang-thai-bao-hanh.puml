@@ -11,10 +11,10 @@ state "Đã gửi hãng" as GH
 state "Đã nhận về" as NV
 state "Đã trả khách" as TK
 
-[*] --> TN : nhân viên bán hàng lập phiếu\n(UC-KB-06)
+[*] --> TN : nhân viên bán hàng lập phiếu,\nchọn cách xử lý (UC-KB-06)
 TN --> GH : thủ kho gửi trung tâm\nbảo hành hãng
-GH --> NV : thủ kho nhận máy đã sửa
-TN --> TK : xử lý tại cửa hàng\n(lỗi do lắp đặt)
-NV --> TK : nhân viên bán hàng\ntrả máy cho khách
+GH --> NV : thủ kho nhận máy,\nghi kết quả của hãng
+TN --> TK : xử lý tại chỗ (lỗi do\nlắp đặt, bảo hành tại nhà)
+NV --> TK : nhân viên bán hàng trả máy,\nlưu hạn bảo hành mới
 TK --> [*]
 @enduml

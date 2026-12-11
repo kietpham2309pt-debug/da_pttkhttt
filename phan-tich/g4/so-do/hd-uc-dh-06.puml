@@ -14,13 +14,13 @@ start
 |Nhân viên bán hàng|
 :Chọn máy, hình thức, lý do, tình trạng; bấm "Gửi duyệt";
 |Hệ thống|
-:Kiểm serial thuộc đơn, Đã bán, chưa có yêu cầu chờ;
+:Kiểm đơn Hoàn thành, serial thuộc đơn, Đã bán, chưa có yêu cầu chờ;
 if () then ([lỗi])
-  :Báo serial không khớp hoặc trùng yêu cầu;
+  :Báo serial không khớp hoặc mở yêu cầu trùng;
   stop
 else ([hợp lệ])
 endif
-:Đối chiếu hạn 7 ngày, 30 ngày, seal, đã lắp; không đạt thì đánh dấu Ngoại lệ; tạo yêu cầu Chờ duyệt;
+:Đối chiếu hạn 7 ngày, 30 ngày, seal, đã lắp; không đạt mà xin ngoại lệ thì đánh dấu Ngoại lệ; tạo yêu cầu Chờ duyệt;
 |Quản lý cửa hàng|
 :Mở yêu cầu, sửa phí khấu trừ nếu cần;
 if () then ([từ chối])
@@ -33,23 +33,23 @@ endif
 |Quản lý cửa hàng|
 :Bấm "Duyệt";
 |Hệ thống|
-:Yêu cầu sang Đã duyệt, ghi người duyệt;
+:Yêu cầu sang Đã duyệt, ghi người duyệt; máy giữ Đã bán;
 |Nhân viên bán hàng|
 :Nhận lại máy, bấm "Đã nhận máy";
 |Hệ thống|
-:Máy sang Trả về kho;
+:Máy sang Trả về kho, chờ thủ kho nhận về kho; ghi ngày nhận, người nhận;
 if () then ([đổi máy])
-  :Tạo yêu cầu xuất máy cùng mẫu (UC-KB-04);
+  :Yêu cầu hiện trong danh sách chờ xuất máy đổi; thủ kho lập phiếu xuất máy cùng mẫu (UC-KB-04);
   |Nhân viên bán hàng|
   :Giao máy mới, bấm "Đã giao máy đổi";
   |Hệ thống|
-  :Máy mới sang Đã bán, đơn giữ Hoàn thành;
+  :Máy mới sang Đã bán; yêu cầu Hoàn tất; đơn giữ Hoàn thành;
   stop
 else ([trả hàng])
 endif
 |Kế toán|
 :Hoàn tiền theo cách khách đã trả, bấm "Đã hoàn tiền";
 |Hệ thống|
-:Lưu số tiền hoàn; trả cả đơn thì đơn sang Đã trả hàng;
+:Kiểm đã nhận máy, đúng cách khách đã trả; lưu giao dịch hoàn tiền, cách hoàn, ngày, người hoàn; yêu cầu Hoàn tất; trả cả đơn thì đơn sang Đã trả hàng;
 stop
 @enduml

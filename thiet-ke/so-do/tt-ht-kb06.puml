@@ -27,7 +27,7 @@ deactivate PBD
 BUS -> BUS : 6: tính hạn\nbảo hành
 BUS --> CTL -- : 7: List<MayTraCuu>
 CTL --> TR -- : 8: kết quả tra cứu
-NV -> TR : 9: Ghi lỗi, tình\ntrạng, ngày hẹn;\nbấm Lưu
+NV -> TR : 9: Ghi lỗi, tình\ntrạng, loại xử lý,\nngày hẹn; bấm Lưu
 TR -> CTL ++ : 10: tiepNhan(serial,\nhoTen, …, dongYCoPhi)
 CTL -> BUS ++ : 11: tiepNhan(…, nv)
 BUS -> BUS : 12: mot(soSerial)
@@ -35,12 +35,12 @@ alt có phiếu đang mở, máy không Đã bán, đã bảo hành\n3 lần, ho
   BUS --> CTL : 13: LoiNghiepVu
   CTL --> TR : 14: báo lỗi,\nkhông lập phiếu
 else hợp lệ
-  BUS -> PBD ++ : 15: save(p)\n[DA_TIEP_NHAN]
+  BUS -> PBD ++ : 15: save(p)\n[DA_TIEP_NHAN,\nloaiXuLy, coPhi]
   deactivate PBD
   BUS -> SB ++ : 16: doiTrangThai(may,\nDANG_BAO_HANH)
   deactivate SB
   BUS --> CTL : 17: PhieuBaoHanh
-  CTL --> TR : 18: phiếu #…,\nin 2 liên
+  CTL --> TR : 18: phiếu #…; nút\nIn (2 liên, A4)
 end
 deactivate BUS
 deactivate CTL
@@ -55,7 +55,7 @@ deactivate CTL
 NV -> TR : 23: Bấm Đã\ntrả khách
 TR -> CTL ++ : 24: traKhach\n(ma, ketQua)
 CTL -> BUS ++ : 25: traKhach\n(ma, ketQua)
-BUS -> PBD ++ : 26: save(p)\n[DA_TRA_KHACH]
+BUS -> PBD ++ : 26: save(p)\n[DA_TRA_KHACH,\nhanBaoHanhMoi]
 deactivate PBD
 BUS -> SB ++ : 27: doiTrangThai(serial,\nDA_BAN)
 deactivate SB

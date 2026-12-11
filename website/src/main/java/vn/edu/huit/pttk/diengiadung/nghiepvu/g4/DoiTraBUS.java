@@ -22,6 +22,7 @@ import vn.edu.huit.pttk.diengiadung.khodulieu.g4.PhieuXuatTruyVanG4;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g4.SerialTruyVanG4;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g4.YeuCauDoiTraTruyVanG4;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.DonHangBUS;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.KetQuaPhanTrang;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.SerialBUS;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.TaiKhoanBUS;
@@ -47,6 +48,7 @@ import vn.edu.huit.pttk.diengiadung.thucthe.YeuCauDoiTra;
 @Service
 public class DoiTraBUS {
 
+    private static final int SO_DONG_MOI_TRANG = 15;
     public static final int HAN_DOI_Y = 7;
     public static final int HAN_LOI_NHA_SAN_XUAT = 30;
     public static final int PHAN_TRAM_KHAU_TRU_DOI_Y = 10;
@@ -96,13 +98,13 @@ public class DoiTraBUS {
     }
 
     @Transactional(readOnly = true)
-    public PhanTrang<YeuCauDoiTra> danhSach(TrangThaiDoiTra trangThai, Integer trang) {
-        Page<Long> page = yeuCauDAO.maTheoTrang(trangThai, PhanTrang.yeuCau(trang, PhanTrang.CO_TRANG_MAC_DINH));
+    public KetQuaPhanTrang<YeuCauDoiTra> danhSach(TrangThaiDoiTra trangThai, Integer trang) {
+        Page<Long> page = yeuCauDAO.maTheoTrang(trangThai, KetQuaPhanTrang.yeuCau(trang, SO_DONG_MOI_TRANG));
         if (page.getNumber() > 0 && page.getNumber() >= page.getTotalPages()) {
-            page = yeuCauDAO.maTheoTrang(trangThai, PhanTrang.yeuCau(Math.max(1, page.getTotalPages()), PhanTrang.CO_TRANG_MAC_DINH));
+            page = yeuCauDAO.maTheoTrang(trangThai, KetQuaPhanTrang.yeuCau(Math.max(1, page.getTotalPages()), SO_DONG_MOI_TRANG));
         }
         List<YeuCauDoiTra> ds = page.isEmpty() ? List.of() : yeuCauDAO.theoMa(page.getContent());
-        return PhanTrang.tu(page, ds);
+        return KetQuaPhanTrang.tu(page, ds);
     }
 
     @Transactional(readOnly = true)

@@ -68,7 +68,7 @@
                     <div class="khoi" th:if="${sapHet != null}">
                         <div class="khoi__dau">
                             <h2>Mẫu máy sắp hết hàng</h2>
-                            <span class="the-nhan the-nhan--vang">Còn từ 2 máy trở xuống trong kho</span>
+                            <span class="the-nhan the-nhan--vang">Trong kho ≤ tồn tối thiểu của mẫu</span>
                         </div>
                         <p th:if="${#lists.isEmpty(sapHet)}" class="chu-phu">Không có mẫu máy nào dưới mức tồn tối thiểu.</p>
                         <div class="cuon-ngang" th:if="${!#lists.isEmpty(sapHet)}">
@@ -79,6 +79,7 @@
                                     <th>Tên mẫu máy</th>
                                     <th>Danh mục</th>
                                     <th class="canh-giua">Trong kho</th>
+                                    <th class="canh-giua">Tồn tối thiểu</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -87,6 +88,7 @@
                                     <td th:text="${t.tenSanPham()}">Tên</td>
                                     <td th:text="${t.danhMuc()}">Danh mục</td>
                                     <td class="canh-giua"><span class="the-nhan the-nhan--do" th:text="${t.trongKho()}">0</span></td>
+                                    <td class="canh-giua" th:text="${t.tonToiThieu()}">2</td>
                                 </tr>
                                 </tbody>
                             </table>

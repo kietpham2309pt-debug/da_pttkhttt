@@ -1,6 +1,6 @@
 # Đặc tả use case hệ thống · G2 Sản phẩm và khuyến mãi
 
-Bản 0.1 (14/10/2026) · G2 · làm đúng khuôn mục 2 của [`../chung/mau-dac-ta.md`](../chung/mau-dac-ta.md) · mã, tên, tác nhân theo [`../chung/danh-muc-use-case.md`](../chung/danh-muc-use-case.md)
+Bản 0.1 (14/10/2026), cập nhật 30/11/2026 cho khớp website · G2 · làm đúng khuôn mục 2 của [`../chung/mau-dac-ta.md`](../chung/mau-dac-ta.md) · mã, tên, tác nhân theo [`../chung/danh-muc-use-case.md`](../chung/danh-muc-use-case.md)
 
 `QĐx` dẫn lại quy tắc nghiệp vụ của BUC-01 ở [`dac-ta-nghiep-vu.md`](dac-ta-nghiep-vu.md); `YC-xx` là yêu cầu ở [`../chung/hien-trang-va-yeu-cau.md`](../chung/hien-trang-va-yeu-cau.md) mục 3, 4.
 
@@ -69,19 +69,19 @@ QĐ7 (danh mục quyết định bộ thông số gợi ý ở UC-SP-02, ví d�
 | Bước | Tác nhân | Hệ thống |
 |---|---|---|
 | 1 | Chọn mục Sản phẩm ở trang quản trị | Hiện danh sách mẫu máy: mã, ảnh, tên, model, danh mục, thương hiệu, giá bán, trạng thái; ô tìm theo tên hoặc model; nút Thêm mẫu máy |
-| 2 | Bấm Thêm mẫu máy | Hiện biểu mẫu: tên, model, danh mục, thương hiệu, thời hạn bảo hành (tháng), cần lắp đặt (có, không), nhãn năng lượng, mô tả, ảnh; ô giá bán chỉ để xem |
+| 2 | Bấm Thêm mẫu máy | Hiện biểu mẫu: tên, model, danh mục, thương hiệu, thời hạn bảo hành (tháng), cần lắp đặt (có, không), nhãn năng lượng (ví dụ "5 sao", không bắt buộc), mô tả, ảnh; ô giá bán chỉ để xem |
 | 3 | Chọn danh mục | Hiện bảng thông số theo danh mục, ví dụ bếp từ: công suất, điện áp, kích thước khoét đá; máy hút mùi: lưu lượng hút; máy rửa chén: số bộ chén |
-| 4 | Nhập thông tin và thông số, chọn ảnh, bấm Lưu | Kiểm tra ô bắt buộc (tên, model, danh mục, thương hiệu, thời hạn bảo hành, ít nhất một ảnh) và kiểu số của các thông số đo được |
+| 4 | Nhập thông tin và thông số, chọn ảnh, bấm Lưu | Kiểm tra ô bắt buộc (tên, model, danh mục, thương hiệu, thời hạn bảo hành, ít nhất một ảnh), nhãn năng lượng không quá 60 ký tự và kiểu số của các thông số đo được |
 | 5 | | Kiểm tra model chưa có ở mẫu máy khác cùng thương hiệu |
 | 6 | | Sinh mã mẫu máy; lưu mẫu máy ở trạng thái Chưa mở bán cùng thông số và ảnh; ghi người tạo, thời điểm |
-| 7 | | Báo "Đã lưu mẫu máy, chờ Quản lý cửa hàng đặt giá bán"; mẫu máy hiện trong danh sách "Chờ đặt giá" của Quản lý cửa hàng |
+| 7 | | Báo "Đã lưu mẫu máy, chờ Quản lý cửa hàng đặt giá bán"; mẫu máy hiện trong danh sách "Chờ đặt giá" của Quản lý cửa hàng. Nhãn năng lượng (nếu có) hiện ở trang chi tiết mẫu máy (UC-SP-06) |
 
 **Luồng thay thế:**
 - `2a.` Sửa mẫu máy: chọn một mẫu máy trong danh sách, bấm Sửa; hệ thống hiện biểu mẫu có sẵn dữ liệu, ô giá bán chỉ để xem; làm tiếp bước 4. Khi lưu, hệ thống giữ bản thông tin cũ kèm thời điểm thay; đơn đã đặt vẫn giữ tên và giá lúc đặt.
 - `2b.` Ngừng bán: chọn mẫu máy, bấm Ngừng bán, xác nhận; hệ thống đổi trạng thái sang Ngừng bán, ẩn khỏi trang khách nhưng không xoá dữ liệu.
 - `4a.` Thiếu ô bắt buộc hoặc thông số sai kiểu: báo ngay dưới ô đó, không lưu.
 - `4b.` Mẫu máy thuộc danh mục bếp âm mà để trống kích thước khoét đá: báo "Cần nhập kích thước khoét đá", không lưu.
-- `4c.` Mẫu máy thuộc danh mục bắt buộc dán nhãn năng lượng (như nồi cơm điện, quạt) mà để trống nhãn năng lượng: báo nhắc nhập, không lưu.
+- `4c.` Mẫu máy thuộc danh mục bắt buộc dán nhãn năng lượng (như nồi cơm điện, quạt) mà để trống nhãn năng lượng: báo nhắc nhập, không lưu. Nhãn năng lượng dài quá 60 ký tự: báo "Nhãn năng lượng tối đa 60 ký tự", không lưu.
 - `5a.` Model đã có: báo "Model này đã có", mở mẫu máy đã có để sửa thay vì tạo trùng.
 
 **Ngoại lệ:** ảnh sai định dạng hoặc quá dung lượng cho phép: báo, bỏ ảnh đó, giữ phần còn lại của biểu mẫu · mất kết nối khi lưu: báo lỗi, giữ dữ liệu trên biểu mẫu để lưu lại · hai người cùng sửa một mẫu máy: người lưu sau được báo dữ liệu đã đổi và phải tải lại.
@@ -89,7 +89,7 @@ QĐ7 (danh mục quyết định bộ thông số gợi ý ở UC-SP-02, ví d�
 **Quy tắc nghiệp vụ:** QĐ7 (thông số khách hay hỏi, nhãn năng lượng); YC-SP-02 (nhập một lần thay cho tệp thông số riêng); YC-SP-08 (thông tin mẫu máy đã đăng giữ ít nhất 1 năm, đổi thông tin không làm đổi đơn cũ);
 YC-SP-09 (Nhân viên bán hàng không sửa được giá, giá đặt ở UC-SP-03); YC-HT-05 (lưu vết người sửa); YC-PCN-01 (không xoá cứng mẫu máy đã có trên đơn).
 
-**Ghi chú hiện thực:** website (`QuanTriSanPhamBUS.luu()`) chỉ ghi ngày tạo, chưa giữ bản thông tin cũ và người sửa (luồng `2a`); chưa có ô nhãn năng lượng (luồng `4c`);
+**Ghi chú hiện thực:** website (`QuanTriSanPhamBUS.luu()`) chỉ ghi ngày tạo, chưa giữ bản thông tin cũ và người sửa (luồng `2a`); ô nhãn năng lượng (`SanPham.nhanNangLuong`, tối đa 60 ký tự) luôn không bắt buộc, chưa bắt nhập theo danh mục (luồng `4c`);
 ảnh nhập bằng đường dẫn, không tải tệp và chưa bắt buộc có ảnh; model kiểm trùng trên mọi thương hiệu; bảng thông số là các dòng tên, giá trị nhập tự do kèm gợi ý theo danh mục;
 nút Ngừng bán (luồng `2b`) chỉ vai Quản lý cửa hàng bấm được; chưa phát hiện hai người cùng sửa.
 
@@ -156,9 +156,9 @@ mở bán (`6a`) là nút riêng ở danh sách, không tự mở bán khi đặ
 | Bước | Tác nhân | Hệ thống |
 |---|---|---|
 | 1 | Chọn mục Khuyến mãi ở trang quản trị | Hiện danh sách chương trình: tên, loại, mức giảm hoặc quà, ngày bắt đầu, ngày kết thúc, trạng thái (Sắp chạy, Đang chạy, Đã kết thúc); nút Thêm |
-| 2 | Bấm Thêm | Hiện biểu mẫu: tên chương trình; loại (giảm giá theo mẫu máy, giảm theo hãng, quà tặng, mã giảm giá); mức giảm (số tiền hoặc phần trăm) hoặc tên quà; ngày bắt đầu, ngày kết thúc; phạm vi (mẫu máy hoặc thương hiệu); mã giảm giá (với loại mã); người duyệt, ngày duyệt |
+| 2 | Bấm Thêm | Hiện biểu mẫu: tên chương trình; loại (giảm giá theo mẫu máy, giảm theo hãng, quà tặng, mã giảm giá); mức giảm (số tiền hoặc phần trăm) hoặc tên quà; ngày bắt đầu, ngày kết thúc; phạm vi (mẫu máy hoặc thương hiệu; với mã giảm giá: một thương hiệu và/hoặc danh sách mẫu máy, để trống là áp mọi mẫu máy); mã giảm giá (với loại mã); người duyệt, ngày duyệt |
 | 3 | Nhập thông tin, chọn mẫu máy hoặc thương hiệu áp dụng, bấm Lưu | Kiểm tra ô bắt buộc; ngày kết thúc không trước ngày bắt đầu; mức giảm lớn hơn 0, phần trăm không quá 100 |
-| 4 | | Với loại mã giảm giá: kiểm tra mã chưa trùng với mã khác |
+| 4 | | Với loại mã giảm giá: kiểm tra mã chưa trùng với mã khác; nếu chọn cả thương hiệu và mẫu máy thì mọi mẫu máy đã chọn phải thuộc thương hiệu đó |
 | 5 | | Kiểm tra mỗi mẫu máy trong phạm vi chưa có khuyến mãi cùng loại trùng thời gian |
 | 6 | | Tính giá sau khuyến mãi của từng mẫu máy, so với giá nhập gần nhất |
 | 7 | | Lưu khuyến mãi, ghi người lập, người duyệt, thời điểm; báo "Đã lưu"; khuyến mãi hiện ở trang Tổng quan của nhân viên bán hàng (thay cho thông báo bằng văn bản ở bước 8 của BUC-01) |
@@ -168,6 +168,7 @@ mở bán (`6a`) là nút riêng ở danh sách, không tự mở bán khi đặ
 - `2b.` Dừng sớm: chọn khuyến mãi Đang chạy, bấm Dừng, nhập lý do; hệ thống đặt ngày kết thúc là hôm nay, ghi lý do và người dừng. Khuyến mãi đã áp vào đơn không xoá được, chỉ dừng.
 - `3a.` Thiếu ô hoặc ngày sai: báo dưới ô, không lưu.
 - `4a.` Mã đã có: báo "Mã giảm giá đã tồn tại", cho nhập mã khác.
+- `4b.` Mẫu máy đã chọn không thuộc thương hiệu của mã: báo "Mẫu máy không thuộc thương hiệu đã chọn nên mã không bao giờ áp được: …" kèm tên mẫu máy, không lưu.
 - `5a.` Mẫu máy đã có khuyến mãi cùng loại trùng thời gian: báo tên mẫu máy và chương trình đang trùng; quản lý bỏ mẫu máy đó khỏi phạm vi hoặc đổi ngày rồi lưu lại.
 - `6a.` Giá sau khuyến mãi thấp hơn giá nhập gần nhất: cảnh báo, bắt nhập lý do mới cho lưu; lý do ghi vào lưu vết để chủ cửa hàng xem lại.
 
@@ -177,7 +178,9 @@ mở bán (`6a`) là nút riêng ở danh sách, không tự mở bán khi đặ
 QĐ5 (ngoài thời gian hiệu lực thì không hiện, không áp; tới ngày kết thúc hệ thống tự chuyển Đã kết thúc); YC-SP-06 (ghi người duyệt); YC-SP-09, YC-HT-05 (cảnh báo dưới giá nhập, lưu vết; bước 6 là G2 mở rộng YC-SP-09 sang khuyến mãi).
 Giá nhập gần nhất lấy từ đâu do G2 và G5 chốt (việc còn lại 2 ở `hien-trang-va-yeu-cau.md` mục 7).
 
-**Ghi chú hiện thực:** website (`QuanTriKhuyenMaiBUS`) có hai loại: giảm theo sản phẩm và mã giảm giá, quà tặng là ô kèm theo chương trình, chưa có loại giảm theo hãng;
+Danh sách chương trình ghi phạm vi từng dòng: mã giảm giá ghi "Áp cho mọi mẫu máy", "Áp cho các mẫu máy thương hiệu …" hoặc "Áp cho n mẫu máy chọn sẵn (của thương hiệu …)"; khi khách áp mã, UC-MH-08 chỉ tính giảm trên các dòng giỏ thuộc phạm vi này.
+
+**Ghi chú hiện thực:** website (`QuanTriKhuyenMaiBUS`) có hai loại: giảm theo sản phẩm và mã giảm giá, quà tặng là ô kèm theo chương trình, chưa có loại giảm theo hãng (phạm vi thương hiệu chỉ có ở mã giảm giá, cột `KhuyenMai.maThuongHieu`; danh sách mẫu máy lưu ở `KhuyenMaiSanPham`);
 chỉ ghi người tạo, chưa có ô người duyệt, ngày duyệt; dừng sớm (`2b`) làm bằng Tạm dừng, Chạy lại, không ghi lý do dừng; lý do khi giá sau giảm dưới giá nhập (`6a`) được ghi nối vào tên chương trình;
 kiểm trùng thời gian (`5a`) chỉ áp cho loại giảm theo sản phẩm; ngày bắt đầu không được trước hôm nay.
 
@@ -194,7 +197,7 @@ kiểm trùng thời gian (`5a`) chỉ áp cho loại giảm theo sản phẩm; 
 | Mô tả | Khách tìm mẫu máy theo tên hoặc model, lọc theo khoảng giá, thương hiệu, thông số để nhanh chóng ra những mẫu máy phù hợp |
 | Điều kiện trước | Không cần đăng nhập; có mẫu máy ở trạng thái Đang bán |
 | Điều kiện sau | Không thay đổi dữ liệu; khách thấy danh sách mẫu máy đúng điều kiện đã chọn |
-| Màn hình | `giao-dien/khach/danh-sach.html` (kết quả, bộ lọc thương hiệu, sắp xếp; ô tìm ở đầu mọi trang khách dẫn về trang này), `giao-dien/khach/san-pham.html` (chọn danh mục). Bộ lọc khoảng giá và thông số chưa có trên màn hình, bổ sung ở tuần 14 |
+| Màn hình | `giao-dien/khach/danh-sach.html` (kết quả, bộ lọc thương hiệu, sắp xếp; ô tìm ở đầu mọi trang khách dẫn về trang này), `giao-dien/khach/san-pham.html` (chọn danh mục). Trên website (`website/…/templates/khach/danh-sach.html`) bộ lọc có thêm khoảng giá và các nhóm thông số của danh mục |
 
 **Luồng sự kiện chính**
 
@@ -202,9 +205,9 @@ kiểm trùng thời gian (`5a`) chỉ áp cho loại giảm theo sản phẩm; 
 |---|---|---|
 | 1 | Gõ tên hoặc model vào ô tìm ở đầu trang, nhấn Enter | |
 | 2 | | Tìm mẫu máy Đang bán có tên hoặc model chứa từ khoá, không phân biệt chữ hoa, chữ thường |
-| 3 | | Hiện danh sách kết quả: ảnh, tên, giá bán đã gồm VAT, giá trước khuyến mãi gạch ngang nếu có khuyến mãi còn hạn, nhãn "Tạm hết hàng" nếu không còn chiếc máy nào Trong kho; số kết quả |
-| 4 | | Hiện bộ lọc theo kết quả: khoảng giá, thương hiệu, thông số của danh mục (ví dụ bếp từ: công suất, kích thước khoét đá); ô sắp xếp |
-| 5 | Chọn khoảng giá, đánh dấu thương hiệu, chọn thông số | Lọc lại theo mọi điều kiện đã chọn cùng lúc, cập nhật số kết quả |
+| 3 | | Hiện danh sách kết quả: ảnh, tên, giá bán đã gồm VAT, giá trước khuyến mãi gạch ngang nếu có khuyến mãi còn hạn, sao trung bình và số lượt đánh giá (mẫu máy đã có đánh giá), nhãn "Tạm hết hàng" nếu không còn chiếc máy nào Trong kho; số kết quả |
+| 4 | | Hiện bộ lọc: khoảng giá, thương hiệu; khi đã chọn danh mục thì thêm các nhóm thông số của danh mục (ví dụ bếp từ: số vùng nấu, điện áp), mỗi giá trị kèm số mẫu máy; chỉ đưa vào bộ lọc thông số có từ 2 đến 6 giá trị ngắn (không quá 30 ký tự) và có giá trị chung của ít nhất 2 mẫu máy; ô sắp xếp |
+| 5 | Chọn khoảng giá, đánh dấu thương hiệu, đánh dấu giá trị thông số | Lọc lại theo mọi điều kiện đã chọn cùng lúc: giá bán trong khoảng, thuộc một trong các thương hiệu đã đánh dấu; trong cùng một thông số mẫu máy chỉ cần khớp một giá trị đã đánh dấu (HOẶC), giữa các thông số khác nhau phải khớp tất cả (VÀ); cập nhật số kết quả |
 | 6 | Chọn cách sắp xếp (mới nhất, giá thấp đến cao, giá cao đến thấp, tên A đến Z) | Sắp lại danh sách |
 | 7 | Bấm một mẫu máy | Mở trang chi tiết mẫu máy (UC-SP-06) |
 
@@ -215,6 +218,7 @@ kiểm trùng thời gian (`5a`) chỉ áp cho loại giảm theo sản phẩm; 
 - `3a.` Kết quả nhiều hơn một trang: chia trang, giữ nguyên điều kiện lọc khi chuyển trang.
 - `5a.` Bộ lọc ra 0 kết quả: báo không có mẫu máy phù hợp, có nút "Bỏ lọc" để về kết quả ở bước 3.
 - `5b.` Giá "từ" lớn hơn giá "đến": hệ thống đổi chỗ hai giá rồi lọc.
+- `5c.` Chưa chọn danh mục (tìm theo từ khoá trên mọi danh mục): không hiện bộ lọc thông số, điều kiện thông số trên đường dẫn (nếu có) bị bỏ qua.
 
 **Ngoại lệ:** lỗi khi tải dữ liệu: báo "Chưa tải được danh sách, vui lòng thử lại", giữ từ khoá đã gõ.
 
@@ -222,8 +226,8 @@ kiểm trùng thời gian (`5a`) chỉ áp cho loại giảm theo sản phẩm; 
 chỉ hiện mẫu máy Đang bán (Chưa mở bán, Ngừng bán không hiện); QĐ3, YC-SP-05 (giá đã gồm VAT); QĐ5 (chỉ hiện khuyến mãi còn hạn);
 tình trạng còn hàng tính từ số chiếc máy ở trạng thái Trong kho (`SanPhamSerial`, G5), sửa chỗ kênh bán còn hiện hàng khi kho đã hết (vấn đề 1); YC-PCN-05 (trang danh sách mở xong trong khoảng 3 giây trên điện thoại 4G).
 
-**Ghi chú hiện thực:** website (`SanPhamKhachBUS.timKiem()`) lọc theo từ khoá, danh mục, thương hiệu, khoảng giá, sắp xếp bốn cách, 12 mẫu mỗi trang; chưa lọc theo thông số của danh mục (bước 4, 5);
-còn hàng tính bằng số chiếc Trong kho trừ số chiếc đang giữ cho đơn chờ, đơn đã xác nhận chưa xuất kho; chỉ mẫu máy Đang bán **đã có giá** mới hiện.
+**Ghi chú hiện thực:** website (`SanPhamKhachBUS.timKiem()`, `boLocThongSo()`) lọc theo từ khoá, danh mục, thương hiệu, khoảng giá, thông số, sắp xếp bốn cách, 12 mẫu mỗi trang; thông số so khớp đúng nguyên chuỗi giá trị đã nhập ở UC-SP-02 (không lọc theo khoảng số);
+khoảng giá so với giá bán trước khuyến mãi; còn hàng tính bằng số chiếc Trong kho trừ số chiếc đang giữ cho đơn chờ, đơn đã xác nhận chưa xuất kho; chỉ mẫu máy Đang bán **đã có giá** mới hiện.
 
 ![Sơ đồ hoạt động UC-SP-05](so-do/hd-uc-sp-05.png)
 
@@ -246,8 +250,8 @@ còn hàng tính bằng số chiếc Trong kho trừ số chiếc đang giữ ch
 |---|---|---|
 | 1 | Bấm một mẫu máy ở trang danh sách, trang chủ hoặc kết quả tìm (UC-SP-05) | |
 | 2 | | Tìm mẫu máy theo mã; tính giá sau khuyến mãi còn hạn và số máy còn bán được |
-| 3 | | Hiện trang chi tiết: ảnh (chọn được ảnh nhỏ), hãng, tên, model, giá đã gồm VAT, giá trước khuyến mãi gạch ngang, tên khuyến mãi, quà tặng và hạn; tình trạng Còn hàng (số chiếc) hoặc Tạm hết hàng; thời hạn bảo hành, cần lắp đặt hay không; nút Thêm vào giỏ, Mua ngay, Thêm vào so sánh |
-| 4 | | Hiện ba thẻ: mô tả, bảng thông số kỹ thuật, đánh giá của khách đã mua (điểm trung bình, từng đánh giá); dưới cùng là mẫu máy cùng danh mục |
+| 3 | | Hiện trang chi tiết: ảnh (chọn được ảnh nhỏ), hãng, tên, model, sao trung bình kèm số lượt đánh giá (nếu có), giá đã gồm VAT, giá trước khuyến mãi gạch ngang, tên khuyến mãi, quà tặng và hạn; tình trạng Còn hàng (số chiếc) hoặc Tạm hết hàng; thời hạn bảo hành, cần lắp đặt hay không, nhãn năng lượng (nếu có); nút Thêm vào giỏ, Mua ngay, Thêm vào so sánh, nút yêu thích (UC-MH-10) |
+| 4 | | Hiện ba thẻ: mô tả, bảng thông số kỹ thuật (kèm dòng nhãn năng lượng nếu có), đánh giá của khách đã mua (điểm trung bình, từng đánh giá); dưới cùng là mẫu máy cùng danh mục |
 | 5 | Bấm Thêm vào so sánh | Thêm mẫu máy vào danh sách so sánh của phiên (bỏ qua nếu đã có), mở trang so sánh |
 | 6 | Mở thêm mẫu máy khác, bấm Thêm vào so sánh (lặp bước 1 đến 5, tối đa 3 mẫu) | |
 | 7 | | Hiện bảng so sánh: mỗi cột một mẫu máy (ảnh, tên, giá), mỗi dòng một thông số lấy hợp các thông số của các mẫu; mẫu nào không có thông số đó thì ghi "—" |
@@ -268,7 +272,7 @@ còn hàng tính bằng số chiếc Trong kho trừ số chiếc đang giữ ch
 QĐ5 (chỉ hiện khuyến mãi còn hạn); tình trạng còn hàng tính theo chiếc máy Trong kho như UC-SP-05; YC-SP-07 (chỉ khách đã nhận hàng thấy nút đánh giá).
 
 **Ghi chú hiện thực:** website (`SanPhamKhachController.chiTiet()`, `soSanh()`; `SanPhamKhachBUS.chiTiet()`, `soSanh()`; danh sách so sánh ở `PhienKhach`) làm đúng các bước trên;
-chưa có nhãn năng lượng trên trang chi tiết (thuộc tính chưa có, xem UC-SP-02); chưa có phần hỏi đáp dưới trang sản phẩm (YC-SP-07).
+chưa có phần hỏi đáp dưới trang sản phẩm (YC-SP-07).
 
 ![Sơ đồ hoạt động UC-SP-06](so-do/hd-uc-sp-06.png)
 
@@ -300,7 +304,7 @@ chưa có nhãn năng lượng trên trang chi tiết (thuộc tính chưa có, 
 **Luồng thay thế:**
 - `1a.` Chưa đăng nhập: hệ thống chuyển tới trang đăng nhập (UC-HT-01), đăng nhập xong quay lại.
 - `3a.` Không còn mẫu máy nào chờ đánh giá: báo "Chưa có sản phẩm nào chờ bạn đánh giá. Sản phẩm hiện ở đây sau khi đơn hàng hoàn thành."
-- `4a.` Chưa chọn sao hoặc nhận xét quá dài: báo lỗi, giữ trang đánh giá, không lưu.
+- `4a.` Chưa chọn sao hoặc nhận xét quá dài: báo lỗi ngay tại khung đang nhập (khung được đánh dấu), giữ số sao và nhận xét đã nhập, không lưu. Lỗi ở bước 5, 6 cũng báo tại khung đó.
 - `5a.` Đơn không thuộc khách, đơn chưa Hoàn thành, hoặc mẫu máy không có trong đơn: báo lý do (ví dụ "Chỉ đánh giá được sau khi đơn đã hoàn thành"), không lưu.
 - `6a.` Đã đánh giá mẫu máy này cho đơn này rồi: báo "Bạn đã đánh giá sản phẩm này cho đơn … rồi", không lưu. Mua cùng mẫu máy ở đơn khác thì được đánh giá thêm một lần cho đơn đó.
 
@@ -310,6 +314,6 @@ chưa có nhãn năng lượng trên trang chi tiết (thuộc tính chưa có, 
 đánh giá chỉ gắn với mẫu máy, không đổi giá, không đổi đơn.
 
 **Ghi chú hiện thực:** website (`TaiKhoanKhachController.danhGia()`, `guiDanhGia()`; `TaiKhoanKhachBUS.canDanhGia()`, `danhGia()`) làm đúng các bước trên;
-lỗi ở bước 4–6 quay về trang danh sách chờ đánh giá thay vì giữ khung đang nhập; chưa có chức năng cho cửa hàng ẩn đánh giá sai sự thật và chưa có phần hỏi đáp (YC-SP-07).
+chưa có chức năng cho cửa hàng ẩn đánh giá sai sự thật và chưa có phần hỏi đáp (YC-SP-07).
 
 ![Sơ đồ hoạt động UC-SP-07](so-do/hd-uc-sp-07.png)

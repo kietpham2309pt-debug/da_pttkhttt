@@ -8,9 +8,9 @@ skinparam wrapWidth 280
 
 |Nhân viên bán hàng|
 start
-:Mở trang Đơn hàng, lọc "Chờ xác nhận";
+:Mở trang Đơn hàng, lọc "Chờ xác nhận" hoặc tìm mã đơn, số điện thoại;
 |Hệ thống|
-:Hiện đơn Chờ xác nhận, tô nổi đơn chờ quá 30 phút;
+:Hiện đơn Chờ xác nhận theo trang, 15 đơn một trang; tô nổi đơn chờ quá 30 phút;
 if () then ([không có])
   :Báo "Không có đơn chờ xác nhận";
   stop
@@ -20,6 +20,14 @@ endif
 :Chọn một đơn;
 |Hệ thống|
 :Hiện chi tiết đơn, số máy còn trong kho;
+|Nhân viên bán hàng|
+if () then ([in hoá đơn])
+  :Bấm "In hoá đơn";
+  |Hệ thống|
+  :Mở hoá đơn A4: dòng hàng kèm serial đã xuất, phí, cọc, đã trả, đã hoàn, còn phải thu;
+  stop
+else ([gọi khách])
+endif
 |Nhân viên bán hàng|
 :Gọi khách xác nhận, ghi ghi chú, sửa địa chỉ nếu khách đổi;
 if () then ([chưa nghe])
@@ -31,16 +39,16 @@ else ([nghe máy])
 endif
 |Nhân viên bán hàng|
 if () then ([huỷ])
-  :Khách huỷ hoặc đã gọi đủ số lần: bấm "Huỷ đơn", chọn lý do;
+  :Khách huỷ hoặc đã gọi đủ 3 lần: bấm "Huỷ đơn", chọn lý do;
   |Hệ thống|
-  :Chuyển Đã huỷ, thêm lịch sử, hiện tiền cọc phải hoàn;
+  :Chuyển Đã huỷ, thêm lịch sử; huỷ phiếu giao đã xếp; ghi giao dịch hoàn đủ tiền đã nhận;
   stop
 else ([đồng ý])
 endif
 |Nhân viên bán hàng|
 :Bấm "Xác nhận đơn";
 |Hệ thống|
-:Kiểm tra trạng thái đơn và số máy trong kho;
+:Khoá đơn, đọc lại trạng thái; kiểm tra trạng thái lúc mở và số máy trong kho;
 if () then ([lỗi])
   :Đơn đã đổi trạng thái: báo "Đơn #… đã ở trạng thái …"; không đủ hàng: báo mẫu thiếu, đơn giữ Chờ xác nhận;
   stop

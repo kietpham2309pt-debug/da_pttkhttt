@@ -18,7 +18,7 @@ if () then ([ngừng bán])
   :Hỏi xác nhận; đổi trạng thái sang Ngừng bán, ẩn khỏi trang khách, giữ dữ liệu;
   stop
 else ([thêm, sửa])
-  :Hiện biểu mẫu (sửa: có sẵn dữ liệu), ô giá chỉ để xem;
+  :Hiện biểu mẫu (sửa: có sẵn dữ liệu), ô nhãn năng lượng không bắt buộc, ô giá chỉ để xem;
 endif
 |Nhân viên bán hàng|
 :Chọn danh mục;
@@ -26,14 +26,14 @@ endif
 :Hiện bảng thông số theo danh mục;
 repeat
   |Nhân viên bán hàng|
-  :Nhập thông tin, thông số, chọn ảnh, bấm Lưu;
+  :Nhập thông tin, thông số, nhãn năng lượng (nếu có), chọn ảnh, bấm Lưu;
   |Hệ thống|
-  :Kiểm tra ô bắt buộc, thông số đo là số, bếp âm có kích thước khoét đá, nhãn năng lượng;
+  :Kiểm tra ô bắt buộc, thông số đo là số, bếp âm có kích thước khoét đá, nhãn năng lượng không quá 60 ký tự (danh mục bắt buộc thì phải có);
   :Kiểm tra model chưa có ở mẫu máy khác;
 backward :Báo lỗi dưới ô;
 repeat while () is ([thiếu, sai, trùng]) not ([hợp lệ])
 if () then ([thêm mới])
-  :Sinh mã, lưu mẫu máy Chưa mở bán cùng thông số, ảnh; ghi người tạo, thời điểm;
+  :Sinh mã, lưu mẫu máy Chưa mở bán cùng thông số, nhãn năng lượng, ảnh; ghi người tạo, thời điểm;
 else ([sửa])
   :Giữ bản thông tin cũ, lưu thông tin mới; ghi người sửa;
 endif

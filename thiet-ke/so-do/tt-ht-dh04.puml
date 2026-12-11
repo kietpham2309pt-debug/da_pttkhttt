@@ -8,49 +8,63 @@ skinparam sequenceMessageAlign left
 hide footbox
 
 actor "__: Kế toán__" as KT
-boundary "__: tien-thu__\n__.html__" as TR
+actor "__: Quản lý__\n__cửa hàng__" as QL
+boundary "__: tien-thu,__\n__khoan-lech__\n__.html__" as TR
 boundary "__: TienThu__\n__Controller__" as CTL
 control "__: TienThu__\n__BUS__" as BUS
-control "__: TaiKhoan__\n__BUS__" as TKB
 participant "__: PhieuGiao__\n__TruyVan__\n__G4__" as PGD <<DAO>>
-participant "__: DonHang__\n__TruyVan__\n__G4__" as DHD <<DAO>>
+participant "__: KhoanLech__\n__TruyVan__\n__G4__" as KLD <<DAO>>
 
-KT -> TR : 1: Mở trang\nTiền thu khi giao
+== Kế toán xác nhận tiền thu ==
+KT -> TR : 1: Mở trang Tiền thu khi giao
 activate TR
 TR -> CTL ++ : 2: danhSach()
 CTL -> BUS ++ : 3: chuaXacNhan()
-BUS -> PGD ++ : 4: tienChua\nXacNhan()
-PGD --> BUS -- : 5: phiếu Đã giao\ncó tiền thu
-BUS -> BUS : 6: gom theo ngày\nvà người nộp
-BUS --> CTL -- : 7: List<Nhom>
-CTL --> TR -- : 8: "tien-thu"
-KT -> TR : 9: Chọn phiếu,\nnhập số thực\nnhận, ghi chú
-TR -> CTL ++ : 10: xacNhan(maPhieu,\nsoNop, ghiChu)
-CTL -> BUS ++ : 11: xacNhan(maPhieu,\nsoNop, ghiChu)
-BUS -> TKB ++ : 12: batBuoc\nNhanVien()
-TKB --> BUS -- : 13: keToan
+BUS -> PGD ++ : 4: tienChuaXacNhan()
+PGD --> BUS -- : 5: phiếu Đã giao
+BUS --> CTL -- : 6: List<Nhom>
+CTL --> TR -- : 7: "tien-thu"
+KT -> TR : 8: Chọn phiếu, nhập số\nthực nhận, ghi chú
+TR -> CTL ++ : 9: xacNhan(maPhieu,\nsoNop, ghiChu)
+CTL -> BUS ++ : 10: xacNhan(…)
+BUS -> PGD ++ : 11: khoa(maPhieu)
+deactivate PGD
 loop mỗi mã phiếu
-  BUS -> PGD ++ : 14: layDayDu(ma)
-  PGD --> BUS -- : 15: PhieuGiaoHang
-  BUS -> BUS : 16: kiểm chưa xác\nnhận, DA_GIAO;\ncộng tổng
+  BUS -> PGD ++ : 12: layDayDu(ma)
+  PGD --> BUS -- : 13: PhieuGiaoHang
+  BUS -> BUS : 14: kiểm, cộng tổng
 end
 alt phiếu đã xác nhận, hoặc lệch mà chưa ghi chú
-  BUS --> CTL : 17: LoiNghiepVu
-  CTL --> TR : 18: báo lỗi
+  BUS --> CTL : 15: LoiNghiepVu
+  CTL --> TR : 16: báo lỗi
 else hợp lệ
+  opt số nộp lệch tổng
+    BUS -> KLD ++ : 17: save(khoan)\n[số lệch, ghi chú]
+    deactivate KLD
+  end
   loop mỗi phiếu
-    BUS -> PGD ++ : 19: save(p)\n[keToan,\nthời điểm]
+    BUS -> PGD ++ : 18: save(p) [keToan,\nthời điểm, khoanLech]
     deactivate PGD
   end
-  opt số nộp lệch tổng
-    BUS -> BUS : 20: G4Chung\n.noiGhiChu\n(don, khoản lệch)
-    BUS -> DHD ++ : 21: save(don)
-    deactivate DHD
-  end
-  BUS --> CTL : 22: "Đã xác\nnhận …"
-  CTL --> TR : 23: thông báo
+  BUS --> CTL : 19: "Đã xác nhận …"
+  CTL --> TR : 20: thông báo
 end
 deactivate BUS
 deactivate CTL
+== Quản lý cửa hàng xem khoản lệch ==
+QL -> TR : 21: Đã xem, đã xử lý
+TR -> CTL ++ : 22: daXem(ma, ghiChu)
+CTL -> BUS ++ : 23: quanLyDaXem(…)
+BUS -> KLD ++ : 24: khoa(ma)
+KLD --> BUS -- : 25: KhoanLechTienThu
+alt đã có quản lý xem
+  BUS --> CTL : 26: LoiNghiepVu
+else chưa xem
+  BUS -> KLD ++ : 27: save(k) [quanLyXem,\nthoiDiemXem]
+  deactivate KLD
+  BUS --> CTL : 28: "Đã ghi xem …"
+end
+deactivate BUS
+CTL --> TR -- : 29: thông báo
 deactivate TR
 @enduml

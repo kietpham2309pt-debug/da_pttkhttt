@@ -21,38 +21,39 @@ TK -> TR : 1: Bấm Lập đề\nxuất đặt hàng
 TR -> CTL ++ : 2: lap(model)
 CTL -> TON ++ : 3: tonTheoMau()
 TON --> CTL -- : 4: List<DongTon>
-CTL -> CTL : 5: gợi ý số lượng\ncho mẫu dưới\nTON_TOI_THIEU
-CTL -> NCC ++ : 6: dangHopTac()
+CTL -> CTL : 5: soLuongGoiY() cho\nmẫu duoiToiThieu()
+CTL -> NCC ++ : 6: dangHopTac(),\nnccTheoMau()
 NCC --> CTL -- : 7: nhà cung cấp
 CTL --> TR -- : 8: "don-dat-lap"
-TK -> TR : 9: Chọn nhà cung\ncấp, nhập số lượng,\nghi chú; bấm Lưu
+TK -> TR : 9: Chọn nhà cung\ncấp, số lượng, mã\nđơn khách; Lưu
 TR -> CTL ++ : 10: luu(p)
-CTL -> BUS ++ : 11: lapDeXuat(maNcc,\nsoLuong, ghiChu, nv)
-BUS -> NCC ++ : 12: tim(maNcc)
-NCC --> BUS -- : 13: NhaCungCap
-alt ngừng hợp tác, số lượng sai\nhoặc không mẫu nào
-  BUS --> CTL : 14: LoiNghiepVu
-  CTL --> TR : 15: "don-dat-lap",\nbáo lỗi
+CTL -> BUS ++ : 11: lapDeXuat(maNcc,\nsoLuong, ghiChu,\nmaDonKhach, nv)
+BUS -> NCC ++ : 12: tim(maNcc),\nkiemCungCap\n(ncc, mau)
+deactivate NCC
+alt ngừng hợp tác, không cung cấp mẫu,\nsố lượng sai hoặc đơn khách sai
+  BUS --> CTL : 13: LoiNghiepVu
+  CTL --> TR : 14: báo lỗi
 else hợp lệ
-  BUS -> DAO ++ : 16: save(d)\n[DE_XUAT]
+  BUS -> DAO ++ : 15: save(d)\n[DE_XUAT,\ndonHangKhach]
   deactivate DAO
-  BUS --> CTL : 17: DonDatHangNCC
-  CTL --> TR : 18: redirect\n/don-dat/{ma}
+  CTL --> TR : 16: redirect\n/don-dat/{ma}
 end
 deactivate BUS
 deactivate CTL
 == Duyệt và gửi nhà cung cấp ==
-QL -> TR : 19: Chỉnh số lượng,\nghi ý kiến chủ;\nbấm Gửi
-TR -> CTL ++ : 20: gui(ma, p)
-CTL -> BUS ++ : 21: guiNhaCung\nCap(ma, maNcc,\nsoLuong, yKienChu)
-BUS -> DAO ++ : 22: chiTiet(ma)
-DAO --> BUS -- : 23: đơn
-alt không còn Đề xuất, thiếu ý kiến\nchủ hoặc nhà cung cấp ngừng
-  BUS --> CTL : 24: LoiNghiepVu
+QL -> TR : 17: Chỉnh số\nlượng, ghi ý kiến\nchủ, ngày giao; Gửi
+TR -> CTL ++ : 18: gui(ma, p)
+CTL -> BUS ++ : 19: guiNhaCungCap\n(ma, maNcc, soLuong,\nyKienChu, ngayGiao)
+BUS -> DAO ++ : 20: khoa(ma),\nchiTiet(ma)
+DAO --> BUS -- : 21: đơn
+BUS -> NCC ++ : 22: kiemCungCap\n(ncc, mau)
+deactivate NCC
+alt không còn Đề xuất, thiếu ý kiến chủ, ngày giao trước\nhôm nay, nhà cung cấp ngừng hoặc không cung cấp mẫu
+  BUS --> CTL : 23: LoiNghiepVu
 else hợp lệ
-  BUS -> DAO ++ : 25: save(d) [DA_GUI,\nnguoiGui, ý kiến chủ]
+  BUS -> DAO ++ : 24: save(d) [DA_GUI,\nnguoiGui, yKienChu,\nngayGiaoDuKien]
   deactivate DAO
 end
 deactivate BUS
-CTL --> TR -- : 26: redirect\n/don-dat/{ma},\nthông báo
+CTL --> TR -- : 25: redirect\n/don-dat/{ma},\nthông báo
 @enduml

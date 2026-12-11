@@ -1,0 +1,37 @@
+@startuml hd-uc-mh-11
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam wrapWidth 250
+
+|Khách hàng|
+start
+:Ở trang Tài khoản, bấm "Mua lại" ở một đơn Hoàn thành;
+|Hệ thống|
+:Kiểm tra đơn thuộc tài khoản và đang Hoàn thành;
+if () then ([không hợp lệ])
+  :Không phải đơn của khách hoặc chưa Hoàn thành: báo lý do, không thêm gì;
+  stop
+else ([hợp lệ])
+endif
+:Gom dòng đơn theo mẫu máy; lấy thông tin hiện tại, tồn khả dụng;
+repeat
+  if () then ([ngừng bán, chưa có giá, tạm hết hàng, giỏ đã đủ số còn bán])
+    :Bỏ qua, ghi lý do;
+  else ([còn thêm được])
+    :Thêm vào giỏ số lượng cũ, tối đa phần còn thêm được (tồn khả dụng hoặc 20 trừ số đã có); mẫu cần lắp chọn lắp đặt;
+    :Thêm thiếu thì ghi "chỉ thêm được a trên b chiếc";
+  endif
+repeat while () is ([còn mẫu máy]) not ([hết])
+if () then ([không thêm được mẫu nào])
+  :Ở lại trang Tài khoản, báo "Chưa thêm được mẫu máy nào…";
+  stop
+else ([có mẫu đã thêm])
+  :Chuyển sang trang giỏ, báo mẫu đã thêm và mẫu không thêm được;
+endif
+|Khách hàng|
+:Xem giỏ (UC-MH-03), tiến hành đặt hàng (UC-MH-04);
+stop
+@enduml

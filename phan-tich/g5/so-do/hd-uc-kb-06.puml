@@ -4,7 +4,7 @@ skinparam defaultFontSize 15
 skinparam monochrome true
 skinparam shadowing false
 skinparam dpi 170
-skinparam wrapWidth 200
+skinparam wrapWidth 190
 
 |Nhân viên bán hàng|
 start
@@ -19,36 +19,37 @@ endif
 |Nhân viên bán hàng|
 :Chọn máy, bấm Lập phiếu tiếp nhận;
 |Hệ thống|
-if () then ([được tiếp nhận])
-else ([không được nhận])
-  :Đã bảo hành 3 lần: gợi ý đổi trả; có phiếu đang mở: mở phiếu đó;
+if () then ([chưa có phiếu mở])
+else ([có phiếu mở])
+  :Mở phiếu đang mở;
   stop
 endif
-if () then ([hết hạn])
-  |Nhân viên bán hàng|
-  if () then ([khách đồng ý])
-  else ([khách từ chối phí])
-    stop
-  endif
-  :Đánh dấu Sửa có phí;
-else ([còn hạn])
-endif
+:Hiện biểu mẫu, điền sẵn khách, hẹn 10 ngày; cảnh báo lần thứ 3;
 |Nhân viên bán hàng|
-:Ghi lỗi, tình trạng, loại lỗi, ngày hẹn; bấm Lưu;
+:Ghi khách, lỗi, tình trạng, loại xử lý, ngày hẹn; tích Sửa có phí nếu khách đồng ý; bấm Lưu;
 |Hệ thống|
-:Tạo phiếu bảo hành; máy sang Đang bảo hành; in 2 liên;
+if () then ([hợp lệ])
+else ([lỗi])
+  :Báo lỗi (đủ 3 lần thì gợi ý đổi trả; hết hạn chưa đồng ý phí), không lập phiếu;
+  stop
+endif
+:Tạo phiếu (loại xử lý, có phí); máy sang Đang bảo hành;
+|Nhân viên bán hàng|
+:In phiếu tiếp nhận 2 liên, giao khách 1 liên;
 if () then ([gửi hãng])
-else ([không gửi hãng])
-  :Lỗi lắp đặt, bảo hành tại nhà: không vào danh sách gửi hãng;
-  stop
+  |Thủ kho|
+  :Gửi máy tới hãng, bấm Đã gửi hãng;
+  |Hệ thống|
+  :Ghi ngày gửi, phiếu Đã gửi hãng;
+  |Thủ kho|
+  :Nhận máy về, chọn kết quả, bấm Đã nhận về;
+  |Hệ thống|
+  :Ghi ngày nhận về, kết quả;
+else ([lắp đặt, tại nhà])
 endif
-|Thủ kho|
-:Gửi máy tới hãng, bấm Đã gửi hãng; nhận máy đã sửa, bấm Đã nhận về;
-|Hệ thống|
-:Ghi ngày gửi, ngày nhận về, tính số ngày ở hãng;
 |Nhân viên bán hàng|
-:Báo khách, trả máy, bấm Đã trả khách;
+:Trả máy (lắp đặt, tại nhà: ghi kết quả sửa); bấm Đã trả khách;
 |Hệ thống|
-:Máy về Đã bán, cộng số ngày ở hãng vào hạn;
+:Lưu ngày trả, hạn mới = hạn gốc + số ngày ở hãng; máy về Đã bán;
 stop
 @enduml

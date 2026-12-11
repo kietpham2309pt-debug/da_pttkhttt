@@ -76,7 +76,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <th:block th:replace="~{quan-tri/g4/phan-trang :: thanh(${pt}, ${'/quan-tri/don-hang?trangThai=' + chon + (tuKhoa != null and !#strings.isEmpty(tuKhoa) ? '&tuKhoa=' + #uris.escapeQueryParam(tuKhoa) : '') + '&trang='})}"></th:block>
+                        <th:block th:replace="~{layout/phan-trang :: phanTrang(${pt}, ${'/quan-tri/don-hang?trangThai=' + chon + (tuKhoa != null and !#strings.isEmpty(tuKhoa) ? '&tuKhoa=' + #uris.escapeQueryParam(tuKhoa) : '')})}"></th:block>
                     </div>
                 </div>
             </div>

@@ -10,14 +10,17 @@ hide circle
 hide empty members
 
 class "dang-nhap.html" as Trang <<boundary>> {
-  tenDangNhap, matKhau
+  tenDangNhap, matKhau, ghiNho
+  liên kết /quen-mat-khau
 }
 class ChungController <<boundary>> {
   + dangNhap() : String
   + doiMatKhau(matKhauCu, matKhauMoi, nhapLai, …) : String
 }
 class BaoMat <<control>> {
-  + chuoiLoc(http, xuLy) : SecurityFilterChain
+  + COOKIE_GHI_NHO = "ghi-nho-dang-nhap"
+  + NGAY_GHI_NHO = 14
+  + chuoiLoc(http, xuLy, …) : SecurityFilterChain
   + maHoaMatKhau() : PasswordEncoder
 }
 class TaiKhoanBUS <<control>> {
@@ -29,6 +32,7 @@ class XuLyDangNhap <<control>> {
   + PHUT_KHOA = 15
   + onAuthenticationSuccess(req, res, auth)
   + onAuthenticationFailure(req, res, ex)
+  + onExpiredSessionDetected(su)
 }
 class TaiKhoanDAO <<DAO>> {
   + findByTenDangNhap(ten) : Optional<TaiKhoan>

@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
-<th:block th:fragment="phanTrang(kq, duongDan)" th:with="noi=${#strings.contains(duongDan, '?')} ? '&amp;' : '?'">
-    <p class="chu-phu" th:if="${kq.tongSo > 0}" th:text="|Đang xem ${kq.tuDong}–${kq.denDong} trên ${kq.tongSo} dòng|">Đang xem 1–10 trên 25 dòng</p>
+<th:block th:fragment="phanTrang(kq, duongDan)"><th:block th:replace="~{layout/phan-trang :: phanTrangTheo(${kq}, ${duongDan}, 'trang')}"></th:block></th:block>
+<th:block th:fragment="phanTrangTheo(kq, duongDan, thamSo)" th:with="noi=${#strings.contains(duongDan, '?')} ? '&amp;' : '?', ts=${noi + thamSo + '='}">
+    <p class="chu-phu" th:if="${kq.tongSo > 0}" th:text="|Hiển thị ${kq.tuDong}–${kq.denDong} trên ${kq.tongSo} dòng|">Hiển thị 1–10 trên 25 dòng</p>
     <nav class="trang" aria-label="Phân trang" th:if="${kq.soTrang > 1}">
-        <a class="trang__nut" th:if="${kq.coTrangTruoc}" th:href="${duongDan + noi + 'trang=' + (kq.trangHienTai - 1)}" aria-label="Trang trước">&lsaquo;</a>
-        <a class="trang__nut" th:if="${kq.danhSachSoTrang[0] > 1}" th:href="${duongDan + noi + 'trang=1'}">1</a>
+        <a class="trang__nut" th:if="${kq.coTrangTruoc}" th:href="${duongDan + ts + (kq.trangHienTai - 1)}" aria-label="Trang trước">&lsaquo;</a>
+        <a class="trang__nut" th:if="${kq.danhSachSoTrang[0] > 1}" th:href="${duongDan + ts + 1}">1</a>
         <span class="trang__nut" th:if="${kq.danhSachSoTrang[0] > 2}" aria-hidden="true">…</span>
         <a th:each="i : ${kq.danhSachSoTrang}" class="trang__nut" th:classappend="${i == kq.trangHienTai} ? 'dang-chon'"
-           th:href="${duongDan + noi + 'trang=' + i}" th:text="${i}" th:attr="aria-current=${i == kq.trangHienTai} ? 'page' : null">1</a>
+           th:href="${duongDan + ts + i}" th:text="${i}" th:attr="aria-current=${i == kq.trangHienTai} ? 'page' : null">1</a>
         <span class="trang__nut" th:if="${kq.danhSachSoTrang[#lists.size(kq.danhSachSoTrang) - 1] < kq.soTrang - 1}" aria-hidden="true">…</span>
         <a class="trang__nut" th:if="${kq.danhSachSoTrang[#lists.size(kq.danhSachSoTrang) - 1] < kq.soTrang}"
-           th:href="${duongDan + noi + 'trang=' + kq.soTrang}" th:text="${kq.soTrang}">9</a>
-        <a class="trang__nut" th:if="${kq.coTrangSau}" th:href="${duongDan + noi + 'trang=' + (kq.trangHienTai + 1)}" aria-label="Trang sau">&rsaquo;</a>
+           th:href="${duongDan + ts + kq.soTrang}" th:text="${kq.soTrang}">9</a>
+        <a class="trang__nut" th:if="${kq.coTrangSau}" th:href="${duongDan + ts + (kq.trangHienTai + 1)}" aria-label="Trang sau">&rsaquo;</a>
     </nav>
 </th:block>
 </body>

@@ -1,0 +1,36 @@
+@startuml hd-uc-mh-12
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam wrapWidth 250
+
+|Thời gian|
+start
+:Tới lượt chạy (1 phút sau khi khởi động, sau đó cứ 10 phút một lần);
+|Hệ thống|
+:Tính mốc = bây giờ trừ số giờ hạn (mặc định 24 giờ);
+:Lấy đơn Chờ xác nhận, Thanh toán trực tuyến, Chưa thanh toán, đặt trước mốc;
+if () then ([không có đơn quá hạn])
+  stop
+else ([có])
+endif
+repeat
+  :Khoá dòng đơn hàng, kiểm lại điều kiện và giao dịch trả tiền;
+  if () then ([vừa trả tiền, đổi cách trả, đã xác nhận hoặc đã huỷ])
+    :Bỏ qua đơn;
+  else ([vẫn quá hạn, chưa trả đồng nào])
+    :Đổi đơn sang Đã huỷ, ghi lý do "Quá 24 giờ chưa thanh toán trực tuyến", ghi lịch sử trạng thái;
+    -[dashed]->
+    :Đơn hàng
+    [Đã huỷ]; <<object>>
+    -[dashed]->
+    :Trả lại lượt dùng mã giảm giá (nếu có); máy đang giữ trở lại tồn khả dụng;
+  endif
+repeat while () is ([còn đơn]) not ([hết])
+:Ghi nhật ký số đơn quá hạn, số đơn đã huỷ;
+|Thời gian|
+:Chờ lượt chạy sau;
+stop
+@enduml

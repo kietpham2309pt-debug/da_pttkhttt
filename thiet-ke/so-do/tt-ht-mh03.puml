@@ -18,7 +18,7 @@ participant "__: SanPham__\n__TruyVan__\n__Khach__" as SPD <<DAO>>
 
 KH -> CT : 1: Chọn số lượng,\nlắp đặt, bấm\nThêm vào giỏ
 activate CT
-CT -> CTL ++ : 2: them(maSanPham,\nsoLuong, lapDat)
+CT -> CTL ++ : 2: themKhongChuyen\nTrang(ma, soLuong,\nlapDat) [gửi nền]
 CTL -> BUS ++ : 3: themVaoGio(gio,\nma, soLuong, lapDat)
 BUS -> SPD ++ : 4: findById(ma)
 SPD --> BUS -- : 5: SanPham
@@ -26,41 +26,31 @@ BUS -> GIA ++ : 6: tonKhaDung([ma])
 GIA --> BUS -- : 7: tồn khả dụng
 alt ngừng bán, hết hàng, vượt tồn hoặc quá 20 chiếc
   BUS --> CTL : 8: LoiNghiepVu
-  CTL --> CT : 9: redirect\n/san-pham/{ma} (loi)
+  CTL --> CT : 9: JSON 400\n{ok: false, loi}
+  CT --> KH : 10: Báo lỗi\ntại chỗ
 else hợp lệ
-  BUS -> GIO ++ : 10: them(ma,\nsoLuong, canLap)
+  BUS -> GIO ++ : 11: them(ma,\nsoLuong, canLap)
   deactivate GIO
-  BUS --> CTL : 11: xong
-  CTL --> GH : 12: redirect /gio-hang
+  BUS --> CTL : 12: xong
+  CTL --> CT : 13: JSON {ok: true,\nthongBao, soMon}
+  CT --> KH : 14: Ở lại trang,\nsố món tăng,\n"Đã thêm\nvào giỏ hàng"
 end
 deactivate BUS
 deactivate CTL
+KH -> CT : 15: Bấm "Xem\ngiỏ hàng"
+CT -> GH : 16: mở /gio-hang
 deactivate CT
 activate GH
-GH -> CTL ++ : 13: xem(model)
-CTL -> BUS ++ : 14: tinh(gio, true, null)
-BUS -> GIO ++ : 15: getDong()
-GIO --> BUS -- : 16: dòng giỏ
-BUS -> SPD ++ : 17: theoMa(dsMa)
-SPD --> BUS -- : 18: ds SanPham
-BUS -> GIA ++ : 19: dongThe(ds)
-GIA --> BUS -- : 20: giá sau KM, tồn
-BUS --> CTL -- : 21: BangTinh
-CTL --> GH -- : 22: "khach/gio-hang"
-GH --> KH : 23: Dòng giỏ,\ntạm tính
-KH -> GH : 24: Bấm + / −
-GH -> CTL ++ : 25: sua(maSanPham,\nthayDoi)
-CTL -> BUS ++ : 26: suaSoLuong\n(gio, ma, moi)
-BUS -> GIA ++ : 27: tonKhaDung([ma])
-GIA --> BUS -- : 28: tồn
-alt số lượng mới vượt tồn hoặc quá 20
-  BUS --> CTL : 29: LoiNghiepVu
-else bằng 0
-  BUS -> GIO : 30: xoa(ma)
-else hợp lệ
-  BUS -> GIO : 31: datSoLuong\n(ma, moi)
-end
-deactivate BUS
-CTL --> GH -- : 32: redirect /gio-hang
+GH -> CTL ++ : 17: xem(model)
+CTL -> BUS ++ : 18: tinh(gio, null,\nnull) [nội thành]
+BUS -> GIO ++ : 19: getDong()
+GIO --> BUS -- : 20: dòng giỏ
+BUS -> SPD ++ : 21: theoMa(dsMa)
+SPD --> BUS -- : 22: ds SanPham
+BUS -> GIA ++ : 23: dongThe(ds)
+GIA --> BUS -- : 24: giá sau KM, tồn
+BUS --> CTL -- : 25: BangTinh
+CTL --> GH -- : 26: "khach/gio-hang"
+GH --> KH : 27: Dòng giỏ, tạm tính\n(sửa số lượng qua\nsua(), suaSoLuong())
 deactivate GH
 @enduml

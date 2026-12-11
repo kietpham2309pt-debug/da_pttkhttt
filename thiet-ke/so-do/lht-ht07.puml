@@ -1,0 +1,72 @@
+@startuml lht-ht07
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+class "quen-mat-khau.html" as XM <<boundary>> {
+  tenDangNhap, lienHe
+}
+class "dat-lai-mat-khau.html" as DL <<boundary>> {
+  matKhauMoi, nhapLai
+}
+class QuenMatKhauController <<boundary>> {
+  - PHIEU, DEM_SAI : String
+  + xacMinh(ten, lienHe, phien, …) : String
+  + bieuMauDatLai(phien, …) : String
+  + datLai(moi, nhapLai, phien, …) : String
+  - layPhieu(phien) : PhieuDatLai
+}
+class PhieuDatLai <<control>> {
+  + maTaiKhoan : Long
+  + hetHan : Instant
+}
+class QuenMatKhauBUS <<control>> {
+  + SO_LAN_SAI_TOI_DA = 5
+  + PHUT_CHAN = 15
+  + PHUT_HIEU_LUC_PHIEU = 10
+  - demSai, chanDen : Map
+  + xacMinh(tenDangNhap, lienHe) : Long
+  + datLai(ma, moi, nhapLai) : String
+  - khop(lienHe, sdt, email) : boolean
+  - ghiSai(ten), ghiDung(ten)
+}
+class TaiKhoanBUS <<control>>
+class PhienDangNhapBUS <<control>> {
+  + huyMoiPhien(ten) : int
+}
+class TaiKhoanDAO <<DAO>> {
+  + findByTenDangNhap(ten) : Optional
+  + save(tk) : TaiKhoan
+}
+class KhachHangDAO <<DAO>> {
+  + findByTaiKhoan_
+    TenDangNhap(ten) : Optional
+}
+class TaiKhoan <<entity>> {
+  - matKhau : String
+  - trangThai : TrangThaiTaiKhoan
+  - khoaDenLuc : LocalDateTime
+}
+class KhachHang <<entity>> {
+  - soDienThoai : String
+  - email : String
+}
+
+XM ..> QuenMatKhauController : POST /quen-mat-khau
+DL ..> QuenMatKhauController : POST /dat-lai
+QuenMatKhauController ..> PhieuDatLai : lưu trong phiên
+QuenMatKhauController ..> QuenMatKhauBUS
+QuenMatKhauBUS ..> TaiKhoanBUS : kiemTra\nMatKhauMoi()
+QuenMatKhauBUS ..> PhienDangNhapBUS
+QuenMatKhauBUS ..> TaiKhoanDAO
+QuenMatKhauBUS ..> KhachHangDAO
+TaiKhoanDAO ..> TaiKhoan
+KhachHangDAO ..> KhachHang
+KhachHang "0..1" --> "1" TaiKhoan
+@enduml

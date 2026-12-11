@@ -2,7 +2,10 @@ package vn.edu.huit.pttk.diengiadung.nghiepvu;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 public class KetQuaPhanTrang<T> {
 
@@ -23,12 +26,33 @@ public class KetQuaPhanTrang<T> {
         this.kichThuoc = trangDuLieu.getSize();
     }
 
-    private KetQuaPhanTrang(List<T> danhSach, int trangHienTai, int soTrang, long tongSo, int kichThuoc) {
+    public KetQuaPhanTrang(List<T> danhSach, int trangHienTai, int soTrang, long tongSo, int kichThuoc) {
         this.danhSach = danhSach;
         this.trangHienTai = trangHienTai;
-        this.soTrang = soTrang;
+        this.soTrang = Math.max(1, soTrang);
         this.tongSo = tongSo;
         this.kichThuoc = kichThuoc;
+    }
+
+    public static <T> KetQuaPhanTrang<T> tu(Page<T> trang) {
+        return new KetQuaPhanTrang<>(trang);
+    }
+
+    public static <A, B> KetQuaPhanTrang<B> tu(Page<A> trang, Function<List<A>, List<B>> doi) {
+        return tu(trang, doi.apply(trang.getContent()));
+    }
+
+    public static <T> KetQuaPhanTrang<T> tu(Page<?> trang, List<T> danhSach) {
+        return new KetQuaPhanTrang<>(danhSach, trang.getNumber() + 1, trang.getTotalPages(), trang.getTotalElements(), trang.getSize());
+    }
+
+    public static Pageable yeuCau(Integer trang) {
+        return yeuCau(trang, KICH_THUOC_MAC_DINH);
+    }
+
+    public static Pageable yeuCau(Integer trang, int kichThuoc) {
+        int t = trang == null || trang < 1 ? 0 : trang - 1;
+        return PageRequest.of(t, Math.max(1, kichThuoc));
     }
 
     public static <T> KetQuaPhanTrang<T> tuDanhSach(List<T> tatCa, Integer trang, int kichThuoc) {

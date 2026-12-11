@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g5.PhieuBaoHanhTruyVanG5;
 import vn.edu.huit.pttk.diengiadung.khodulieu.g5.SerialTruyVanG5;
+import vn.edu.huit.pttk.diengiadung.nghiepvu.KetQuaPhanTrang;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.LoiNghiepVu;
 import vn.edu.huit.pttk.diengiadung.nghiepvu.SerialBUS;
 import vn.edu.huit.pttk.diengiadung.thucthe.DonHang;
@@ -154,7 +155,7 @@ public class BaoHanhBUS {
         return new MayTraCuu(s, s.getDonHangBan(), ngayBan, hanGoc, oHang, hanBaoHanh(hanGoc, lichSu), lichSu);
     }
 
-    static LocalDate hanBaoHanh(LocalDate hanGoc, List<PhieuBaoHanh> lichSu) {
+    public static LocalDate hanBaoHanh(LocalDate hanGoc, List<PhieuBaoHanh> lichSu) {
         LocalDate han = hanGoc;
         int cuoi = -1;
         for (int i = 0; i < lichSu.size(); i++) {

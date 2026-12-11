@@ -14,14 +14,20 @@ class "giao-hang.html" as T1 <<boundary>> {
   đơn vận chuyển đang chờ
 }
 class "phieu-giao.html" as T2 <<boundary>> {
-  máy, serial, tiền còn thu,
-  nút Đã giao, Không thành công
+  máy, serial, tiền còn thu, nút
+  Đã giao, Không thành công,
+  Ghi kết quả khảo sát
+}
+class "phieu-giao-in.html" as T3 <<boundary>> {
+  phiếu giao A4 2 liên
 }
 class GiaoHangController <<boundary>> {
   + trangChinh(ngay, nv, model)
   + chiTietPhieu(ma, model, ra)
   + daGiao(ma, tienThu, ra) : String
-  + khongThanhCong(ma, lyDo, henGiaoLai, ra)
+  + khongThanhCong(ma, lyDo, …)
+  + khaoSat(ma, sanSangLap, ketQua, ra)
+  + inPhieu(ma, model, ra) : String
 }
 class GiaoHangBUS <<control>> {
   + viecCuaToi() : List<PhieuGiaoHang>
@@ -29,12 +35,18 @@ class GiaoHangBUS <<control>> {
   + chiTietPhieu(maPhieu) : ChiTietPhieu
   + daGiao(maPhieu, tienThu) : String
   + khongThanhCong(maPhieu, lyDo, …)
-  - phieuDuocCapNhat(maPhieu)
+  + ketQuaKhaoSat(maPhieu, sanSang, kq)
+  + phieuIn(maPhieu) : PhieuIn
+  - khoaPhieuDuocCapNhat(maPhieu)
   - canBienBan(p, don) : boolean
   - daTra(don) : long
 }
 class DonHangBUS <<control>> {
-  + doiTrangThai(don, moi, …)
+  + khoa(maDon)
+  + doiTrangThai(don, …)
+}
+class DoiTraBUS <<control>> {
+  + hoanTatLoiChayThu(don)
 }
 class SerialBUS <<control>> {
   + doiTrangThai(may, moi)
@@ -59,6 +71,8 @@ class PhieuGiaoHang <<entity>> {
   - trangThai : TrangThaiPhieuGiao
   - tienThuKhiGiao : Long
   - lyDoKhongThanhCong : String
+  - ketQuaKhaoSat : String
+  - sanSangLap : Boolean
 }
 class SanPhamSerial <<entity>> {
   - ngayBan : LocalDateTime
@@ -71,12 +85,14 @@ class GiaoDichThanhToan <<entity>> {
 
 T1 ..> GiaoHangController : GET /quan-tri/giao-hang
 T2 ..> GiaoHangController : POST /phieu/{ma}/da-giao
+T3 ..> GiaoHangController : GET /phieu/{ma}/in
 GiaoHangController ..> GiaoHangBUS
 GiaoHangBUS ...> DonHangBUS
 GiaoHangBUS ...> SerialBUS
+GiaoHangBUS ....> DoiTraBUS
 GiaoHangBUS ..> PhieuGiaoTruyVanG4
 GiaoHangBUS ..> PhieuXuatTruyVanG4
-GiaoHangBUS ..> PhieuLapDatTruyVanG4
+GiaoHangBUS ...> PhieuLapDatTruyVanG4
 GiaoHangBUS ..> GiaoDichTruyVanG4
 PhieuGiaoTruyVanG4 ..> PhieuGiaoHang
 SerialBUS ..> SanPhamSerial

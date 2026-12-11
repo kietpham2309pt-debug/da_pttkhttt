@@ -16,12 +16,13 @@ state "Đã trả hàng" as DTH
 
 [*] --> CXN : đặt hàng\n(UC-MH-04)
 CXN --> DXN : gọi được khách, còn hàng\n(UC-DH-01)
-CXN --> DH : khách tự huỷ (UC-MH-07)\nhoặc không liên lạc được
-DXN --> DH : khách huỷ trước\nkhi xuất kho
+CXN --> DH : khách tự huỷ (UC-MH-07),\nkhông liên lạc được (UC-DH-01),\nquá hạn thanh toán trực tuyến\n(UC-MH-12, hệ thống tự huỷ)
+DXN --> DH : khách huỷ trước\nkhi xuất kho (UC-DH-01)
 DXN --> DG : lập phiếu xuất\n(UC-KB-04)
+DG : hẹn giao lại, máy lỗi khi\nchạy thử: giữ Đang giao,\nxếp lịch lại (UC-DH-02)
 DG --> HT : khách nhận, lắp xong\n(UC-DH-03, UC-DH-05)
 DG --> GKTC : khách từ chối nhận\n(UC-DH-03)
-HT --> DTH : trả toàn bộ đơn,\nquản lý duyệt (UC-DH-06)
+HT --> DTH : trả toàn bộ đơn, kế toán\nhoàn tiền (UC-DH-06)
 DH --> [*]
 GKTC --> [*]
 DTH --> [*]

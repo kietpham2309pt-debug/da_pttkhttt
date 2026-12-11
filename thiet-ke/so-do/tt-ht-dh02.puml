@@ -21,28 +21,34 @@ TR -> CTL ++ : 2: formPhanCong\n(don)
 CTL -> BUS ++ : 3: formMoi\n(maDon)
 BUS -> DHD ++ : 4: layDayDu(ma)
 DHD --> BUS -- : 5: DonHang
-BUS --> CTL -- : 6: PhanCongForm\n(gợi ý cách giao,\nloại việc)
+BUS --> CTL -- : 6: PhanCongForm
 CTL --> TR -- : 7: "phan-cong"
-QL -> TR : 8: Chọn ngày, giờ,\nngười, bấm\nLưu lịch
+QL -> TR : 8: Chọn ngày giờ,\nngười; Lưu lịch
 TR -> CTL ++ : 9: phanCong(f)
 CTL -> BUS ++ : 10: phanCong(f)
-BUS -> DHD ++ : 11: layDayDu\n(maDon)
-DHD --> BUS -- : 12: DonHang
-BUS -> BUS : 13: kiểm trạng thái\nđơn, ngày giờ,\nQĐ2 nội thành
-BUS -> NVD ++ : 14: theoVai\n("NV_GIAO_HANG")
-NVD --> BUS -- : 15: dsGiao
-BUS -> PGD ++ : 16: lichNgay\n(ngay, maNV)
-PGD --> BUS -- : 17: phiếu\ntrong ngày
-BUS -> BUS : 18: trungLich(…)
+BUS -> BUS : 11: donHangBUS\n.khoa(maDon)
+BUS -> DHD ++ : 12: layDayDu\n(maDon)
+DHD --> BUS -- : 13: DonHang
+BUS -> BUS : 14: kiểm trạng thái,\nngày giờ, QĐ2
+BUS -> NVD ++ : 15: theoVai\n("NV_GIAO_HANG")
+NVD --> BUS -- : 16: dsGiao
+BUS -> NVD ++ : 17: khoa(maNV)
+deactivate NVD
+BUS -> PGD ++ : 18: lichNgay\n(ngay, maNV)
+PGD --> BUS -- : 19: phiếu\ntrong ngày
+BUS -> BUS : 20: trungLich(…)
 alt trùng giờ và chưa có lý do
-  BUS -> BUS : 19: khungTrong\nGanNhat(…)
-  BUS --> CTL : 20: KetQuaPhanCong\n(daLuu = false,\ntrung, nguoiTrong)
-  CTL --> TR : 21: cảnh báo trùng,\ngợi ý người trống
+  BUS -> BUS : 21: khungTrong\nGanNhat(…)
+  BUS --> CTL : 22: KetQuaPhanCong\n(daLuu = false)
+  CTL --> TR : 23: cảnh báo trùng,\ngợi ý người trống
 else không trùng hoặc có lý do
-  BUS -> PGD ++ : 22: save(phieu)\n[DA_PHAN_CONG,\nngười xếp]
+  opt đổi lịch
+    BUS -> BUS : 24: doiLichDAO\n.save(ls)
+  end
+  BUS -> PGD ++ : 25: save(phieu)\n[DA_PHAN_CONG]
   deactivate PGD
-  BUS --> CTL : 23: KetQuaPhanCong\n(daLuu = true)
-  CTL --> TR : 24: "Đã lưu lịch\nphiếu PG…"
+  BUS --> CTL : 26: KetQuaPhanCong\n(daLuu = true)
+  CTL --> TR : 27: "Đã lưu lịch\nphiếu PG…"
 end
 deactivate BUS
 deactivate CTL

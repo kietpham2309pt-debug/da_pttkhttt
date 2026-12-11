@@ -28,6 +28,7 @@ rectangle "Website bán hàng điện gia dụng · phía cửa hàng" {
     usecase "Đăng nhập,\nđổi mật khẩu" as HT1
     usecase "Quản lý tài khoản,\nphân quyền" as HT2
     usecase "Xem báo cáo" as HT3
+    usecase "Trả lời tin nhắn\ntư vấn" as HT4
   }
   package "G2 · Sản phẩm" {
     usecase "Quản lý sản phẩm" as SP1
@@ -37,10 +38,11 @@ rectangle "Website bán hàng điện gia dụng · phía cửa hàng" {
     usecase "Duyệt đơn hàng" as DH1
     usecase "Phân công, giao hàng,\nlắp đặt" as DH2
     usecase "Xác nhận tiền\nthu khi giao" as DH3
-    usecase "Xử lý đổi trả" as DH4
+    usecase "Xử lý đổi trả,\nhoàn tiền" as DH4
+    usecase "Quản lý phí giao,\nbảng giá lắp đặt" as DH5
   }
   package "G5 · Kho, bảo hành" {
-    usecase "Nhập, xuất, nhận lại,\nkiểm kê kho" as KB1
+    usecase "Nhập, xuất, nhận lại,\ngửi máy lỗi, kiểm kê" as KB1
     usecase "Tiếp nhận bảo hành" as KB2
   }
 }
@@ -60,4 +62,8 @@ NVBH -- DH4
 QL -- DH4
 TK -- KB1
 NVBH -- KB2
+NVBH -- HT4
+QL -- HT4
+QL -- DH5
+KT -- DH4
 @enduml
