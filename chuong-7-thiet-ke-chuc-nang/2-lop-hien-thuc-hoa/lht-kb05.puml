@@ -1,0 +1,106 @@
+@startuml lht-kb05
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+title Sơ đồ lớp hiện thực hoá\nUC-KB-05 Kiểm kê, cảnh báo tồn thấp
+
+class "ton-kho.html" as T1 <<boundary>> {
+  tồn theo mẫu và trạng thái,
+  mức tối thiểu, cột Đếm thực tế,
+  các phiên đã lưu
+}
+class "kiem-ke-chi-tiet.html" as T2 <<boundary>> {
+  kết quả phiên, biên bản
+  hao hụt, phiếu nhập gần đây
+}
+class TonKhoController <<boundary>> {
+  + xem(trang, model) : String
+  + mucToiThieu(p, model, ra) : String
+  + kiemKe(p, model, ra) : String
+  + phien(ma, model, ra) : String
+  + haoHut(ma, maSanPham,
+      serial, lyDo, ra)
+  + taiCsv(ma) : ResponseEntity
+}
+class TonKhoBUS <<control>> {
+  + TON_TOI_THIEU_MAC_DINH = 2
+  + tonTheoMau() : List<DongTon>
+  + capNhatToiThieu(mucMoi) : int
+}
+class DongTon <<control>> {
+  + trongKho() : long
+  + duoiToiThieu() : boolean
+  + soLuongGoiY() : long
+}
+class KiemKeBUS <<control>> {
+  + trang(trang) : KetQuaPhanTrang<PhienDong>
+  + lapPhien(soDem, ghiChu,
+      nguoiLap) : Long
+  + xem(ma) : PhienXem
+  + lapBienBanHaoHut(maPhien, maSanPham,
+      serial, lyDo, nguoiLap) : Long
+}
+class SerialBUS <<control>> {
+  + doiTrangThai(may, moi)
+}
+class KiemKeTruyVanG5 <<DAO>> {
+  + trang(), chiTiet(ma), khoa(ma)
+  + dongCuaPhien(ma), save(p)
+}
+class SanPhamTruyVanG5 <<DAO>> {
+  + tatCaTheoDanhMuc(), save(sp)
+}
+class SerialTruyVanG5 <<DAO>> {
+  + demTheoMauVaTrangThai()
+  + theoMauVaTrangThai(ma, tt)
+  + khoaNhieu(ds)
+}
+class DieuChinhTruyVanG5 <<DAO>> {
+  + save(p)
+}
+class SanPham <<entity>> {
+  - model : String
+  - tonToiThieu : Integer
+}
+class PhienKiemKe <<entity>> {
+  - thoiDiem : LocalDateTime
+  - ghiChu : String
+}
+class ChiTietKiemKe <<entity>> {
+  - soHeThong : int
+  - soThucTe : int
+}
+class PhieuDieuChinh <<entity>> {
+  - loai : LoaiDieuChinh
+  - lyDo : String
+}
+class SanPhamSerial <<entity>> {
+  - trangThai : TrangThaiSerial
+}
+
+T1 ..> TonKhoController : GET, POST /kiem-ke,\n/muc-toi-thieu
+T2 ..> TonKhoController : POST /kiem-ke/{ma}/hao-hut,\nGET /kiem-ke/{ma}.csv
+TonKhoController ..> TonKhoBUS
+TonKhoController ..> KiemKeBUS
+TonKhoBUS ...> DongTon : tạo
+TonKhoBUS ..> SanPhamTruyVanG5
+TonKhoBUS ..> SerialTruyVanG5
+KiemKeBUS ..> TonKhoBUS
+KiemKeBUS ..> SerialBUS
+KiemKeBUS ..> KiemKeTruyVanG5
+KiemKeBUS ..> SerialTruyVanG5
+KiemKeBUS ..> DieuChinhTruyVanG5
+KiemKeTruyVanG5 ..> PhienKiemKe
+DieuChinhTruyVanG5 ..> PhieuDieuChinh
+PhienKiemKe "1" *-- "1..*" ChiTietKiemKe
+ChiTietKiemKe "*" --> "1" SanPham
+PhieuDieuChinh "*" --> "0..1" PhienKiemKe : biên bản hao hụt
+PhieuDieuChinh "*" -- "1..*" SanPhamSerial : ChiTietDieuChinh
+SanPhamSerial "*" --> "1" SanPham : thuộc mẫu
+@enduml

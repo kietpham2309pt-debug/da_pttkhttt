@@ -1,0 +1,50 @@
+@startuml tt-ht-ht07
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự hiện thực hoá\nUC-HT-07 Quên mật khẩu
+
+actor "__: Khách__\n__hàng__" as KH
+boundary "__: quen-mat-khau__\n__.html__" as TR
+boundary "__: QuenMatKhau__\n__Controller__" as CTL
+control "__: QuenMatKhau__\n__BUS__" as BUS
+participant "__: TaiKhoan__\n__DAO__" as TKD <<DAO>>
+control "__: PhienDang__\n__NhapBUS__" as PH
+
+KH -> TR : 1: Nhập tên đăng nhập,\nsố điện thoại hoặc email
+activate TR
+TR -> CTL ++ : 2: xacMinh(ten,\nlienHe, phien)
+alt phiên đã sai 5 lần
+  CTL --> TR : 3: "gọi hotline\ncửa hàng"
+else được xác minh
+  CTL -> BUS ++ : 4: xacMinh\n(ten, lienHe)
+  BUS -> BUS : 5: chanDen[ten] còn\nhạn: báo thử lại sau
+  BUS -> TKD ++ : 6: findByTen\nDangNhap(ten)
+  TKD --> BUS -- : 7: TaiKhoan
+  BUS -> BUS : 8: khachHangDAO.findBy\nTaiKhoan_TenDangNhap(ten);\nkhop(lienHe, sdt, email)
+  alt không khớp, nhân viên, Đã khoá
+    BUS --> CTL : 9: LoiNghiepVu [sai thì\nghiSai(): 5 lần chặn 15 phút]
+    CTL --> TR : 10: báo lỗi, DEM_SAI + 1
+  else khớp khách hàng
+    BUS --> CTL -- : 11: maTaiKhoan
+    CTL -> CTL : 12: lưu PhieuDatLai\n(ma, hạn 10 phút)
+    CTL --> TR -- : 13: chuyển\n/quen-mat-khau/dat-lai
+  end
+end
+KH -> TR : 14: Nhập mật khẩu\nmới hai lần
+TR -> CTL ++ : 15: datLai(moi,\nnhapLai, phien)
+CTL -> CTL : 16: layPhieu(phien)\n[hết hạn: xác minh lại]
+CTL -> BUS ++ : 17: datLai(ma,\nmoi, nhapLai)
+BUS -> BUS : 18: TaiKhoanBUS.\nkiemTraMatKhauMoi()
+BUS -> TKD ++ : 19: save(tk)\n[băm, gỡ khoá]
+deactivate TKD
+BUS -> PH ++ : 20: huyMoiPhien(ten)
+deactivate PH
+BUS --> CTL -- : 21: tên đăng nhập
+CTL --> TR -- : 22: xoá phiếu, chuyển\n/dang-nhap?daDatLai
+deactivate TR
+@enduml

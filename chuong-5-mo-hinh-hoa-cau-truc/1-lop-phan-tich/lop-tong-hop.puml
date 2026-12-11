@@ -1,0 +1,129 @@
+@startuml lop-tong-hop
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+skinparam defaultFontSize 14
+hide members
+left to right direction
+title Sơ đồ lớp phân tích tổng hợp\n(toàn hệ thống)
+package "G1 · Quản trị hệ thống" {
+  class VaiTro
+  class TaiKhoan
+  class NhanVien
+  class LichSuSerial
+  class PhienTuVan
+  class TinNhanTuVan
+}
+package "G2 · Sản phẩm và khuyến mãi" {
+  class DanhMuc
+  class ThuongHieu
+  class SanPham
+  class ThongSoKyThuat
+  class LichSuGia
+  class KhuyenMai
+  class DanhGia
+}
+package "G3 · Mua hàng và thanh toán" {
+  class KhachHang
+  class DiaChiGiaoHang
+  class KhuVucGiao
+  class DonHang
+  class ChiTietDonHang
+  class GiaoDichThanhToan
+  class YeuThich
+  class LanDongY
+}
+package "G4 · Đơn hàng, giao lắp, đổi trả" {
+  class LichSuTrangThaiDon
+  class PhieuGiaoHang
+  class LichSuDoiLich
+  class KhoanLechTienThu
+  class PhieuLapDat
+  class ChiTietLapDat
+  class BangGiaLapDat
+  class YeuCauDoiTra
+}
+package "G5 · Kho, nhà cung cấp, bảo hành" {
+  class NhaCungCap
+  class DonDatHangNCC
+  class ChiTietDonDatHangNCC
+  class PhieuNhap
+  class ChiTietPhieuNhap
+  class SanPhamSerial
+  class PhieuXuat
+  class DongPhieuXuat
+  class PhieuBaoHanh
+  class PhieuGuiMayLoi
+  class PhienKiemKe
+  class ChiTietKiemKe
+  class PhieuDieuChinh
+  class ChiTietDieuChinh
+}
+VaiTro "*" -- "*" TaiKhoan
+TaiKhoan "1" -- "0..1" NhanVien
+TaiKhoan "1" -- "0..1" KhachHang
+KhachHang "1" -- "*" DiaChiGiaoHang
+KhuVucGiao "1" -- "*" DiaChiGiaoHang
+DanhMuc "1" -- "*" SanPham
+ThuongHieu "1" -- "*" SanPham
+SanPham "1" -- "*" ThongSoKyThuat
+SanPham "1" -- "*" LichSuGia
+ThuongHieu "1" -- "*" KhuyenMai
+SanPham "*" -- "*" KhuyenMai
+KhachHang "1" -- "*" DonHang
+KhuyenMai "1" -- "*" DonHang
+DonHang "1" -- "*" ChiTietDonHang
+SanPham "1" -- "*" ChiTietDonHang
+DonHang "1" -- "*" GiaoDichThanhToan
+DonHang "1" -- "*" LichSuTrangThaiDon
+SanPham "1" -- "*" DanhGia
+KhachHang "1" -- "*" DanhGia
+DonHang "1" -- "*" DanhGia
+DonHang "1" -- "*" PhieuGiaoHang
+KhoanLechTienThu "1" -- "*" PhieuGiaoHang
+PhieuGiaoHang "1" -- "*" LichSuDoiLich
+PhieuGiaoHang "1" -- "0..1" PhieuLapDat
+SanPhamSerial "*" -- "*" PhieuLapDat
+PhieuLapDat "1" -- "*" ChiTietLapDat
+BangGiaLapDat "1" -- "*" ChiTietLapDat
+SanPham "*" -- "*" NhaCungCap
+NhaCungCap "1" -- "*" DonDatHangNCC
+DonHang "1" -- "*" DonDatHangNCC
+DonDatHangNCC "1" -- "*" ChiTietDonDatHangNCC
+SanPham "1" -- "*" ChiTietDonDatHangNCC
+NhaCungCap "1" -- "*" PhieuNhap
+DonDatHangNCC "1" -- "*" PhieuNhap
+PhieuNhap "1" -- "*" ChiTietPhieuNhap
+SanPham "1" -- "*" ChiTietPhieuNhap
+SanPham "1" -- "*" SanPhamSerial
+ChiTietPhieuNhap "1" -- "*" SanPhamSerial
+DonHang "1" -- "*" SanPhamSerial
+DonHang "1" -- "*" PhieuXuat
+SanPhamSerial "*" -- "*" PhieuXuat
+PhieuXuat "1" -- "*" DongPhieuXuat
+SanPham "1" -- "*" DongPhieuXuat
+DonHang "1" -- "*" YeuCauDoiTra
+SanPhamSerial "*" -- "*" YeuCauDoiTra
+SanPhamSerial "1" -- "*" PhieuBaoHanh
+SanPhamSerial "1" -- "*" PhieuGuiMayLoi
+NhaCungCap "1" -- "*" PhieuGuiMayLoi
+SanPhamSerial "1" -- "*" PhieuGuiMayLoi
+PhienKiemKe "1" -- "*" ChiTietKiemKe
+SanPham "1" -- "*" ChiTietKiemKe
+PhieuNhap "1" -- "*" PhieuDieuChinh
+PhienKiemKe "1" -- "*" PhieuDieuChinh
+PhieuDieuChinh "1" -- "*" ChiTietDieuChinh
+SanPhamSerial "1" -- "*" ChiTietDieuChinh
+KhachHang "1" -- "*" YeuThich
+SanPham "1" -- "*" YeuThich
+KhachHang "1" -- "*" LanDongY
+DonHang "1" -- "*" LanDongY
+SanPhamSerial "1" -- "*" LichSuSerial
+KhachHang "1" -- "*" PhienTuVan
+PhienTuVan "1" -- "*" TinNhanTuVan
+@enduml

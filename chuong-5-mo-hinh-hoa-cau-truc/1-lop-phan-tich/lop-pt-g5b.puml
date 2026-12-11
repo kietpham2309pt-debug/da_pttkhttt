@@ -1,0 +1,32 @@
+@startuml lop-pt-g5b
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+title Sơ đồ lớp phân tích\nphân hệ G5 Kho, nhà cung cấp, bảo hành (xuất kho)
+class PhieuXuat {
+  maPhieuXuat
+  ngayXuat
+  lyDoXuat
+  --
+  chonSerial()
+}
+class DongPhieuXuat {
+  soLuongYeuCau
+  soLuongThucXuat
+  --
+}
+class DonHang <<G3>>
+class NhanVien <<G1>>
+class SanPham <<G2>>
+class SanPhamSerial <<G5>>
+DonHang "1" -- "*" PhieuXuat
+NhanVien "1" -- "*" PhieuXuat : thuKho
+SanPhamSerial "*" -- "*" PhieuXuat : serial
+PhieuXuat "1" -- "*" DongPhieuXuat
+SanPham "1" -- "*" DongPhieuXuat
+@enduml

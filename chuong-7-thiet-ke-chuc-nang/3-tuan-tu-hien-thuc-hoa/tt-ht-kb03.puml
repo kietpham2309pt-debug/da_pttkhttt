@@ -1,0 +1,58 @@
+@startuml tt-ht-kb03
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự hiện thực hoá\nUC-KB-03 Lập phiếu nhập kho, ghi số serial
+
+actor "__: Thủ kho__" as TK
+boundary "__: phieu-nhap-__\n__*.html__" as TR
+boundary "__: PhieuNhap__\n__Controller__" as CTL
+control "__: PhieuNhap__\n__BUS__" as BUS
+control "__: DonDat__\n__BUS__" as DDB
+participant "__: Serial__\n__TruyVanG5__" as SED <<DAO>>
+participant "__: PhieuNhap__\n__TruyVanG5__" as PND <<DAO>>
+
+TK -> TR : 1: Chọn đơn đặt
+activate TR
+TR -> CTL ++ : 2: lap(donDat)
+CTL -> BUS ++ : 3: taoNhap(maDonDat)
+BUS -> DDB ++ : 4: xem(maDonDat)
+DDB --> BUS -- : 5: DonDatXem [DA_GUI]
+BUS --> CTL -- : 6: PhieuNhapNhap
+CTL --> TR -- : 7: "phieu-nhap-lap"
+loop mỗi serial vừa quét
+  TK -> TR : 8: Quét serial
+  TR -> CTL ++ : 9: kiemSerial(so)\n[g5-nhap-serial.js]
+  CTL -> BUS ++ : 10: kiemSerial(so)
+  BUS -> SED ++ : 11: phieuNhapCuaSerial([so])
+  SED --> BUS -- : 12: đã có?
+  BUS --> CTL -- : 13: KetQuaKiemSerial
+  CTL --> TR -- : 14: JSON, báo lỗi\ndưới ô
+end
+TK -> TR : 15: Bấm Lưu
+TR -> CTL ++ : 16: luu(maDonDat, p)
+CTL -> BUS ++ : 17: luu(f, nv)
+BUS -> BUS : 18: khoá đơn đặt;\nkiểm số lượng, serial
+BUS -> SED ++ : 19: phieuNhapCuaSerial(ds)
+SED --> BUS -- : 20: serial đã có
+alt lỗi số lượng, thiếu, thừa hoặc trùng serial
+  BUS --> CTL : 21: LoiNghiepVu
+  CTL --> TR : 22: giữ phiếu nháp,\nbáo lỗi
+else hợp lệ
+  BUS -> PND ++ : 23: saveAndFlush(p)
+  deactivate PND
+  BUS -> SED ++ : 24: themMoi(s) [TRONG_KHO]
+  deactivate SED
+  BUS -> DDB ++ : 25: capNhatSauNhap(ma)
+  deactivate DDB
+  BUS --> CTL : 26: maPhieu
+  CTL --> TR : 27: redirect /{ma};\nnút In 01-VT
+end
+deactivate BUS
+deactivate CTL
+deactivate TR
+@enduml

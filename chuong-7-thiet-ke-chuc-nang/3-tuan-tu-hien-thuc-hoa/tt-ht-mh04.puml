@@ -1,0 +1,55 @@
+@startuml tt-ht-mh04
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự hiện thực hoá\nUC-MH-04 Đặt hàng
+
+actor "__: Khách__\n__vãng lai__" as KH
+boundary "__: dat-hang__\n__.html__" as DH
+boundary "__: xac-nhan__\n__.html__" as XN
+boundary "__: DatHang__\n__Controller__" as CTL
+control "__: DatHang__\n__BUS__" as BUS
+control "__: GiaBUS__" as GIA
+participant "__: SanPham__\n__TruyVan__\n__Khach__" as SPD <<DAO>>
+participant "__: KhuVuc__\n__GiaoDAO__" as KVD <<DAO>>
+participant "__: DonHang__\n__TruyVan__\n__Khach__" as DAO <<DAO>>
+
+KH -> DH : 1: Nhập địa chỉ,\nkhu vực, lắp đặt,\ncách trả; Xem lại
+activate DH
+DH -> CTL ++ : 2: guiForm\n(phieu, nut)
+CTL -> BUS ++ : 3: tinh(gio,\nmaKhuVuc,\nmaGiamGia)
+BUS -> GIA ++ : 4: dongThe(ds),\nkiemMaGiamGia()
+GIA --> BUS -- : 5: giá sau KM,\ntồn, mã
+BUS -> KVD ++ : 6: findById\n(maKhuVuc)
+KVD --> BUS -- : 7: KhuVucGiao
+BUS --> CTL -- : 8: BangTinh (phí\ngiao, phí lắp,\ncọc, tổng)
+CTL -> CTL : 9: phieu.kiemTra()
+CTL --> XN -- : 10: "khach/\nxac-nhan"\n(bang, maLuot)
+deactivate DH
+activate XN
+KH -> XN : 11: Tích 2 ô\nđồng ý bắt buộc,\nbấm Đặt hàng
+XN -> CTL ++ : 12: datHang\n(maLuot,\ntongDaXem,\ndongY…)
+CTL -> CTL : 13: phien.dung\nMaLuotDat()
+CTL -> BUS ++ : 14: datHang(phieu,\ngio, kh, dongY…,\ntongDaXem)
+BUS -> SPD ++ : 15: khoaTheoThuTu\n(dsMa tăng dần)
+deactivate SPD
+BUS -> BUS : 16: khoá dòng mã\ncó giới hạn lượt;\ntinh(…) lại
+alt chưa đồng ý, hết hàng, mã lỗi hoặc tổng tiền đã đổi
+  BUS --> CTL : 17: LoiNghiepVu
+  CTL --> XN : 18: "khach/\nxac-nhan" (loi)
+else hợp lệ
+  BUS -> DAO ++ : 19: save(don)\n[CHO_XAC_NHAN,\nphí giao, lắp]
+  deactivate DAO
+  BUS -> BUS : 20: ghiTaoMoi(),\ncongLuot(mã), lưu\n2–3 LanDongY, xoaHet()
+  BUS --> CTL : 21: DonHang
+  CTL --> XN : 22: redirect\n/don-hang/\nhoan-tat/{ma}
+  XN --> KH : 23: "Đặt hàng\nthành công", mã\nđơn, hạn trả
+end
+deactivate BUS
+deactivate CTL
+deactivate XN
+@enduml

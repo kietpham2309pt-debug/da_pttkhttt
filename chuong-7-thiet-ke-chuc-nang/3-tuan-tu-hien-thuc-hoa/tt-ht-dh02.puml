@@ -1,0 +1,57 @@
+@startuml tt-ht-dh02
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự hiện thực hoá\nUC-DH-02 Phân công giao hàng, lắp đặt
+
+actor "__: Quản lý__\n__cửa hàng__" as QL
+boundary "__: phan-cong__\n__.html__" as TR
+boundary "__: GiaoHang__\n__Controller__" as CTL
+control "__: GiaoHang__\n__BUS__" as BUS
+participant "__: DonHang__\n__TruyVan__\n__G4__" as DHD <<DAO>>
+participant "__: NhanVien__\n__TruyVan__\n__G4__" as NVD <<DAO>>
+participant "__: PhieuGiao__\n__TruyVan__\n__G4__" as PGD <<DAO>>
+
+QL -> TR : 1: Chọn đơn,\nbấm Phân công
+activate TR
+TR -> CTL ++ : 2: formPhanCong\n(don)
+CTL -> BUS ++ : 3: formMoi\n(maDon)
+BUS -> DHD ++ : 4: layDayDu(ma)
+DHD --> BUS -- : 5: DonHang
+BUS --> CTL -- : 6: PhanCongForm
+CTL --> TR -- : 7: "phan-cong"
+QL -> TR : 8: Chọn ngày giờ,\nngười; Lưu lịch
+TR -> CTL ++ : 9: phanCong(f)
+CTL -> BUS ++ : 10: phanCong(f)
+BUS -> BUS : 11: donHangBUS\n.khoa(maDon)
+BUS -> DHD ++ : 12: layDayDu\n(maDon)
+DHD --> BUS -- : 13: DonHang
+BUS -> BUS : 14: kiểm trạng thái,\nngày giờ, QĐ2
+BUS -> NVD ++ : 15: theoVai\n("NV_GIAO_HANG")
+NVD --> BUS -- : 16: dsGiao
+BUS -> NVD ++ : 17: khoa(maNV)
+deactivate NVD
+BUS -> PGD ++ : 18: lichNgay\n(ngay, maNV)
+PGD --> BUS -- : 19: phiếu\ntrong ngày
+BUS -> BUS : 20: trungLich(…)
+alt trùng giờ và chưa có lý do
+  BUS -> BUS : 21: khungTrong\nGanNhat(…)
+  BUS --> CTL : 22: KetQuaPhanCong\n(daLuu = false)
+  CTL --> TR : 23: cảnh báo trùng,\ngợi ý người trống
+else không trùng hoặc có lý do
+  opt đổi lịch
+    BUS -> BUS : 24: doiLichDAO\n.save(ls)
+  end
+  BUS -> PGD ++ : 25: save(phieu)\n[DA_PHAN_CONG]
+  deactivate PGD
+  BUS --> CTL : 26: KetQuaPhanCong\n(daLuu = true)
+  CTL --> TR : 27: "Đã lưu lịch\nphiếu PG…"
+end
+deactivate BUS
+deactivate CTL
+deactivate TR
+@enduml

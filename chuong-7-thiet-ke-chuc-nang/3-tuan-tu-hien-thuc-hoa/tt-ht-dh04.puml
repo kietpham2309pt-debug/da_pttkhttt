@@ -1,0 +1,71 @@
+@startuml tt-ht-dh04
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự hiện thực hoá\nUC-DH-04 Xác nhận tiền thu khi giao
+
+actor "__: Kế toán__" as KT
+actor "__: Quản lý__\n__cửa hàng__" as QL
+boundary "__: tien-thu,__\n__khoan-lech__\n__.html__" as TR
+boundary "__: TienThu__\n__Controller__" as CTL
+control "__: TienThu__\n__BUS__" as BUS
+participant "__: PhieuGiao__\n__TruyVan__\n__G4__" as PGD <<DAO>>
+participant "__: KhoanLech__\n__TruyVan__\n__G4__" as KLD <<DAO>>
+
+== Kế toán xác nhận tiền thu ==
+KT -> TR : 1: Mở trang Tiền thu khi giao
+activate TR
+TR -> CTL ++ : 2: danhSach()
+CTL -> BUS ++ : 3: chuaXacNhan()
+BUS -> PGD ++ : 4: tienChuaXacNhan()
+PGD --> BUS -- : 5: phiếu Đã giao
+BUS --> CTL -- : 6: List<Nhom>
+CTL --> TR -- : 7: "tien-thu"
+KT -> TR : 8: Chọn phiếu, nhập số\nthực nhận, ghi chú
+TR -> CTL ++ : 9: xacNhan(maPhieu,\nsoNop, ghiChu)
+CTL -> BUS ++ : 10: xacNhan(…)
+BUS -> PGD ++ : 11: khoa(maPhieu)
+deactivate PGD
+loop mỗi mã phiếu
+  BUS -> PGD ++ : 12: layDayDu(ma)
+  PGD --> BUS -- : 13: PhieuGiaoHang
+  BUS -> BUS : 14: kiểm, cộng tổng
+end
+alt phiếu đã xác nhận, hoặc lệch mà chưa ghi chú
+  BUS --> CTL : 15: LoiNghiepVu
+  CTL --> TR : 16: báo lỗi
+else hợp lệ
+  opt số nộp lệch tổng
+    BUS -> KLD ++ : 17: save(khoan)\n[số lệch, ghi chú]
+    deactivate KLD
+  end
+  loop mỗi phiếu
+    BUS -> PGD ++ : 18: save(p) [keToan,\nthời điểm, khoanLech]
+    deactivate PGD
+  end
+  BUS --> CTL : 19: "Đã xác nhận …"
+  CTL --> TR : 20: thông báo
+end
+deactivate BUS
+deactivate CTL
+== Quản lý cửa hàng xem khoản lệch ==
+QL -> TR : 21: Đã xem, đã xử lý
+TR -> CTL ++ : 22: daXem(ma, ghiChu)
+CTL -> BUS ++ : 23: quanLyDaXem(…)
+BUS -> KLD ++ : 24: khoa(ma)
+KLD --> BUS -- : 25: KhoanLechTienThu
+alt đã có quản lý xem
+  BUS --> CTL : 26: LoiNghiepVu
+else chưa xem
+  BUS -> KLD ++ : 27: save(k) [quanLyXem,\nthoiDiemXem]
+  deactivate KLD
+  BUS --> CTL : 28: "Đã ghi xem …"
+end
+deactivate BUS
+CTL --> TR -- : 29: thông báo
+deactivate TR
+@enduml

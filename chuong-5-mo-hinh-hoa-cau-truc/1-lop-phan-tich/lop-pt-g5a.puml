@@ -1,0 +1,86 @@
+@startuml lop-pt-g5a
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+title Sơ đồ lớp phân tích\nphân hệ G5 Kho, nhà cung cấp, bảo hành (nhà cung cấp, nhập kho)
+class NhaCungCap {
+  maNhaCungCap
+  tenNhaCungCap
+  soDienThoai
+  email
+  diaChi
+  dangHopTac
+  ngayCapNhat
+  --
+  ngungHopTac()
+  ganSanPham()
+}
+class DonDatHangNCC {
+  maDonDat
+  ngayLap
+  trangThai
+  ghiChu
+  ngayGiaoDuKien
+  yKienChu
+  lyDoHuy
+  --
+  guiNhaCungCap()
+  huy()
+}
+class ChiTietDonDatHangNCC {
+  soLuong
+  --
+}
+class PhieuNhap {
+  maPhieuNhap
+  soHoaDonNCC
+  ngayNhap
+  ghiChu
+  nguoiGiao
+  ngayHoaDon
+  --
+  themDong()
+}
+class ChiTietPhieuNhap {
+  maChiTietNhap
+  soLuongChungTu
+  soLuongThucNhap
+  donGiaNhap
+  --
+  ghiSerial()
+}
+class SanPhamSerial {
+  soSerial
+  ngayNhap
+  ngayBan
+  trangThai
+  /hanBaoHanh
+  --
+  hanBaoHanh()
+  conBaoHanh()
+  doiTrangThai()
+}
+class DonHang <<G3>>
+class NhanVien <<G1>>
+class SanPham <<G2>>
+NhanVien -- "*" DonDatHangNCC : nguoiLap [1]\nnguoiGui [0..1]
+NhanVien "0..1" -- "*" NhaCungCap : nguoiCapNhat
+SanPham "*" -- "*" NhaCungCap
+NhaCungCap "1" -- "*" DonDatHangNCC
+DonHang "0..1" -- "*" DonDatHangNCC : donHangKhach
+DonDatHangNCC "1" *-- "*" ChiTietDonDatHangNCC : donDat
+SanPham "1" -- "*" ChiTietDonDatHangNCC
+NhaCungCap "1" -- "*" PhieuNhap
+DonDatHangNCC "0..1" -- "*" PhieuNhap : donDat
+NhanVien "1" -- "*" PhieuNhap : thuKho
+PhieuNhap "1" *-- "*" ChiTietPhieuNhap
+SanPham "1" -- "*" ChiTietPhieuNhap
+SanPham "1" -- "*" SanPhamSerial
+ChiTietPhieuNhap "1" -- "*" SanPhamSerial : chiTietNhap
+DonHang "0..1" -- "*" SanPhamSerial : donHangBan
+@enduml

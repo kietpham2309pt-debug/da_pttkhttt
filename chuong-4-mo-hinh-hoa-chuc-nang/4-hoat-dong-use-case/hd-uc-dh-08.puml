@@ -1,0 +1,35 @@
+@startuml hd-uc-dh-08
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam wrapWidth 280
+title Sơ đồ hoạt động\nUC-DH-08 Quản lý bảng giá lắp đặt
+
+|Quản lý cửa hàng|
+start
+:Mở Lịch giao lắp, bấm "Bảng giá công lắp, vật tư";
+|Hệ thống|
+:Hiện các mục theo loại, mục đang dùng trước: tên, đơn vị, đơn giá, trạng thái; biểu mẫu thêm mục;
+|Quản lý cửa hàng|
+if () then ([thêm mục])
+else ([sửa mục])
+  :Bấm "Sửa" ở dòng mục;
+  |Hệ thống|
+  :Điền mục vào biểu mẫu;
+endif
+repeat
+  |Quản lý cửa hàng|
+  :Nhập tên, loại (Công lắp, Vật tư), đơn vị, đơn giá, đánh dấu đang dùng hoặc bỏ để ngừng dùng; bấm "Thêm mục" hoặc "Lưu mục";
+  |Hệ thống|
+  :Kiểm tên, đơn vị không trống, đã chọn loại, đơn giá từ 0 đến 100 triệu, tên không trùng mục khác;
+  if () then ([sai])
+    :Báo lỗi, không lưu;
+  else ([hợp lệ])
+  endif
+repeat while (sửa lại?) is ([có]) not ([hợp lệ])
+:Lưu mục; mục đang dùng hiện trên biên bản lắp đặt mới, biên bản đã lập giữ đơn giá lúc lập;
+:Báo "Đã thêm mục …" hoặc "Đã lưu mục …";
+stop
+@enduml

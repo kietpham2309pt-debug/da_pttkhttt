@@ -1,0 +1,49 @@
+@startuml hd-uc-kb-02
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam wrapWidth 200
+title Sơ đồ hoạt động\nUC-KB-02 Lập đơn đặt hàng nhà cung cấp
+
+|Thủ kho|
+start
+:Bấm Lập đề xuất đặt hàng;
+|Hệ thống|
+:Hiện mẫu máy, số trong kho, tồn tối thiểu, nhà cung cấp của mẫu; gợi ý số lượng cho mẫu dưới mức;
+|Thủ kho|
+:Chọn nhà cung cấp, nhập số lượng, ghi chú, mã đơn khách (nếu đặt riêng); bấm Lưu đề xuất;
+|Hệ thống|
+if () then ([hợp lệ])
+else ([lỗi])
+  :Báo lỗi (cả khi nhà cung cấp không cung cấp mẫu), giữ số đã nhập;
+  stop
+endif
+:Lưu đơn đặt hàng Đề xuất, gắn đơn của khách nếu có;
+|Quản lý cửa hàng|
+repeat
+  :Mở đơn, đối chiếu tồn, chỉnh số lượng, chọn nhà cung cấp;
+  :Xin ý kiến chủ cửa hàng;
+repeat while () is ([chưa đồng ý])
+-> [đồng ý];
+if () then ([gửi])
+else ([huỷ đơn])
+  :Ghi lý do huỷ;
+  |Hệ thống|
+  :Chuyển đơn sang Đã huỷ, lưu lý do huỷ;
+  stop
+endif
+|Quản lý cửa hàng|
+:Ghi ý kiến chủ, chọn ngày giao dự kiến; bấm Gửi nhà cung cấp;
+|Hệ thống|
+if () then ([hợp lệ])
+else ([lỗi])
+  :Báo lỗi (thiếu ý kiến chủ, ngày giao sai), không gửi;
+  stop
+endif
+:Chuyển đơn sang Đã gửi; lưu người gửi, ý kiến chủ, ngày giao dự kiến; đưa vào danh sách chờ nhập;
+|Quản lý cửa hàng|
+:Gửi đơn cho nhà cung cấp (ngoài hệ thống);
+stop
+@enduml

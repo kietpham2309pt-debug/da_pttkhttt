@@ -1,0 +1,55 @@
+@startuml hd-uc-mh-04
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam wrapWidth 250
+title Sơ đồ hoạt động\nUC-MH-04 Đặt hàng
+
+|Khách vãng lai|
+start
+:Bấm "Tiến hành đặt hàng";
+|Hệ thống|
+:Kiểm tra mẫu máy trong giỏ còn bán, còn hàng;
+if () then ([có mẫu ngừng bán, hết hàng])
+  :Báo tên mẫu máy, quay lại giỏ hàng;
+  stop
+else ([còn đủ])
+endif
+:Hiện trang đặt hàng, danh sách khu vực giao kèm phí; điền sẵn thông tin, địa chỉ mặc định nếu đã đăng nhập;
+repeat
+  |Khách vãng lai|
+  :Nhập người nhận, tỉnh thành, quận huyện, địa chỉ cụ thể; chọn khu vực giao, lắp đặt, cách thanh toán;
+  if () then ([nhập mã giảm giá])
+    |Hệ thống|
+    :Thực hiện UC-MH-08 Áp mã giảm giá;
+  else ([không có mã])
+  endif
+  |Khách vãng lai|
+  :Bấm "Xem lại đơn";
+  |Hệ thống|
+  :Kiểm tra ô bắt buộc, khu vực; tính phí giao theo khu vực và ngưỡng miễn phí, phí lắp (chỉ nội thành), tiền cọc, tổng;
+  backward :Báo lỗi dưới ô sai, giữ dữ liệu đã nhập;
+repeat while () is ([ô sai, chưa chọn khu vực hoặc khách bấm "Sửa"]) not ([hợp lệ])
+repeat
+  :Hiện màn hình xác nhận (khu vực, phí giao, phí lắp, cọc, tổng), ba ô đồng ý không tích sẵn;
+  |Khách vãng lai|
+  :Tích hai ô bắt buộc, bấm "Đặt hàng";
+  |Hệ thống|
+  :Kiểm tra ô đồng ý; khoá dòng các mẫu máy (mã tăng dần) và dòng mã giảm giá có giới hạn lượt;
+  :Tính lại giá, tồn khả dụng, mã, phí giao; so với tổng khách đã xem;
+  backward :Báo cần đồng ý, hết hàng, mã hết hạn hoặc tổng tiền mới;
+repeat while () is ([chưa đồng ý, tồn, mã hoặc giá đã đổi]) not ([hợp lệ])
+:Tạo đơn, lưu giá lúc đặt, lịch sử trạng thái; tăng lượt mã; lưu lần đồng ý theo từng mục đích;
+-[dashed]->
+:Đơn hàng
+[Chờ xác nhận]; <<object>>
+-[dashed]->
+:Lưu địa chỉ vào sổ nếu khách chọn; làm trống giỏ; hiện "Đặt hàng thành công" kèm mã đơn;
+if () then ([có tiền cọc hoặc chọn trả trực tuyến])
+  :Hiện nút "Thanh toán ngay" (UC-MH-05) và hạn thanh toán (UC-MH-12);
+else ([trả khi nhận hàng])
+endif
+stop
+@enduml

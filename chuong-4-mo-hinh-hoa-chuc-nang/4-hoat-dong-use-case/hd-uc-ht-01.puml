@@ -1,0 +1,58 @@
+@startuml hd-uc-ht-01
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam wrapWidth 170
+title Sơ đồ hoạt động\nUC-HT-01 Đăng nhập
+
+|Người dùng|
+start
+:Mở trang đăng nhập;
+|Hệ thống|
+:Hiện ô tên đăng nhập, mật khẩu, ghi nhớ đăng nhập 14 ngày, liên kết quên mật khẩu;
+|Người dùng|
+if () then ([quên mật khẩu])
+  :Bấm "Quên mật khẩu?" (UC-HT-07);
+  stop
+else ([đăng nhập])
+endif
+repeat
+  |Người dùng|
+  :Nhập tên đăng nhập, mật khẩu, có thể chọn ghi nhớ, bấm Đăng nhập;
+  |Hệ thống|
+  if () then ([có ô trống])
+    :Báo ngay dưới ô để trống;
+  else ([đủ hai ô])
+    :Tìm tài khoản, so mật khẩu đã băm;
+    if () then ([Đã khoá])
+      :Báo "Tài khoản đã bị khoá";
+      stop
+    elseif () then ([đang tạm khoá])
+      :Báo tạm khoá 15 phút;
+      stop
+    else ([Đang dùng])
+    endif
+    if () then ([sai tên hoặc mật khẩu])
+      :Tăng số lần sai liên tiếp;
+      if () then ([đủ 5 lần])
+        :Tạm khoá đăng nhập 15 phút;
+        stop
+      else ([chưa đủ])
+      endif
+      :Báo "Tên đăng nhập hoặc mật khẩu không đúng";
+    else ([đúng])
+      :Mở phiên, đặt lại số lần sai; chọn ghi nhớ thì cấp cookie 14 ngày;
+    endif
+  endif
+repeat while () is ([chưa đăng nhập được]) not ([đã mở phiên])
+if () then ([phải đổi mật khẩu được cấp])
+  :Chuyển sang đổi mật khẩu (UC-HT-06);
+elseif () then ([khách hàng])
+  :Về trang chủ hoặc trang đang xem dở;
+else ([nhân viên])
+  :Về trang Tổng quan quản trị;
+endif
+stop
+@enduml

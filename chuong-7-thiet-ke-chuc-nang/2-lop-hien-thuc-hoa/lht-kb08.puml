@@ -1,0 +1,93 @@
+@startuml lht-kb08
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+title Sơ đồ lớp hiện thực hoá\nUC-KB-08 Nhận lại máy về kho
+
+class "nhan-lai.html" as T1 <<boundary>> {
+  máy giao không thành công, máy trả về,
+  máy lỗi chờ gửi, máy đang ở hãng
+}
+class NhanLaiController <<boundary>> {
+  + xem(model) : String
+  + nhan(soSerial, ketQua, tinhTrang, ra)
+  + guiHang(soSerial, noiGui, ghiChu, ra)
+  + nhanTuHang(ma, ketQua, serialMoi, ghiChu, ra)
+}
+class QuyenG5 <<control>> {
+  + batBuoc(vai…) : NhanVien
+}
+class NhanLaiBUS <<control>> {
+  + mayGiaoKhongThanh(), mayTraVe()
+  + mayLoiChoGui() : List<MayLoi>
+  + dangOHang(), daNhanGanDay()
+  + nhanVe(soSerial, ketQua, tinhTrang, thuKho)
+  + guiHang(soSerial, maNcc, ghiChu, thuKho)
+  + nhanTuHang(maPhieu, ketQua,
+      serialMoi, ghiChu, thuKho)
+}
+class NhaCungCapBUS <<control>> {
+  + tim(ma) : NhaCungCap
+  + nccTheoMau() : Map
+}
+class SerialBUS <<control>> {
+  + doiTrangThai(may, moi)
+}
+class SerialTruyVanG5 <<DAO>> {
+  + khoa(so), dayDu(so)
+  + theoTrangThai(tt)
+  + existsById(so), themMoi(s)
+}
+class GuiMayLoiTruyVanG5 <<DAO>> {
+  + theoTrangThai(tt), ganDay(tt)
+  + theoSerial(so), khoa(ma)
+  + save(p)
+}
+class "PhieuXuatTruyVanG5,\nYeuCauDoiTraTruyVanG5,\nDonHangTruyVanG5" as KHAC <<DAO>> {
+  + serialCuaDonTheoTrangThai(ts, td)
+  + yeuCauCuaSerial(so), findById(ma)
+}
+class LichSuTrangThaiDonDAO <<DAO>> {
+  + save(ls)
+}
+class SanPhamSerial <<entity>> {
+  - soSerial : String
+  - ngayBan : LocalDateTime
+  - trangThai : TrangThaiSerial
+}
+class PhieuGuiMayLoi <<entity>> {
+  - noiNhan : String
+  - ngayGui, ngayNhanVe : LocalDateTime
+  - ketQua : KetQuaGuiHang
+  - trangThai : TrangThaiGuiHang
+}
+class NhaCungCap <<entity>>
+class LichSuTrangThaiDon <<entity>> {
+  - ghiChu : String
+}
+class DonHang <<entity>>
+
+T1 ..> NhanLaiController : POST /nhan-lai, /gui-hang,\n/gui-hang/{ma}/nhan-ve
+NhanLaiController ..> QuyenG5
+NhanLaiController ..> NhanLaiBUS
+NhanLaiBUS ..> NhaCungCapBUS
+NhanLaiBUS ..> SerialBUS
+NhanLaiBUS ..> SerialTruyVanG5
+NhanLaiBUS ..> GuiMayLoiTruyVanG5
+NhanLaiBUS ..> KHAC
+NhanLaiBUS ..> LichSuTrangThaiDonDAO
+SerialTruyVanG5 ..> SanPhamSerial
+GuiMayLoiTruyVanG5 ..> PhieuGuiMayLoi
+LichSuTrangThaiDonDAO ..> LichSuTrangThaiDon
+PhieuGuiMayLoi "*" --> "1" SanPhamSerial : máy gửi
+PhieuGuiMayLoi "*" --> "0..1" SanPhamSerial : serialMoi
+PhieuGuiMayLoi "*" --> "0..1" NhaCungCap : đổi với
+SanPhamSerial "*" --> "0..1" DonHang : donHangBan
+LichSuTrangThaiDon "*" --> "1" DonHang
+@enduml

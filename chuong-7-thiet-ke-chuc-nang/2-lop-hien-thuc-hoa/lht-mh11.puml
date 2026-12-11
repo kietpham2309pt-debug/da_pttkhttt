@@ -1,0 +1,70 @@
+@startuml lht-mh11
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+title Sơ đồ lớp hiện thực hoá\nUC-MH-11 Mua lại đơn đã hoàn thành
+
+class "tai-khoan.html" as T1 <<boundary>> {
+  Đơn hàng của tôi,
+  nút Mua lại ở đơn Hoàn thành
+}
+class "gio-hang.html" as T2 <<boundary>> {
+  dòng giỏ, thông báo
+}
+class TaiKhoanKhachController <<boundary>> {
+  + muaLai(ma, ra) : String
+}
+class GioHang <<control>> {
+  + getDong() : Map
+  + them(ma, soLuong, canLap)
+}
+class DatHangBUS <<control>> {
+  + SO_LUONG_TOI_DA_MOT_DONG = 20
+  + muaLai(gio, kh, maDon) : MuaLai
+}
+class "DatHangBUS.MuaLai" as ML <<control>> {
+  + getDaThem() : List<String>
+  + getBoQua() : List<String>
+}
+class GiaBUS <<control>> {
+  + tonKhaDung(dsMa) : Map
+}
+class DonHangTruyVanKhach <<DAO>> {
+  + layDayDu(maDon)
+}
+class SanPhamTruyVanKhach <<DAO>> {
+  + theoMa(dsMa)
+}
+class DonHang <<entity>> {
+  - trangThai : TrangThaiDonHang
+}
+class ChiTietDonHang <<entity>> {
+  - tenSanPhamLucBan : String
+  - soLuong : int
+}
+class SanPham <<entity>> {
+  - trangThai : TrangThaiSanPham
+  - giaBan : Long
+  - canLapDat : Boolean
+}
+
+T1 ..> TaiKhoanKhachController : POST /tai-khoan/don/{ma}/mua-lai
+TaiKhoanKhachController ..> T2 : redirect
+TaiKhoanKhachController ..> DatHangBUS
+TaiKhoanKhachController ..> GioHang
+DatHangBUS ..> ML
+DatHangBUS ..> GioHang
+DatHangBUS ..> GiaBUS
+DatHangBUS ..> DonHangTruyVanKhach
+DatHangBUS ..> SanPhamTruyVanKhach
+DonHangTruyVanKhach ..> DonHang
+SanPhamTruyVanKhach ..> SanPham
+DonHang "1" *-- "1..*" ChiTietDonHang : gồm
+ChiTietDonHang "*" --> "1" SanPham
+@enduml

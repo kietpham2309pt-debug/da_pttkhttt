@@ -1,0 +1,78 @@
+@startuml lht-ht03
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+title Sơ đồ lớp hiện thực hoá\nUC-HT-03 Phân quyền theo vai trò
+
+class "phan-quyen.html" as BQ <<boundary>> {
+  bảng chức năng × vai
+}
+class "phan-quyen-nhan-vien.html" as PQ <<boundary>> {
+  ô đánh dấu vaiTro[]
+}
+class QuanTriTaiKhoanController <<boundary>> {
+  + bangPhanQuyen(model) : String
+  + phanQuyen(ma, …) : String
+  + luuPhanQuyen(ma, vaiTro, …) : String
+}
+class PhanQuyenBUS <<control>> {
+  + CHUC_NANG : List<ChucNang>
+  + vaiMoDuoc(maVai, duongDan) : boolean
+  + bangQuyen() : List<DongQuyen>
+  + chucNangTheoVai() : Map
+}
+class QuanTriTaiKhoanBUS <<control>> {
+  + VAI_NHAN_VIEN : List<String>
+  + nhanVien(ma) : NhanVien
+  + phanQuyen(maNhanVien, vai) : String
+  + trangThaiPhien(ten) : Optional
+  - kiemTraConQuanTri(tk, vaiMoi)
+  - layVai(ma) : Set<VaiTro>
+}
+class BaoMat <<control>> {
+  + chuoiLoc(http, …) : SecurityFilterChain
+}
+class ChanTaiKhoanBiKhoa <<control>> {
+  # doFilterInternal(req, res, chain)
+  - lamMoiQuyen(cu, req, res)
+  [TaiKhoanBUS.loadUserByUsername()]
+}
+class NhanVienTruyVanG12 <<DAO>> {
+  + timKemTaiKhoan(ma) : Optional
+  + demQuanTriKhac(tt, tru) : long
+}
+class VaiTroDAO <<DAO>> {
+  + findById(ma) : Optional
+}
+class TaiKhoanDAO <<DAO>> {
+  + findByTenDangNhap(ten) : Optional
+  + save(tk) : TaiKhoan
+}
+class TaiKhoan <<entity>> {
+  - tenDangNhap : String
+  - trangThai : TrangThaiTaiKhoan
+}
+class VaiTro <<entity>> {
+  - maVaiTro : String
+  - tenVaiTro : String
+}
+
+BQ ..> QuanTriTaiKhoanController : GET /phan-quyen
+PQ ..> QuanTriTaiKhoanController : POST /{ma}/phan-quyen
+QuanTriTaiKhoanController ..> PhanQuyenBUS
+QuanTriTaiKhoanController ..> QuanTriTaiKhoanBUS
+PhanQuyenBUS ..> BaoMat : hỏi quyền đang chạy
+QuanTriTaiKhoanBUS ..> NhanVienTruyVanG12
+QuanTriTaiKhoanBUS ..> VaiTroDAO
+QuanTriTaiKhoanBUS ..> TaiKhoanDAO
+ChanTaiKhoanBiKhoa ..> QuanTriTaiKhoanBUS : vai trong CSDL
+VaiTroDAO ..> VaiTro
+TaiKhoanDAO ..> TaiKhoan
+TaiKhoan "*" -right-> "1..*" VaiTro : có vai trò
+@enduml

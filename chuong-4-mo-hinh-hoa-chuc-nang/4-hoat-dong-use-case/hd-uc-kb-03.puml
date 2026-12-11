@@ -1,0 +1,62 @@
+@startuml hd-uc-kb-03
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam wrapWidth 200
+title Sơ đồ hoạt động\nUC-KB-03 Lập phiếu nhập kho, ghi số serial
+
+|Thủ kho|
+start
+:Mở trang Nhập kho, bấm Lập phiếu nhập;
+|Hệ thống|
+if () then ([có đơn])
+else ([không có đơn])
+  :Báo không có đơn đặt hàng chờ nhập;
+  stop
+endif
+:Hiện đơn đặt hàng Đã gửi chưa nhận đủ;
+|Thủ kho|
+:Chọn đơn đặt hàng;
+|Hệ thống|
+:Tạo phiếu nháp: số còn thiếu, đơn giá gần nhất, ô giữ cho đơn khách, nhắc bật thử;
+|Thủ kho|
+:Nhập số hoá đơn, ngày hoá đơn, người giao;
+repeat
+  :Nhập số chứng từ, số thực nhập, đơn giá;
+  if () then ([thiếu, hư])
+    :Trả máy hư, ghi tình trạng hàng;
+  else ([đủ, tốt])
+  endif
+  repeat
+    :Quét serial một chiếc máy;
+    |Hệ thống|
+    :Kiểm định dạng, trùng trên phiếu, đã có trong hệ thống; đếm so với thực nhập; lỗi thì báo dưới ô serial;
+    |Thủ kho|
+  repeat while () is ([còn máy])
+repeat while () is ([còn mẫu])
+-> [đã nhập hết];
+:Bấm Lưu phiếu nhập;
+|Hệ thống|
+if () then ([hợp lệ])
+else ([lỗi])
+  :Chặn lưu, báo lỗi, giữ phiếu nháp;
+  stop
+endif
+:Lưu phiếu nhập, tạo serial Trong kho, tăng tồn, khoá phiếu;
+:Cập nhật số đã nhập của đơn đặt hàng (đủ thì Đã nhận);
+|Thủ kho|
+:Bấm In phiếu, in mẫu 01-VT 2 liên, cùng người giao ký;
+if () then ([phát hiện ghi sai serial])
+  :Lập phiếu điều chỉnh: ghi lý do, bỏ serial sai, thêm serial đúng;
+  |Hệ thống|
+  if () then ([hợp lệ])
+    :Lưu phiếu điều chỉnh; serial bỏ sang Đã loại khỏi kho, serial thêm vào Trong kho;
+  else ([lỗi, vượt số chứng từ])
+    :Báo lỗi, không lưu;
+  endif
+else ([đúng])
+endif
+stop
+@enduml

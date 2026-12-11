@@ -1,0 +1,60 @@
+@startuml tt-ht-kb02
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự hiện thực hoá\nUC-KB-02 Lập đơn đặt hàng nhà cung cấp
+
+actor "__: Thủ kho__" as TK
+actor "__: Quản lý__\n__cửa hàng__" as QL
+boundary "__: don-dat*__\n__.html__" as TR
+boundary "__: DonDat__\n__Controller__" as CTL
+control "__: TonKho__\n__BUS__" as TON
+control "__: DonDat__\n__BUS__" as BUS
+control "__: NhaCungCap__\n__BUS__" as NCC
+participant "__: DonDat__\n__TruyVanG5__" as DAO <<DAO>>
+
+== Lập đề xuất ==
+TK -> TR : 1: Bấm Lập đề\nxuất đặt hàng
+TR -> CTL ++ : 2: lap(model)
+CTL -> TON ++ : 3: tonTheoMau()
+TON --> CTL -- : 4: List<DongTon>
+CTL -> CTL : 5: soLuongGoiY() cho\nmẫu duoiToiThieu()
+CTL -> NCC ++ : 6: dangHopTac(),\nnccTheoMau()
+NCC --> CTL -- : 7: nhà cung cấp
+CTL --> TR -- : 8: "don-dat-lap"
+TK -> TR : 9: Chọn nhà cung\ncấp, số lượng, mã\nđơn khách; Lưu
+TR -> CTL ++ : 10: luu(p)
+CTL -> BUS ++ : 11: lapDeXuat(maNcc,\nsoLuong, ghiChu,\nmaDonKhach, nv)
+BUS -> NCC ++ : 12: tim(maNcc),\nkiemCungCap\n(ncc, mau)
+deactivate NCC
+alt ngừng hợp tác, không cung cấp mẫu,\nsố lượng sai hoặc đơn khách sai
+  BUS --> CTL : 13: LoiNghiepVu
+  CTL --> TR : 14: báo lỗi
+else hợp lệ
+  BUS -> DAO ++ : 15: save(d)\n[DE_XUAT,\ndonHangKhach]
+  deactivate DAO
+  CTL --> TR : 16: redirect\n/don-dat/{ma}
+end
+deactivate BUS
+deactivate CTL
+== Duyệt và gửi nhà cung cấp ==
+QL -> TR : 17: Chỉnh số\nlượng, ghi ý kiến\nchủ, ngày giao; Gửi
+TR -> CTL ++ : 18: gui(ma, p)
+CTL -> BUS ++ : 19: guiNhaCungCap\n(ma, maNcc, soLuong,\nyKienChu, ngayGiao)
+BUS -> DAO ++ : 20: khoa(ma),\nchiTiet(ma)
+DAO --> BUS -- : 21: đơn
+BUS -> NCC ++ : 22: kiemCungCap\n(ncc, mau)
+deactivate NCC
+alt không còn Đề xuất, thiếu ý kiến chủ, ngày giao trước\nhôm nay, nhà cung cấp ngừng hoặc không cung cấp mẫu
+  BUS --> CTL : 23: LoiNghiepVu
+else hợp lệ
+  BUS -> DAO ++ : 24: save(d) [DA_GUI,\nnguoiGui, yKienChu,\nngayGiaoDuKien]
+  deactivate DAO
+end
+deactivate BUS
+CTL --> TR -- : 25: redirect\n/don-dat/{ma},\nthông báo
+@enduml

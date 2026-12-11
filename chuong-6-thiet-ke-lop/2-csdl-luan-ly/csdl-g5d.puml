@@ -1,0 +1,63 @@
+@startuml csdl-g5d
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+skinparam defaultFontSize 14
+title Lược đồ cơ sở dữ liệu luận lý\nphân hệ G5 Kho, nhà cung cấp, bảo hành (kiểm kê, điều chỉnh)
+entity PhienKiemKe {
+  * maPhien : BIGINT <<PK>>
+  --
+  *thoiDiem : DATETIME
+  *maNguoiLap : BIGINT <<FK>>
+  ghiChu : VARCHAR(255)
+}
+entity ChiTietKiemKe {
+  * maPhien : BIGINT <<PK>> <<FK>>
+  * maSanPham : BIGINT <<PK>> <<FK>>
+  --
+  *soHeThong : INT
+  *soThucTe : INT
+}
+entity PhieuDieuChinh {
+  * maPhieuDieuChinh : BIGINT <<PK>>
+  --
+  *loai : VARCHAR(20)
+  maPhieuNhap : BIGINT <<FK>>
+  maPhien : BIGINT <<FK>>
+  *lyDo : VARCHAR(255)
+  *ngayLap : DATETIME
+  *maNguoiLap : BIGINT <<FK>>
+}
+entity ChiTietDieuChinh {
+  * maChiTietDieuChinh : BIGINT <<PK>>
+  --
+  *maPhieuDieuChinh : BIGINT <<FK>>
+  *soSerial : VARCHAR(50) <<FK>>
+  *thaoTac : VARCHAR(10)
+}
+entity NhanVien <<G1>> {
+  * maNhanVien <<PK>>
+}
+entity PhieuNhap <<G5>> {
+  * maPhieuNhap <<PK>>
+}
+entity SanPham <<G2>> {
+  * maSanPham <<PK>>
+}
+entity SanPhamSerial <<G5>> {
+  * soSerial <<PK>>
+}
+NhanVien ||--o{ PhienKiemKe
+PhienKiemKe ||--o{ ChiTietKiemKe
+SanPham ||--o{ ChiTietKiemKe
+PhieuNhap |o--o{ PhieuDieuChinh
+PhienKiemKe |o--o{ PhieuDieuChinh
+NhanVien ||--o{ PhieuDieuChinh
+PhieuDieuChinh ||--o{ ChiTietDieuChinh
+SanPhamSerial ||--o{ ChiTietDieuChinh
+@enduml

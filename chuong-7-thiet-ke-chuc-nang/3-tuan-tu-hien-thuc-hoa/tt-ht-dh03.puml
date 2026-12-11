@@ -1,0 +1,54 @@
+@startuml tt-ht-dh03
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự hiện thực hoá\nUC-DH-03 Cập nhật trạng thái giao hàng
+
+actor "__: Nhân viên__\n__giao hàng –__\n__kỹ thuật__" as NV
+boundary "__: phieu-giao__\n__.html__" as TR
+boundary "__: GiaoHang__\n__Controller__" as CTL
+control "__: GiaoHang__\n__BUS__" as BUS
+participant "__: PhieuGiao__\n__TruyVan__\n__G4__" as PGD <<DAO>>
+participant "__: GiaoDich__\n__TruyVan__\n__G4__" as GDD <<DAO>>
+participant "__: PhieuXuat__\n__TruyVan__\n__G4__" as PXD <<DAO>>
+control "__: Serial__\n__BUS__" as SB
+control "__: DonHang__\n__BUS__" as DHB
+
+NV -> TR : 1: Nhập tiền thu,\nbấm Đã giao
+activate TR
+TR -> CTL ++ : 2: daGiao\n(ma, tienThu)
+CTL -> BUS ++ : 3: daGiao\n(ma, tienThu)
+BUS -> BUS : 4: khoaPhieuDuoc\nCapNhat(ma):\nkhoa đơn, phiếu
+BUS -> PGD ++ : 5: layDayDu(ma)
+PGD --> BUS -- : 6: PhieuGiaoHang
+BUS -> BUS : 7: không phải khảo\nsát; canBienBan;\nbienBanDAO\n.theoPhieuGiao(ma)
+BUS -> BUS : 8: doiTraBUS\n.hoanTatLoiChayThu\n(don)
+alt khảo sát, đơn chưa Đang giao, có lắp mà khách chưa ký, hoặc máy đổi chưa xuất
+  BUS --> CTL : 9: LoiNghiepVu
+  CTL --> TR : 10: báo lỗi
+else hợp lệ
+  BUS -> PGD ++ : 11: save(p)\n[DA_GIAO,\ntienThu]
+  deactivate PGD
+  opt tienThu > 0
+    BUS -> GDD ++ : 12: save(g)\n[THANH_TOAN]
+    deactivate GDD
+  end
+  BUS -> PXD ++ : 13: theoDon\n(don)
+  PXD --> BUS -- : 14: phiếu xuất
+  loop mỗi máy DA_XUAT
+    BUS -> SB ++ : 15: doiTrangThai\n(s, DA_BAN)
+    deactivate SB
+  end
+  BUS -> DHB ++ : 16: doiTrangThai\n(don, HOAN_THANH,\nnv, ghiChu)
+  deactivate DHB
+  BUS --> CTL : 17: "Đã ghi giao\nxong đơn …"
+  CTL --> TR : 18: thông báo
+end
+deactivate BUS
+deactivate CTL
+deactivate TR
+@enduml

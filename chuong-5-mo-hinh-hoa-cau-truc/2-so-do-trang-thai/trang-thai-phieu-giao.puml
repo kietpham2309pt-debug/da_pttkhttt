@@ -1,0 +1,23 @@
+@startuml trang-thai-phieu-giao
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+title Sơ đồ trạng thái\nPhiếu giao hàng
+
+state "Đã phân công" as PC
+state "Đã giao" as DG
+state "Đã khảo sát" as KS
+state "Không thành công" as KTC
+
+[*] --> PC : quản lý phân công\n(UC-DH-02)
+PC : đổi lịch: bắt buộc lý do,\nghi lịch sử đổi lịch (UC-DH-02)
+PC --> DG : báo đã giao, đã lắp\n(UC-DH-03, UC-DH-05)
+PC --> KS : ghi kết quả khảo sát\n(UC-DH-03)
+PC --> KTC : khách từ chối, hẹn lại,\nmáy lỗi khi chạy thử,\nđơn bị huỷ
+DG --> [*]
+KS --> [*]
+KTC --> [*]
+@enduml

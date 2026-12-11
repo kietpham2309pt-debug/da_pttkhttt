@@ -1,0 +1,71 @@
+@startuml lop-pt-g3b
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+title Sơ đồ lớp phân tích\nphân hệ G3 Mua hàng trực tuyến, thanh toán (đơn hàng, thanh toán)
+class DonHang {
+  maDonHang
+  hoTenNguoiNhan
+  soDienThoaiNhan
+  email
+  diaChiGiao
+  noiThanh
+  canLapDat
+  ngayDat
+  ngayHoanThanh
+  tienHang
+  tienGiam
+  phiGiao
+  phiLapDat
+  tongTien
+  tienCoc
+  phuongThucThanhToan
+  trangThaiThanhToan
+  trangThai
+  ghiChu
+  lyDoHuy
+  soHoaDon
+  dongYXuLyDuLieu
+  dongYQuangCao
+  /soTienConPhaiThu
+  --
+  tinhTongTien()
+  tinhTienCoc()
+  doiTrangThai()
+  huy()
+  apKhuyenMai()
+}
+class ChiTietDonHang {
+  maChiTiet
+  tenSanPhamLucBan
+  soLuong
+  donGia
+  --
+  thanhTien()
+}
+class GiaoDichThanhToan {
+  maGiaoDich
+  loai
+  soTien
+  phuongThuc
+  maGiaoDichCong
+  trangThai
+  thoiDiem
+  --
+}
+class KhachHang <<G3>>
+class KhuyenMai <<G2>>
+class NhanVien <<G1>>
+class SanPham <<G2>>
+KhachHang "0..1" -- "*" DonHang
+KhuyenMai "0..1" -- "*" DonHang
+NhanVien "0..1" -- "*" DonHang : nhanVienDuyet
+DonHang "1" *-- "*" ChiTietDonHang
+SanPham "1" -- "*" ChiTietDonHang
+DonHang "1" -- "*" GiaoDichThanhToan
+@enduml

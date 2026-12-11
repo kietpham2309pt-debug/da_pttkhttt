@@ -1,0 +1,51 @@
+@startuml tt-ht-ht05
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự hiện thực hoá\nUC-HT-05 Xem báo cáo tồn kho và bảo hành
+
+actor "__: Quản lý__\n__cửa hàng__" as QL
+boundary "__: ton-kho__\n__.html__" as TR
+boundary "__: BaoCao__\n__Controller__" as CTL
+control "__: BaoCao__\n__BUS__" as BUS
+participant "__: KhoTruyVan__\n__G12__" as KHO <<DAO>>
+participant "__: SanPham__\n__TruyVanG12__" as SP <<DAO>>
+
+QL -> TR : 1: Chọn từ ngày,\nđến ngày, danh\nmục, bấm Xem
+activate TR
+TR -> CTL ++ : 2: tonKho(tuNgay,\ndenNgay, danhMuc)
+CTL -> BUS ++ : 3: nhapXuatTon\n(tu, den, ma)
+alt kỳ không hợp lệ
+  BUS --> CTL : 4: LoiNghiepVu("Kỳ\nbáo cáo không\nhợp lệ.")
+  CTL -> BUS : 5: nhapXuatTon(đầu\ntháng, hôm nay,\nnull)
+else hợp lệ
+  BUS -> BUS : 6: đến ngày sau\nhôm nay thì cắt,\nghi chú
+end
+BUS -> KHO ++ : 7: demNhap\nTheoKy(…)
+KHO --> BUS -- : 8: số nhập trước kỳ,\ntrong kỳ theo mẫu
+BUS -> KHO ++ : 9: demRaVao\nKhoTheoKy(…,\nTRONG_KHO)
+KHO --> BUS -- : 10: số vào, ra kho\ntừ LichSuSerial
+BUS -> SP ++ : 11: layTatCa\nKemDanhMuc()
+SP --> BUS -- : 12: mẫu máy
+loop mỗi mẫu
+  BUS -> BUS : 13: tồn đầu, nhập\nmới, nhập lại,\nxuất, tồn cuối;\nTonKhoBUS.\ntonToiThieu(sp)
+end
+BUS -> KHO ++ : 14: phieuBaoHanh\nDangMo()
+KHO --> BUS -- : 15: phiếu chưa\ntrả khách
+BUS --> CTL -- : 16: BaoCaoTonKho\n(dòng, dòng tổng,\nbảo hành)
+CTL -> BUS ++ : 17: mauSapHet()
+BUS --> CTL -- : 18: mẫu sắp hết
+CTL --> TR -- : 19: bảng nhập –\nxuất – tồn
+opt xuất tệp
+  QL -> TR : 20: Bấm Xuất CSV
+  TR -> CTL ++ : 21: xuatTonKho(tuNgay,\ndenNgay, danhMuc)
+  CTL -> BUS ++ : 22: nhapXuatTon(…),\nxuatCsvTonKho(bc)
+  BUS --> CTL -- : 23: byte[] CSV
+  CTL --> TR -- : 24: tệp\nbao-cao-ton-kho_…csv
+end
+deactivate TR
+@enduml

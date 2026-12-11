@@ -1,0 +1,99 @@
+@startuml lop-tk-g4a
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+title Sơ đồ lớp thiết kế\nphân hệ G4 Xử lý đơn, giao hàng lắp đặt, đổi trả (giao hàng, lắp đặt)
+class PhieuGiaoHang {
+  - maPhieuGiao : long
+  - loaiViec : LoaiViecGiao
+  - donViVanChuyen : String
+  - maVanDon : String
+  - ngayHen : LocalDate
+  - gioBatDau : LocalTime
+  - gioKetThuc : LocalTime
+  - lyDoTrungLich : String
+  - trangThai : TrangThaiPhieuGiao
+  - lyDoKhongThanhCong : String
+  - tienThuKhiGiao : long
+  - thoiDiemXacNhanTien : LocalDateTime
+  - ketQuaKhaoSat : String
+  - sanSangLap : boolean
+  --
+  + trungLichVoi(khac : PhieuGiaoHang) : boolean
+  + baoDaGiao(tienThu : long) : void
+  + baoKhongThanhCong(lyDo : String) : void
+  + xacNhanTienThu(keToan : NhanVien) : void
+  + ghiKhaoSat(ketQua : String, sanSangLap : boolean) : void
+  + doiLich(ngay : LocalDate, lyDo : String, nv : NhanVien) : LichSuDoiLich
+}
+class LichSuDoiLich {
+  - maLichSu : long
+  - thoiDiem : LocalDateTime
+  - ngayHenCu : LocalDate
+  - gioBatDauCu : LocalTime
+  - gioKetThucCu : LocalTime
+  - donViVanChuyenCu : String
+  - lyDo : String
+  --
+}
+class KhoanLechTienThu {
+  - maKhoanLech : long
+  - thoiDiem : LocalDateTime
+  - tongPhaiThu : long
+  - soTienNhan : long
+  - soTienLech : long
+  - ghiChu : String
+  - thoiDiemXem : LocalDateTime
+  - ghiChuQuanLy : String
+  --
+  + ghiDaXem(quanLy : NhanVien, ghiChu : String) : void
+}
+class PhieuLapDat {
+  - maPhieuLapDat : long
+  - ketQuaChayThu : String
+  - tinhTrangCongTrinh : String
+  - phatSinh : String
+  - phiLapDat : long
+  - phiVatTu : long
+  - khachDaKy : boolean
+  - ngayLap : LocalDateTime
+  - phiPhatSinh : long
+  --
+  + tongPhi() : long
+}
+class ChiTietLapDat {
+  - maChiTiet : long
+  - soLuong : int
+  - donGia : long
+  --
+  + thanhTien() : long
+}
+class BangGiaLapDat {
+  - maMuc : long
+  - tenMuc : String
+  - loai : LoaiMucLapDat
+  - donVi : String
+  - donGia : long
+  - dangDung : boolean
+  --
+  + ngungDung() : void
+}
+class DonHang <<G3>>
+class NhanVien <<G1>>
+class SanPhamSerial <<G5>>
+NhanVien -- "*" PhieuGiaoHang : nhanVienGiao [0..1]\nkeToanXacNhan [0..1]\nnguoiPhanCong [1]\nnhanVienDiCung [0..1]
+NhanVien -- "*" LichSuDoiLich : nguoiDoi [1]\nnhanVienGiaoCu [0..1]\nnhanVienDiCungCu [0..1]
+NhanVien -- "*" KhoanLechTienThu : keToan [1]\nquanLyXem [0..1]
+DonHang "1" -- "*" PhieuGiaoHang : donHang
+KhoanLechTienThu "0..1" -- "*" PhieuGiaoHang : khoanLech
+PhieuGiaoHang "1" -- "*" LichSuDoiLich : phieuGiao
+PhieuGiaoHang "1" -- "0..1" PhieuLapDat : phieuGiao
+SanPhamSerial "*" -- "*" PhieuLapDat : may
+PhieuLapDat "1" *-- "*" ChiTietLapDat : phieuLapDat
+BangGiaLapDat "1" -- "*" ChiTietLapDat : mucLapDat
+@enduml

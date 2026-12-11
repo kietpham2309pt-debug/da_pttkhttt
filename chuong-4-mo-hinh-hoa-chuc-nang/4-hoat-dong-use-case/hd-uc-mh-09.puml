@@ -1,0 +1,41 @@
+@startuml hd-uc-mh-09
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam wrapWidth 190
+title Sơ đồ hoạt động\nUC-MH-09 Nhắn tin tư vấn
+
+|Khách vãng lai|
+start
+:Bấm "Nhắn tin tư vấn" ở góc trang;
+|Hệ thống|
+if () then ([tài khoản nhân viên])
+  :Không mở khung, báo dùng trang Tin nhắn tư vấn;
+  stop
+else ([khách])
+endif
+:Tìm cuộc trò chuyện theo tài khoản hoặc cookie; chưa có thì tạo mới (Trợ lý tự động) kèm lời chào;
+:Hiện 100 tin gần nhất, mở kết nối thời gian thực;
+repeat
+  |Khách vãng lai|
+  :Gõ tin, bấm "Gửi";
+  |Hệ thống|
+  if () then ([trống, quá 1000 ký tự, quá 15 tin mỗi phút])
+    :Báo lỗi trong khung, không lưu;
+  else ([hợp lệ])
+    :Lưu tin của khách;
+    -[dashed]->
+    :Tin nhắn tư vấn; <<object>>
+    -[dashed]->
+    if () then ([phiên đang có nhân viên lo])
+      :Chuyển tin cho nhân viên (UC-HT-08), tăng số chưa đọc;
+    else ([trợ lý trả lời])
+      :Có mã đơn kèm số điện thoại thì tra đơn (sai 5 lần thì ngừng); nhắn "gặp nhân viên" thì chuyển phiên sang Chờ nhân viên (ngoài giờ hoặc không có nhân viên trực tuyến thì báo); câu khác trả lời theo chủ đề hoặc gợi ý cách hỏi;
+    endif
+    :Gửi tin mới tới khung của khách và trang của nhân viên;
+  endif
+repeat while () is ([nhắn tiếp]) not ([đóng khung])
+stop
+@enduml

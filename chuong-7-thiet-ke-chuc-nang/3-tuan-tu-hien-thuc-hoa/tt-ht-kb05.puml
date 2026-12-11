@@ -1,0 +1,57 @@
+@startuml tt-ht-kb05
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự hiện thực hoá\nUC-KB-05 Kiểm kê, cảnh báo tồn thấp
+
+actor "__: Thủ kho__" as TK
+boundary "__: ton-kho*__\n__.html__" as TR
+boundary "__: TonKho__\n__Controller__" as CTL
+control "__: TonKho__\n__BUS__" as TON
+control "__: KiemKe__\n__BUS__" as KK
+participant "__: Serial__\n__TruyVanG5__" as SED <<DAO>>
+participant "__: KiemKe__\n__TruyVanG5__" as KKD <<DAO>>
+
+== Xem tồn ==
+TK -> TR : 1: Mở trang\nTồn kho
+activate TR
+TR -> CTL ++ : 2: xem(trang)
+CTL -> TON ++ : 3: tonTheoMau()
+TON --> CTL -- : 4: List<DongTon>
+CTL --> TR -- : 5: bảng tồn, tô\nmẫu dưới mức
+== Kiểm kê thành phiên ==
+TK -> TR : 6: Nhập số\nđếm; So với\nhệ thống
+TR -> CTL ++ : 7: kiemKe(p)
+CTL -> KK ++ : 8: lapPhien\n(soDem, ghiChu, nv)
+KK -> TON ++ : 9: tonTheoMau()
+TON --> KK -- : 10: số Trong kho
+alt số đếm sai\nhoặc trống
+  KK --> CTL : 11: LoiNghiepVu
+  CTL --> TR : 12: báo lỗi
+else hợp lệ
+  KK -> KKD ++ : 13: save(phiên)\n[soHeThong,\nsoThucTe]
+  deactivate KKD
+  KK --> CTL : 14: maPhien
+  CTL --> TR : 15: redirect\n/kiem-ke/{ma}
+end
+deactivate KK
+deactivate CTL
+== Biên bản hao hụt (mẫu thiếu) ==
+TK -> TR : 16: Chọn serial\nmáy mất, ghi\nlý do; Lập
+TR -> CTL ++ : 17: haoHut(ma,\nmaSanPham,\nserial, lyDo)
+CTL -> KK ++ : 18: lapBienBan\nHaoHut(…, nv)
+KK -> SED ++ : 19: khoaNhieu\n(serial)
+SED --> KK -- : 20: các máy
+alt lỗi (không thiếu, thiếu lý do,\nquá số thiếu, máy không\nTrong kho)
+  KK --> CTL : 21: LoiNghiepVu
+else hợp lệ
+  KK -> KK : 22: doiTrangThai\n(s, DA_LOAI_BO);\nlưu PhieuDieu\nChinh [HAO_HUT]
+end
+KK --> CTL -- : 23: số biên bản
+CTL --> TR -- : 24: redirect;\nCSV, In
+deactivate TR
+@enduml

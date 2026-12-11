@@ -1,0 +1,72 @@
+@startuml tt-ht-ht08
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự hiện thực hoá\nUC-HT-08 Trả lời tin nhắn tư vấn
+
+actor "__: Nhân viên__\n__bán hàng__" as NV
+boundary "__: trang Tin__\n__nhắn tư vấn__" as TN
+boundary "__: TinNhan__\n__Controller__" as CTL
+boundary "__: XuLyTuVan__\n__NhanVien__" as WS
+control "__: KenhTuVan__" as KENH
+control "__: TuVanBUS__" as BUS
+participant "__: PhienTuVan__\n__DAO__" as PD <<DAO>>
+participant "__: TinNhan__\n__TuVanDAO__" as TND <<DAO>>
+
+NV -> TN : 1: Mở trang\nTin nhắn tư vấn
+activate TN
+TN -> CTL ++ : 2: GET /quan-tri\n/tin-nhan/danh-sach
+CTL -> BUS ++ : 3: danhSach()
+BUS -> PD : 4: moiNhat(100)
+BUS --> CTL -- : 5: các phiên + tin cuối
+CTL --> TN -- : 6: danh sách (kèm\nkhách trực tuyến)
+TN -> WS ++ : 7: mở /ws/tu-van-\nnhan-vien\n[BatTayTuVan kiểm vai]
+WS -> KENH : 8: themNhanVien(ws)
+WS --> TN -- : 9: TONG soChuaDoc
+NV -> TN : 10: Chọn một\ncuộc trò chuyện
+TN -> CTL ++ : 11: GET /{ma}/lich-su
+CTL -> BUS ++ : 12: phien(ma),\nlichSu(ma)
+BUS -> TND : 13: moiNhatCuaPhien\n(ma, 100)
+BUS --> CTL -- : 14: phiên, 100 tin
+CTL --> TN -- : 15: hiện khung chat
+TN -> WS ++ : 16: {loai: MO, maPhien}
+WS -> BUS ++ : 17: nhanVienMo(ma, ten)
+BUS -> PD : 18: khoaTheoMa(ma)\n[soChuaDocNhanVien = 0]
+BUS --> WS -- : 19: KetQua
+WS -> KENH : 20: phat(ketQua,\ntongChuaDoc)
+deactivate WS
+NV -> TN : 21: Gõ tin, bấm Gửi
+TN -> WS ++ : 22: {loai: GUI,\nmaPhien, noiDung}
+WS -> BUS : 23: coQuyenTuVan(ten)
+alt mất vai hoặc tài khoản bị khoá
+  WS --> TN : 24: LOI, đóng kết nối
+else còn quyền
+  WS -> BUS ++ : 25: nhanVienGui\n(ma, ten, noiDung)
+  BUS -> BUS : 26: lamSach() [rỗng hoặc\n> 1000 ký tự thì\nLoiNghiepVu]
+  BUS -> PD : 27: khoaTheoMa(ma)
+  opt chưa phụ trách phiên
+    BUS -> TND : 28: save(tin HE_THONG\n"đã tham gia")\n[DANG_TU_VAN,\nghi nhân viên]
+  end
+  BUS -> TND : 29: save(tin NHAN_VIEN)
+  BUS --> WS -- : 30: KetQua [tăng\nchưa đọc khách]
+  WS -> KENH : 31: phat(ketQua,\ntongChuaDoc)
+end
+deactivate WS
+KENH --> TN : 32: TIN (mọi nhân\nviên đang mở trang)
+KENH -->] : 33: TIN, PHIEN tới\nkhung chat khách\n(UC-MH-09)
+opt Kết thúc tư vấn
+  NV -> TN : 34: Bấm Kết\nthúc tư vấn
+  TN -> WS ++ : 35: {loai: KET_THUC}
+  WS -> BUS ++ : 36: nhanVienKetThuc\n(ma, ten)
+  BUS -> TND : 37: save(lời cảm ơn,\nlời nhắc tự động)\n[TU_DONG, bỏ\nnhân viên]
+  BUS --> WS -- : 38: KetQua
+  WS -> KENH : 39: phat(ketQua,\ntongChuaDoc)
+  deactivate WS
+end
+TN --> NV : 40: Khung chat\ncập nhật
+deactivate TN
+@enduml

@@ -1,0 +1,92 @@
+@startuml lht-sp05
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+title Sơ đồ lớp hiện thực hoá\nUC-SP-05 Tìm kiếm, lọc sản phẩm
+
+class "danh-sach.html" as Trang <<boundary>> {
+  ô tìm, danh mục, khoảng giá,
+  thương hiệu, nhóm thông số,
+  sắp xếp, phân trang, thẻ có sao
+}
+class SanPhamKhachController <<boundary>> {
+  + danhSach(loc, model) : String
+}
+class SanPhamKhachBUS <<control>> {
+  + SO_MOI_TRANG = 12
+  + SO_GIA_TRI_LOC_TOI_DA = 6
+  + timKiem(loc) : Page<TheSanPham>
+  + boLocThongSo(maDanhMuc)
+  + danhMuc(), thuongHieu()
+}
+class LocSanPham {
+  danhMuc, thuongHieu, giaTu,
+  giaDen, tuKhoa, sapXep,
+  trang, ts
+  + chuanHoa()
+  + thongSoTheoTen() : Map
+}
+class GiaBUS <<control>> {
+  + dongThe(dsSanPham) : List<TheSanPham>
+  + khuyenMaiDangApDung(dsSanPham)
+  + tonKhaDung(dsMaSanPham)
+}
+class SanPhamTruyVanKhach <<DAO>> {
+  + findAll(dieuKien, trang) : Page<SanPham>
+  + thongSoCuaDanhMuc(dm, trangThai)
+}
+class KhuyenMaiTruyVanKhach <<DAO>> {
+  + dangChay(loai, trangThai, homNay)
+}
+class TonKhoTruyVanKhach <<DAO>> {
+  + demTrongKho(trangThai, dsMa)
+  + demDangGiu(dsMa, trangThaiDon)
+}
+class KhachHangTruyVanKhach <<DAO>> {
+  + tongSao(dsMa)
+}
+class SanPham <<entity>> {
+  - tenSanPham, model : String
+  - giaBan : Long
+  - trangThai : TrangThaiSanPham
+}
+class ThongSoKyThuat <<entity>> {
+  - tenThongSo : String
+  - giaTri : String
+}
+class KhuyenMai <<entity>> {
+  - loai : LoaiKhuyenMai
+  - mucGiam : long
+}
+class SanPhamSerial <<entity>> {
+  - trangThai : TrangThaiSerial
+}
+class DanhGia <<entity>> {
+  - soSao : int
+}
+
+Trang ..> SanPhamKhachController : GET /san-pham
+SanPhamKhachController ..> SanPhamKhachBUS
+SanPhamKhachController ..> LocSanPham
+SanPhamKhachBUS ..> LocSanPham
+SanPhamKhachBUS ..> GiaBUS
+SanPhamKhachBUS ..> SanPhamTruyVanKhach
+GiaBUS ..> KhuyenMaiTruyVanKhach
+GiaBUS ..> TonKhoTruyVanKhach
+GiaBUS ..> KhachHangTruyVanKhach
+SanPhamTruyVanKhach ..> SanPham
+SanPhamTruyVanKhach ..> ThongSoKyThuat
+KhuyenMaiTruyVanKhach ..> KhuyenMai
+TonKhoTruyVanKhach ..> SanPhamSerial
+KhachHangTruyVanKhach ..> DanhGia
+SanPham "1" *-- "*" ThongSoKyThuat : có
+KhuyenMai "*" --> "*" SanPham : áp cho
+SanPhamSerial "*" --> "1" SanPham : là chiếc của
+DanhGia "*" --> "1" SanPham : cho
+@enduml

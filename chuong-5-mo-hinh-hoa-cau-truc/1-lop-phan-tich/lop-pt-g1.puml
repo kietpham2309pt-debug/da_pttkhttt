@@ -1,0 +1,78 @@
+@startuml lop-pt-g1
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+title Sơ đồ lớp phân tích\nphân hệ G1 Quản trị hệ thống
+class VaiTro {
+  maVaiTro
+  tenVaiTro
+  --
+}
+class TaiKhoan {
+  maTaiKhoan
+  tenDangNhap
+  matKhau
+  trangThai
+  ngayTao
+  soLanSaiLienTiep
+  khoaDenLuc
+  phaiDoiMatKhau
+  --
+  kiemTraMatKhau()
+  khoa()
+  moKhoa()
+  ghiSaiMatKhau()
+  doiMatKhau()
+  coVai()
+}
+class NhanVien {
+  maNhanVien
+  hoTen
+  soDienThoai
+  --
+  capNhatThongTin()
+}
+class LichSuSerial {
+  maLichSu
+  trangThaiCu
+  trangThaiMoi
+  thoiDiem
+  --
+}
+class PhienTuVan {
+  maPhien
+  maPhienKhach
+  hoTenKhach
+  soDienThoai
+  trangThai
+  soChuaDocNhanVien
+  soChuaDocKhach
+  ngayTao
+  capNhatLuc
+  --
+  guiTin()
+  nhanVienNhan()
+  ketThuc()
+}
+class TinNhanTuVan {
+  maTinNhan
+  nguoiGui
+  noiDung
+  thoiDiem
+  --
+}
+class KhachHang <<G3>>
+class SanPhamSerial <<G5>>
+VaiTro "*" -- "*" TaiKhoan
+TaiKhoan "1" -- "0..1" NhanVien
+SanPhamSerial "1" -- "*" LichSuSerial : serial
+KhachHang "0..1" -- "*" PhienTuVan
+NhanVien "0..1" -- "*" PhienTuVan
+PhienTuVan "1" -- "*" TinNhanTuVan : phien
+NhanVien "0..1" -- "*" TinNhanTuVan
+@enduml

@@ -1,0 +1,56 @@
+@startuml lht-ht06
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+title Sơ đồ lớp hiện thực hoá\nUC-HT-06 Đổi mật khẩu
+
+class "doi-mat-khau.html" as Trang <<boundary>> {
+  matKhauCu, matKhauMoi, nhapLai
+}
+class "thong-diep.html" as TD <<boundary>> {
+  "Đã đổi mật khẩu"
+}
+class ChungController <<boundary>> {
+  + doiMatKhau(matKhauCu, matKhauMoi, nhapLai, …) : String
+}
+class TaiKhoanBUS <<control>> {
+  + MAT_KHAU_TOI_THIEU = 6
+  + MAT_KHAU_TOI_DA = 64
+  + kiemTraMatKhauMoi(matKhauMoi, nhapLai)
+  + doiMatKhau(cu, moi, nhapLai, phienDangDung) : int
+  + tenDangNhapHienTai() : Optional<String>
+}
+class PhienDangNhapBUS <<control>> {
+  + huyPhienKhac(ten, giuPhien) : int
+  + huyMoiPhien(ten) : int
+}
+class ChanTaiKhoanBiKhoa <<control>> {
+  # doFilterInternal(req, res, chain)
+}
+class SessionRegistry <<control>> {
+  + getAllSessions(p, false) : List
+}
+class TaiKhoanDAO <<DAO>> {
+  + findByTenDangNhap(ten) : Optional
+  + save(tk) : TaiKhoan
+}
+class TaiKhoan <<entity>> {
+  - matKhau : String
+  - phaiDoiMatKhau : Boolean
+}
+
+Trang ..> ChungController : POST /doi-mat-khau
+ChungController ..> TaiKhoanBUS
+ChungController ..> TD
+TaiKhoanBUS ..> TaiKhoanDAO
+TaiKhoanBUS ..> PhienDangNhapBUS
+PhienDangNhapBUS ..> SessionRegistry
+ChanTaiKhoanBiKhoa ..> Trang : phaiDoiMatKhau\nthì chuyển tới
+TaiKhoanDAO ..> TaiKhoan
+@enduml

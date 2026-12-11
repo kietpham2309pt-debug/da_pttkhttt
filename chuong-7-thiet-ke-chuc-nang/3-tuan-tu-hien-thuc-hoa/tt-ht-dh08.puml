@@ -1,0 +1,55 @@
+@startuml tt-ht-dh08
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự hiện thực hoá\nUC-DH-08 Quản lý bảng giá lắp đặt
+
+actor "__: Quản lý__\n__cửa hàng__" as QL
+boundary "__: bang-gia-__\n__lap-dat__\n__.html__" as TR
+boundary "__: GiaoHang__\n__Controller__" as CTL
+control "__: TaiKhoan__\n__BUS__" as TKB
+control "__: BangGia__\n__LapDatBUS__" as BUS
+participant "__: BangGia__\n__LapDat__\n__TruyVanG4__" as BGD <<DAO>>
+
+QL -> TR : 1: Mở bảng giá
+activate TR
+TR -> CTL ++ : 2: bangGia(sua)
+CTL -> BUS ++ : 3: tatCa()
+BUS -> BGD ++ : 4: tatCa()
+BGD --> BUS -- : 5: các mục
+BUS --> CTL -- : 6: List<BangGiaLapDat>
+CTL -> TKB ++ : 7: coVai("QUAN_LY")
+TKB --> CTL -- : 8: true
+CTL --> TR -- : 9: "bang-gia-lap-dat"\n(có biểu mẫu)
+QL -> TR : 10: Nhập tên, loại,\nđơn vị, đơn giá;\nThêm mục / Lưu mục
+TR -> CTL ++ : 11: luuBangGia(maMuc,\ntenMuc, loai, …)
+CTL -> TKB ++ : 12: coVai("QUAN_LY")
+TKB --> CTL -- : 13: true
+CTL -> BUS ++ : 14: luu(maMuc, tenMuc,\nloai, donVi, donGia,\ndangDung)
+BUS -> BUS : 15: batBuoc, gioiHan;\nloại có; đơn giá\ntrong [0; 100 triệu]
+alt mục mới
+  BUS -> BGD ++ : 16: existsByTen\nMucIgnoreCase(ten)
+  BGD --> BUS -- : 17: trùng?
+else sửa mục
+  BUS -> BGD ++ : 18: findById(maMuc)
+  BGD --> BUS -- : 19: BangGiaLapDat
+  BUS -> BGD ++ : 20: existsByTenMuc\nIgnoreCaseAndMaMuc\nNot(ten, maMuc)
+  BGD --> BUS -- : 21: trùng?
+end
+alt dữ liệu sai hoặc tên trùng
+  BUS --> CTL : 22: LoiNghiepVu
+  CTL --> TR : 23: báo lỗi, mở lại\nbiểu mẫu sửa
+else hợp lệ
+  BUS -> BGD ++ : 24: save(b)
+  deactivate BGD
+  BUS --> CTL : 25: "Đã thêm mục …"\nhoặc "Đã lưu mục …"
+  CTL --> TR : 26: thông báo
+end
+deactivate BUS
+deactivate CTL
+deactivate TR
+@enduml

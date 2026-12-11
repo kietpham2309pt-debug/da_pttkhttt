@@ -1,0 +1,71 @@
+@startuml csdl-g4b
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+skinparam defaultFontSize 14
+title Lược đồ cơ sở dữ liệu luận lý\nphân hệ G4 Xử lý đơn, giao hàng lắp đặt, đổi trả (đổi trả, lịch sử đơn)
+entity LichSuTrangThaiDon {
+  * maLichSu : BIGINT <<PK>>
+  --
+  *maDonHang : BIGINT <<FK>>
+  trangThaiCu : VARCHAR(25)
+  *trangThaiMoi : VARCHAR(25)
+  *thoiDiem : DATETIME
+  maNhanVien : BIGINT <<FK>>
+  ghiChu : VARCHAR(255)
+}
+entity YeuCauDoiTra {
+  * maYeuCau : BIGINT <<PK>>
+  --
+  *maDonHang : BIGINT <<FK>>
+  *ngayYeuCau : DATETIME
+  *loaiLyDo : VARCHAR(25)
+  *lyDo : VARCHAR(500)
+  *hinhThuc : VARCHAR(10)
+  *tinhTrangMay : VARCHAR(255)
+  *conSeal : BIT(1)
+  *phiKhauTru : BIGINT
+  *soTienHoan : BIGINT
+  *laNgoaiLe : BIT(1)
+  ghiChuYKienChu : VARCHAR(255)
+  *trangThai : VARCHAR(15)
+  *maNhanVienTiepNhan : BIGINT <<FK>>
+  maNguoiDuyet : BIGINT <<FK>>
+  ngayDuyet : DATETIME
+  lyDoTuChoi : VARCHAR(255)
+  ngayNhanMay : DATETIME
+  maNhanVienNhanMay : BIGINT <<FK>>
+  cachHoanTien : VARCHAR(30)
+  ngayHoanTien : DATETIME
+  maKeToanHoan : BIGINT <<FK>>
+  *loiKhiChayThu : BIT(1)
+}
+entity ChiTietDoiTra {
+  * maYeuCau : BIGINT <<PK>> <<FK>>
+  * soSerial : VARCHAR(50) <<PK>> <<FK>>
+  --
+}
+entity DonHang <<G3>> {
+  * maDonHang <<PK>>
+}
+entity NhanVien <<G1>> {
+  * maNhanVien <<PK>>
+}
+entity SanPhamSerial <<G5>> {
+  * soSerial <<PK>>
+}
+DonHang ||--o{ LichSuTrangThaiDon
+NhanVien |o--o{ LichSuTrangThaiDon
+DonHang ||--o{ YeuCauDoiTra
+NhanVien ||--o{ YeuCauDoiTra
+NhanVien |o--o{ YeuCauDoiTra
+NhanVien |o--o{ YeuCauDoiTra
+NhanVien |o--o{ YeuCauDoiTra
+YeuCauDoiTra ||--o{ ChiTietDoiTra
+SanPhamSerial ||--o{ ChiTietDoiTra
+@enduml
