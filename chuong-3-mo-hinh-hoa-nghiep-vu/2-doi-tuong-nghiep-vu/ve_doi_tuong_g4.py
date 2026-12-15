@@ -104,5 +104,3 @@ def doi_tuong_buc04():
 
 if __name__ == "__main__":
     doi_tuong_buc03()
-    doi_tuong_buc08()
-    doi_tuong_buc04()

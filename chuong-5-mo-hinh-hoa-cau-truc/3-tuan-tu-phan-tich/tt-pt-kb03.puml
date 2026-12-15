@@ -1,0 +1,68 @@
+@startuml tt-pt-kb03
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự mức phân tích\nUC-KB-03 Lập phiếu nhập kho, ghi số serial
+
+actor "__: Thủ kho__" as TK
+boundary "__: ManHinh__\n__LapPhieuNhap__" as MH
+control "__: DieuKhien__\n__LapPhieuNhap__" as DK
+entity "__: DonDat__\n__HangNCC__" as DDH
+entity "__: PhieuNhap__" as PN
+entity "__: ChiTiet__\n__PhieuNhap__" as CT
+entity "__: SanPham__\n__Serial__" as SPS
+
+TK -> MH : 1: chonLapPhieuNhap()
+activate MH
+MH -> DK ++ : 2: layDonChoNhap()
+DK -> DDH ++ : 3: layDanhSachDaGui()
+DDH --> DK -- : 4: đơn chờ nhập
+DK --> MH -- : 5: danh sách đơn
+TK -> MH : 6: chonDonDat(maDonDat)
+MH -> DK ++ : 7: taoPhieuNhap(maDonDat)
+DK -> DDH ++ : 8: kiemTraDaGui()
+DDH --> DK -- : 9: trạng thái đơn
+alt đơn không còn Đã gửi
+  DK --> MH : 10: lỗi
+  MH --> TK : 11: baoLoi()
+else Đã gửi
+  DK -> PN ++ : 12: layDonGiaGanNhat()
+  PN --> DK -- : 13: đơn giá
+  DK --> MH : 14: phiếu nhập nháp
+end
+deactivate DK
+TK -> MH : 15: nhapHoaDon(),\nnhapSoLuong(), nhapDonGia()
+loop mỗi chiếc máy thực nhập
+  TK -> MH : 16: quetSerial(soSerial)
+  MH -> DK ++ : 17: kiemTraSerial(soSerial)
+  DK -> SPS ++ : 18: timTheoSerial\n(soSerial)
+  SPS --> DK -- : 19: đã có hay chưa
+  DK --> MH -- : 20: hợp lệ hoặc lỗi
+end
+TK -> MH : 21: luuPhieuNhap()
+MH -> DK ++ : 22: luuPhieuNhap(phieu)
+DK -> DDH ++ : 23: khoaDon()
+deactivate DDH
+DK -> DK : 24: kiemTraSoLuong(),\nkiemTraSerial()
+alt sai số lượng, serial hoặc thiếu số hoá đơn
+  DK --> MH : 25: lỗi
+  MH --> TK : 26: baoLoi(), giữ phiếu nháp
+else hợp lệ
+  DK -> PN ++ : 27: taoPhieu(thuKho)
+  PN -> CT ++ : 28: themDong\n(maSanPham,\nsoChungTu,\nsoThucNhap,\ndonGia)
+  CT -> SPS ++ : 29: ghiSerial\n(dsSerial)\n[Trong kho]
+  deactivate SPS
+  deactivate CT
+  PN --> DK -- : 30: maPhieuNhap
+  DK -> DDH ++ : 31: capNhatSoDaNhan()\n[đủ thì Đã nhận]
+  deactivate DDH
+  DK --> MH : 32: phiếu đã khoá
+  MH --> TK : 33: hienPhieu(), In 01-VT
+end
+deactivate DK
+deactivate MH
+@enduml

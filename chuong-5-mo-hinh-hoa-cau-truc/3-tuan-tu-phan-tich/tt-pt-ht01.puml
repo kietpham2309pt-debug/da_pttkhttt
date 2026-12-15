@@ -1,0 +1,52 @@
+@startuml tt-pt-ht01
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự mức phân tích\nUC-HT-01 Đăng nhập
+
+actor "__: Người dùng__" as ND
+boundary "__: ManHinh__\n__DangNhap__" as MH
+control "__: DieuKhien__\n__DangNhap__" as DK
+entity "__: TaiKhoan__" as TK
+entity "__: VaiTro__" as VT
+
+ND -> MH : 1: moManHinhDangNhap()
+activate MH
+MH -> MH : 2: hienThiBieuMau()
+ND -> MH : 3: nhapThongTin(tenDangNhap,\nmatKhau, ghiNho)
+MH -> MH : 4: kiemTraNhapDu()
+alt để trống ô nào
+  MH --> ND : 5: baoLoiDuoiO()
+else đã nhập đủ
+  MH -> DK ++ : 6: dangNhap(tenDangNhap,\nmatKhau, ghiNho)
+  DK -> TK ++ : 7: timTheoTen(tenDangNhap)
+  TK --> DK -- : 8: taiKhoan
+  DK -> TK ++ : 9: kiemTraMatKhau(matKhau)
+  TK --> DK -- : 10: đúng / sai,\ntrạng thái, khoaDenLuc
+  alt sai tên đăng nhập hoặc mật khẩu
+    DK -> TK ++ : 11: ghiSaiMatKhau()\n[sai 5 lần liên tiếp\nthì tạm khoá 15 phút]
+    deactivate TK
+    DK --> MH : 12: "Tên đăng nhập hoặc\nmật khẩu không đúng"
+  else tài khoản Đã khoá hoặc đang tạm khoá
+    DK --> MH : 13: "Tài khoản đã bị khoá,\nliên hệ cửa hàng"
+  else đúng
+    DK -> TK ++ : 14: datLaiSoLanSai()
+    deactivate TK
+    DK -> TK ++ : 15: coVai()
+    TK -> VT ++ : 16: layTenVai()
+    VT --> TK -- : 17: các vai
+    TK --> DK -- : 18: các vai
+    DK -> DK : 19: moPhienLamViec(vai,\nghiNho)
+    opt nhân viên còn mật khẩu tạm (phaiDoiMatKhau)
+      DK --> MH : 20: chuyển sang\nUC-HT-06 Đổi mật khẩu
+    end
+    DK --> MH -- : 21: trang theo vai\n(khách: trang chủ;\nnhân viên: Tổng quan)
+  end
+  MH --> ND : 22: hienThiKetQua()
+end
+deactivate MH
+@enduml

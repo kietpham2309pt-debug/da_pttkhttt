@@ -1,0 +1,27 @@
+@startuml ct-ht-sp02
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam rectangle {
+  BackgroundColor transparent
+}
+title Sơ đồ cộng tác hiện thực hoá\nUC-SP-02 Quản lý sản phẩm và thông số kỹ thuật
+
+actor ": Nhân viên bán hàng" as NV
+boundary ": QuanTriSanPhamGD" as GD
+control ": QuanTriSanPham" as BUS
+rectangle "<u>: SanPhamDB</u>" as SPD
+rectangle "<u>: DanhMucDB</u>" as DMD
+rectangle "<u>: ThuongHieuDB</u>" as THD
+
+NV -down- GD : 1: Bấm Thêm mẫu máy ↓\n8: Nhập thông tin, thông\nsố, bấm Lưu ↓\n20: Báo lỗi dưới từng ô,\nkhông lưu ↑\n24: về danh sách sản phẩm,\nbáo 'Đã lưu mẫu máy …, chờ\nQuản lý cửa hàng đặt giá\nbán' ↑
+GD -- GD : 2: them(model)\n7: hiện biểu mẫu mẫu máy\n9: luu(bm, kq, model, ra)\n19: hiện lại biểu mẫu (loiO)
+GD -down- BUS : 3: thongSoGoiY() ↓\n6: Map gợi ý ↑\n10: luu(bm) ↓\n18: LoiNhapLieu(loiO) ↑\n23: SanPham ↑
+BUS -down- SPD : 4:\nthongSoThuongGapTheoDanhMuc()\n↓\n5: tên thông số theo danh\nmục ↑\n11:\nfindFirstByModelIgnoreCase(model)\n↓\n12: Optional<SanPham> ↑\n21: save(sp) [CHUA_MO_BAN,\nngayTao, thông số] ↓\n22: SanPham ↑
+BUS -down- DMD : 13: findById(maDanhMuc) ↓\n14: DanhMuc ↑
+BUS -down- THD : 15: findById(maThuongHieu)\n↓\n16: ThuongHieu ↑
+BUS -- BUS : 17: kiểm tra ô bắt buộc, thông số đo là số, bếp\nâm phải có kích thước khoét đá
+@enduml

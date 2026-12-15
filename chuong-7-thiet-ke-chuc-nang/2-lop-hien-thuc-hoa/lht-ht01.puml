@@ -10,23 +10,20 @@ hide circle
 hide empty members
 title Sơ đồ lớp hiện thực hoá\nUC-HT-01 Đăng nhập
 
-class "dang-nhap.html" as Trang <<boundary>> {
+package "Tầng giao diện" {
+class DangNhapGD <<boundary>> {
   tenDangNhap, matKhau, ghiNho
-  liên kết /quen-mat-khau
-}
-class ChungController <<boundary>> {
+  liên kết Quên mật khẩu
+  --
   + dangNhap() : String
-  + doiMatKhau(matKhauCu, matKhauMoi, nhapLai, …) : String
 }
+}
+package "Tầng nghiệp vụ" {
 class BaoMat <<control>> {
   + COOKIE_GHI_NHO = "ghi-nho-dang-nhap"
   + NGAY_GHI_NHO = 14
-  + chuoiLoc(http, xuLy, …) : SecurityFilterChain
-  + maHoaMatKhau() : PasswordEncoder
-}
-class TaiKhoanBUS <<control>> {
-  + loadUserByUsername(ten) : UserDetails
-  + tenDangNhapHienTai() : Optional<String>
+  + chuoiLoc(http, xuLy, …)
+  + maHoaMatKhau()
 }
 class XuLyDangNhap <<control>> {
   + SO_LAN_SAI_TOI_DA = 5
@@ -35,10 +32,6 @@ class XuLyDangNhap <<control>> {
   + onAuthenticationFailure(req, res, ex)
   + onExpiredSessionDetected(su)
 }
-class TaiKhoanDAO <<DAO>> {
-  + findByTenDangNhap(ten) : Optional<TaiKhoan>
-  + save(tk) : TaiKhoan
-}
 class TaiKhoan <<entity>> {
   - tenDangNhap : String
   - matKhau : String
@@ -46,18 +39,26 @@ class TaiKhoan <<entity>> {
   - soLanSaiLienTiep : Integer
   - khoaDenLuc : LocalDateTime
   - phaiDoiMatKhau : Boolean
+  --
+  + loadUserByUsername(ten)
+  + tenDangNhapHienTai() : Optional<String>
 }
 class VaiTro <<entity>> {
   - maVaiTro : String
   - tenVaiTro : String
 }
+}
+package "Tầng truy cập dữ liệu" {
+class TaiKhoanDB {
+  + findByTenDangNhap(ten) : Optional<TaiKhoan>
+  + save(tk) : TaiKhoan
+}
+}
 
-Trang ..> ChungController : GET /dang-nhap
-Trang ..> BaoMat : POST /dang-nhap
-BaoMat ..> TaiKhoanBUS : UserDetailsService
+DangNhapGD ..> BaoMat : POST /dang-nhap
+BaoMat ..> TaiKhoan : nạp tài khoản
 BaoMat ..> XuLyDangNhap : thành công,\nthất bại
-TaiKhoanBUS ..> TaiKhoanDAO
-XuLyDangNhap ..> TaiKhoanDAO
-TaiKhoanDAO ..> TaiKhoan
-TaiKhoan "*" -right-> "1..*" VaiTro : có vai trò
+XuLyDangNhap ..> TaiKhoanDB
+TaiKhoan o-- TaiKhoanDB
+TaiKhoan "*" -right- "1..*" VaiTro : có vai trò
 @enduml

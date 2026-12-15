@@ -6,108 +6,119 @@ skinparam monochrome true
 skinparam shadowing false
 skinparam dpi 170
 skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 hide circle
 hide empty members
 title Sơ đồ lớp hiện thực hoá\nUC-MH-04 Đặt hàng
 
-class "dat-hang.html" as T1 <<boundary>> {
-  người nhận, tỉnh, quận, địa chỉ,
-  khu vực giao, lắp đặt,
-  cách thanh toán, mã giảm giá
+package "Tầng giao diện" {
+  class DatHangGD <<boundary>> {
+    người nhận, tỉnh, quận, địa chỉ,
+    khu vực giao, lắp đặt,
+    cách thanh toán, mã giảm giá
+    --
+    + moTrang(model, ra) : String
+    + guiForm(phieu, nut, model, ra)
+  }
+  class XacNhanDatHangGD <<boundary>> {
+    tóm tắt, phí giao, 3 ô đồng ý
+    --
+    + xacNhan(model, ra) : String
+    + datHang(maLuot, tongDaXem, dongY…)
+  }
+  class HoanTatGD <<boundary>> {
+    mã đơn, Thanh toán ngay,
+    hạn thanh toán
+    --
+    + hoanTat(ma, model) : String
+  }
 }
-class "xac-nhan.html" as T2 <<boundary>> {
-  tóm tắt, phí giao, 3 ô đồng ý
+package "Tầng nghiệp vụ" {
+  class PhieuDatHang <<control>> {
+    khuVuc, tinhThanh, quanHuyen
+    --
+    + kiemTra() : Map
+    + diaChiDayDu() : String
+  }
+  class DatHang <<control>> {
+    + dsKhuVuc() : List<KhuVucGiao>
+    + tinh(gio, maKhuVuc, maGiamGia)
+    + datHang(phieu, gio, kh, dongY…,
+       tongDaXem)
+  }
+  class BangTinh <<control>> {
+    + getPhiGiao() : long
+    + getPhiLapDat() : long
+    + getTongTien(), getTienCoc()
+  }
+  class Gia <<control>> {
+    + dongThe(dsSanPham)
+    + kiemMaGiamGia(maCode, giaTri)
+    + phiLapDat(), tienCoc()
+  }
+  class KhuVucGiao <<entity>> {
+    - tenKhuVuc : String
+    - noiThanh : Boolean
+    - phiGiao : long
+    - mienPhiTu : Long
+  }
+  class DonHang <<entity>> {
+    - diaChiGiao : String
+    - noiThanh : Boolean
+    - phiGiao, phiLapDat
+    - tongTien, tienCoc
+    - trangThai : TrangThaiDonHang
+    --
+    + ghiTaoMoi(don, nguoiLam)
+  }
+  class ChiTietDonHang <<entity>> {
+    - tenSanPhamLucBan : String
+    - soLuong : int
+    - donGia : long
+  }
+  class LanDongY <<entity>> {
+    - mucDich, thoiDiem
+  }
 }
-class "hoan-tat.html" as T3 <<boundary>> {
-  mã đơn, Thanh toán ngay,
-  hạn thanh toán
-}
-class DatHangController <<boundary>> {
-  + moTrang(model, ra) : String
-  + guiForm(phieu, nut, model, ra)
-  + xacNhan(model, ra) : String
-  + datHang(maLuot, tongDaXem, dongY…)
-  + hoanTat(ma, model) : String
-}
-class PhieuDatHang <<control>> {
-  khuVuc, tinhThanh, quanHuyen
-  + kiemTra() : Map
-  + diaChiDayDu() : String
-}
-class DatHangBUS <<control>> {
-  + dsKhuVuc() : List<KhuVucGiao>
-  + tinh(gio, maKhuVuc, maGiamGia)
-  + datHang(phieu, gio, kh, dongY…,
-     tongDaXem)
-}
-class BangTinh <<control>> {
-  + getPhiGiao() : long
-  + getPhiLapDat() : long
-  + getTongTien(), getTienCoc()
-}
-class GiaBUS <<control>> {
-  + dongThe(dsSanPham)
-  + kiemMaGiamGia(maCode, giaTri)
-  + phiLapDat(), tienCoc()
-}
-class DonHangBUS <<control>> {
-  + ghiTaoMoi(don, nguoiLam)
-}
-class SanPhamTruyVanKhach <<DAO>> {
-  + khoaTheoThuTu(dsMa)
-}
-class KhuyenMaiTruyVanKhach <<DAO>> {
-  + findFirstByMaCode…()
-  + congLuot(maKm)
-}
-class KhuVucGiaoDAO <<DAO>> {
-  + findById(ma)
-}
-class DonHangTruyVanKhach <<DAO>> {
-  + save(don) : DonHang
-}
-class LanDongYDAO <<DAO>> {
-  + save(dy) : LanDongY
-}
-class KhuVucGiao <<entity>> {
-  - tenKhuVuc : String
-  - noiThanh : Boolean
-  - phiGiao : long
-  - mienPhiTu : Long
-}
-class DonHang <<entity>> {
-  - diaChiGiao : String
-  - noiThanh : Boolean
-  - phiGiao, phiLapDat
-  - tongTien, tienCoc
-  - trangThai : TrangThaiDonHang
-}
-class ChiTietDonHang <<entity>> {
-  - tenSanPhamLucBan : String
-  - soLuong : int
-  - donGia : long
-}
-class LanDongY <<entity>> {
-  - mucDich, thoiDiem
+package "Tầng truy cập dữ liệu" {
+  class SanPhamDB {
+    + khoaTheoThuTu(dsMa)
+  }
+  class KhuyenMaiDB {
+    + findFirstByMaCode…()
+    + congLuot(maKm)
+  }
+  class KhuVucGiaoDB {
+    + findById(ma)
+  }
+  class DonHangDB {
+    + save(don) : DonHang
+  }
+  class LanDongYDB {
+    + save(dy) : LanDongY
+  }
 }
 
-T1 ..> DatHangController : /dat-hang
-T2 ..> DatHangController : /dat-hang/xac-nhan
-T3 ..> DatHangController
-DatHangController ..> PhieuDatHang
-DatHangController ..> DatHangBUS
-DatHangBUS ..> BangTinh
-DatHangBUS ..> GiaBUS
-DatHangBUS ..> DonHangBUS
-DatHangBUS ....> SanPhamTruyVanKhach
-DatHangBUS ....> KhuyenMaiTruyVanKhach
-DatHangBUS ....> KhuVucGiaoDAO
-DatHangBUS ....> DonHangTruyVanKhach
-DatHangBUS ....> LanDongYDAO
-KhuVucGiaoDAO ..> KhuVucGiao
-DonHangTruyVanKhach ..> DonHang
-LanDongYDAO ..> LanDongY
+DatHangGD .right.> XacNhanDatHangGD : Xem lại đơn
+XacNhanDatHangGD .right.> HoanTatGD : đặt xong
+DatHangGD ..> PhieuDatHang
+DatHangGD ..> DatHang
+XacNhanDatHangGD ..> DatHang
+HoanTatGD ..> DatHang
+DatHang ..> BangTinh
+DatHang ..> Gia
+DatHang ..> DonHang
+DatHang ..> SanPhamDB
+DatHang ..> KhuyenMaiDB
+DatHang ..> KhuVucGiaoDB
+DatHang ..> DonHangDB
+DatHang ..> LanDongYDB
 BangTinh --> KhuVucGiao
 DonHang "1" *-- "1..*" ChiTietDonHang : gồm
-LanDongY "*" --> "1" DonHang : cho
+DonHang "1" <-- "*" LanDongY : cho
+DonHang o-- DonHangDB
+KhuVucGiao o-- KhuVucGiaoDB
+LanDongY o-- LanDongYDB
+KhuVucGiaoDB -[hidden]down- SanPhamDB
+LanDongYDB -[hidden]down- KhuyenMaiDB
 @enduml

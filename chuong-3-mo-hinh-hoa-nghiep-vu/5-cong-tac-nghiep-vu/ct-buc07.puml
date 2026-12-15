@@ -1,0 +1,40 @@
+@startuml ct-buc07
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam nodesep 25
+skinparam rectangle {
+  BackgroundColor transparent
+  BorderColor transparent
+}
+title Sơ đồ cộng tác nghiệp vụ\nBUC-07 Lập báo cáo kinh doanh
+
+sprite $ttv <svg viewBox="0 0 64 64"><path d="M27 4 L33 8 L27 12" fill="none" stroke="black" stroke-width="2.5"/><circle cx="32" cy="34" r="24" fill="white" stroke="black" stroke-width="2.5"/><circle cx="32" cy="22" r="5" fill="none" stroke="black" stroke-width="2.5"/><path d="M32 27 L32 42 M23 32 L41 32 M32 42 L25 51 M32 42 L39 51" fill="none" stroke="black" stroke-width="2.5"/><path d="M42 54 L54 41" fill="none" stroke="black" stroke-width="2.5"/></svg>
+sprite $tt <svg viewBox="0 0 64 64"><circle cx="32" cy="30" r="24" fill="white" stroke="black" stroke-width="2.5"/><path d="M8 56 L56 56" fill="none" stroke="black" stroke-width="2.5"/><path d="M41 51 L53 37" fill="none" stroke="black" stroke-width="2.5"/></svg>
+
+actor "<u>: Chủ cửa hàng</u>" as CCH
+boundary "<u>: Quản lý cửa hàng</u>" as QL
+rectangle "<$ttv{scale=0.6}>\n__: Kế toán__" as KT
+boundary "<u>: Thủ kho</u>" as TK
+rectangle "<$tt{scale=0.6}>\n__: Chiếc máy__" as CM
+rectangle "<$tt{scale=0.6}>\n__: Hoá đơn__\n__bán hàng__" as HD
+rectangle "<$tt{scale=0.6}>\n__: Sổ nộp tiền__" as SNT
+rectangle "<$tt{scale=0.6}>\n__: Phiếu__\n__nhập kho__" as PN
+rectangle "<$tt{scale=0.6}>\n__: Phiếu tiếp nhận__\n__bảo hành__" as PBH
+rectangle "<$tt{scale=0.6}>\n__: Báo cáo__\n__kinh doanh__" as BC
+
+CCH -down- QL : 1: Yêu cầu báo cáo tháng ↓\n14: Trình báo cáo và đề xuất ↑\n15: [chưa đồng ý]: Yêu cầu\nsửa đề xuất ↓\n17: Trình lại đề xuất ↑\n18: [đồng ý]: Duyệt đề xuất ↓
+TK -right- QL : 3: Yêu cầu kiểm kê ←
+QL -down- KT : 2: Giao lập báo cáo ↓\n12: Báo cáo kinh doanh ↑
+QL -- BC : 13: Ghi đề xuất\nnhập hàng,\nkhuyến mãi() <font:Segoe UI Symbol>↘</font>\n16: Sửa đề xuất() <font:Segoe UI Symbol>↘</font>
+TK -- KT : 8: Báo số tồn\ntheo mẫu <font:Segoe UI Symbol>↘</font>
+TK -- CM : 7: Đếm máy theo\ntừng mẫu() ↓
+KT -- KT : 5: Cộng doanh thu\ntheo nhóm hàng()
+KT -down- HD : 4: Gom hoá đơn\ntrong tháng() ↓
+KT -down- SNT : 6: Đối chiếu tiền\nthu khi giao() ↓
+KT -down- PN : 9: Gom phiếu nhập\ntrong tháng() ↓
+KT -down- PBH : 10: Gom phiếu tiếp\nnhận bảo hành() ↓
+KT -down- BC : 11: Lập báo cáo() ↓
+@enduml

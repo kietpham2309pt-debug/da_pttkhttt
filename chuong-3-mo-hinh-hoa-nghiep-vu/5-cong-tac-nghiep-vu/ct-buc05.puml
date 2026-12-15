@@ -1,0 +1,36 @@
+@startuml ct-buc05
+!pragma layout smetana
+allowmixing
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+hide empty members
+hide circle
+title Sơ đồ cộng tác nghiệp vụ\nBUC-05 Nhập hàng
+
+actor ": Chủ cửa hàng" as CCH
+object "__: Quản lý cửa hàng__" as QL
+object "__: Thủ kho__" as TK
+object "__: Kế toán__" as KT
+object "__: Đơn đặt hàng nhà__\n__cung cấp__" as DDH
+object "__: Hoá đơn nhà cung cấp__" as HD
+object "__: Chiếc máy__" as CM
+object "__: Phiếu nhập kho__" as PN
+actor ": Nhà cung cấp" as NCC
+
+DDH -- TK : "1: Lập đơn đặt hàng() ↑"
+QL --- TK : "2: Gửi đơn đặt hàng ↑\n10: Báo ngày giao dự kiến ↓"
+QL -- DDH : "3: Chỉnh số lượng, nhà cung\ncấp() ↓\n6: Sửa đơn() ↓"
+CCH -- QL : "4: Xin duyệt đơn đặt hàng ↑\n5: [chưa đồng ý]: Yêu cầu sửa\nđơn ↓\n7: Xin duyệt lại ↑\n8: [đồng ý]: Duyệt đơn ↓"
+QL -- NCC : "9: Gửi đơn đặt hàng ↓"
+NCC -- TK : "11: Giao hàng kèm hoá đơn ↓\n14: [thiếu, hư]: Trả máy hư,\nbáo giao bù ↑"
+TK --- HD : "12: Đối chiếu số lượng() ↓"
+TK -- CM : "13: Kiểm thùng, bật thử() →\n15: Ghi số serial() →"
+TK --- PN : "16: Lập phiếu nhập kho() ↓"
+TK -- KT : "17: Chuyển phiếu nhập và hoá\nđơn ↓"
+KT -- PN : "18: Lấy số thực nhập() →"
+KT -- HD : "19: Đối chiếu số tiền() ←"
+KT -- KT : "20: Ghi công nợ nhà cung cấp()"
+@enduml

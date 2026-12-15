@@ -6,117 +6,113 @@ skinparam monochrome true
 skinparam shadowing false
 skinparam dpi 170
 skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 hide circle
 hide empty members
 title Sơ đồ lớp hiện thực hoá\nUC-KB-03 Lập phiếu nhập kho, ghi số serial
 
-class "phieu-nhap-lap.html\n+ g5-nhap-serial.js" as T1 <<boundary>> {
-  số hoá đơn, người giao, chứng từ,
-  thực nhập, đơn giá, serial;
-  kiểm serial khi quét
+package "Tầng giao diện" {
+  class PhieuNhapGD <<boundary>> {
+    - oSoHoaDon, oNgayHoaDon, oNguoiGiao
+    - oSoChungTu, oThucNhap, oDonGia
+    - oSerial, oTinhTrangHang
+    + kiemSerial(so) : KetQuaKiemSerial
+    + lap(donDat)
+    + luu(maDonDat, p)
+    + chiTiet(ma)
+    + in(ma)
+    + dieuChinh(ma, p)
+  }
 }
-class "phieu-nhap-chi-tiet.html" as T2 <<boundary>> {
-  phiếu đã khoá, phiếu
-  điều chỉnh: bỏ, thêm serial
-}
-class "in-phieu-nhap.html" as T3 <<boundary>> {
-  mẫu 01-VT, 2 liên A4
-}
-class PhieuNhapController <<boundary>> {
-  + kiemSerial(so) : KetQuaKiemSerial
-  + lap(donDat, model, ra) : String
-  + luu(maDonDat, p, model, ra) : String
-  + chiTiet(ma, model, ra) : String
-  + in(ma, model, ra) : String
-  + dieuChinh(ma, p, ra) : String
-}
-class QuyenG5 <<control>> {
-  + batBuoc(vai…) : NhanVien
-}
-class PhieuNhapBUS <<control>> {
-  + MUC_GIA_TRI_CAO = 15 000 000
-  + loiDinhDang(s) : String
-  + kiemSerial(so) : KetQuaKiemSerial
-  + taoNhap(maDonDat) : PhieuNhapNhap
-  + luu(f, thuKho) : Long
-  + xem(ma) : PhieuNhapXem
-}
-class DieuChinhBUS <<control>> {
-  + cuaPhieuNhap(ma)
-  + lapDieuChinhNhap(ma, serialThem,
-      serialBo, lyDo, nguoiLap) : Long
-}
-class DonDatBUS <<control>> {
-  + xem(ma) : DonDatXem
-  + daNhapTheoMau(maDonDat)
-  + capNhatSauNhap(maDonDat) : boolean
-}
-class SerialBUS <<control>> {
-  + doiTrangThai(may, moi)
-}
-class PhieuNhapTruyVanG5 <<DAO>> {
-  + chiTiet(ma)
-  + donGiaGanNhat(maSP)
-  + saveAndFlush(p)
-}
-class SerialTruyVanG5 <<DAO>> {
-  + phieuNhapCuaSerial(ds)
-  + khoaNhieu(ds)
-  + themMoi(s)
-}
-class DonDatTruyVanG5 <<DAO>> {
-  + khoa(ma)
-}
-class DieuChinhTruyVanG5 <<DAO>> {
-  + theoPhieuNhap(ma)
-  + save(p)
-}
-class PhieuNhap <<entity>> {
-  - soHoaDonNCC : String
-  - ngayHoaDon : LocalDate
-  - nguoiGiao : String
-  - ngayNhap : LocalDateTime
-  - ghiChu : String
-}
-class ChiTietPhieuNhap <<entity>> {
-  - soLuongChungTu : int
-  - soLuongThucNhap : int
-  - donGiaNhap : long
-}
-class SanPhamSerial <<entity>> {
-  - soSerial : String
-  - trangThai : TrangThaiSerial
-}
-class PhieuDieuChinh <<entity>> {
-  - loai : LoaiDieuChinh
-  - lyDo : String
-}
-class ChiTietDieuChinh <<entity>> {
-  - thaoTac : ThaoTacDieuChinh
-}
-class DonDatHangNCC <<entity>>
 
-T1 ..> PhieuNhapController : GET /kiem-serial,\nPOST /lap
-T2 ..> PhieuNhapController : POST /{ma}/dieu-chinh
-T3 ..> PhieuNhapController : GET /{ma}/in
-PhieuNhapController ..> QuyenG5
-PhieuNhapController ..> PhieuNhapBUS
-PhieuNhapController ..> DieuChinhBUS
-PhieuNhapBUS ..> DonDatBUS
-PhieuNhapBUS ..> DieuChinhBUS
-PhieuNhapBUS ..> PhieuNhapTruyVanG5
-PhieuNhapBUS ..> SerialTruyVanG5
-PhieuNhapBUS ..> DonDatTruyVanG5
-DieuChinhBUS ..> SerialBUS
-DieuChinhBUS ..> SerialTruyVanG5
-DieuChinhBUS ..> DieuChinhTruyVanG5
-PhieuNhapTruyVanG5 ..> PhieuNhap
-SerialTruyVanG5 ..> SanPhamSerial
-DieuChinhTruyVanG5 ..> PhieuDieuChinh
+package "Tầng nghiệp vụ" {
+  class QuyenG5 <<control>> {
+    + batBuoc(vai…) : NhanVien
+  }
+  class PhieuNhap <<control>> {
+    - soHoaDonNCC : String
+    - ngayHoaDon : LocalDate
+    - nguoiGiao : String
+    - ngayNhap : LocalDateTime
+    - ghiChu : String
+    + MUC_GIA_TRI_CAO = 15 000 000
+    + loiDinhDang(s) : String
+    + kiemSerial(so) : KetQuaKiemSerial
+    + taoNhap(maDonDat) : PhieuNhapNhap
+    + luu(f, thuKho) : Long
+    + xem(ma) : PhieuNhapXem
+  }
+  class DieuChinh <<control>> {
+    + cuaPhieuNhap(ma)
+    + lapDieuChinhNhap(ma,
+        {method} serialThem, serialBo,
+        lyDo, nguoiLap) : Long
+  }
+  class DonDat <<control>> {
+    + xem(ma) : DonDatXem
+    + daNhapTheoMau(maDonDat)
+    + capNhatSauNhap(maDonDat)
+        {method} : boolean
+  }
+  class Serial <<control>> {
+    + doiTrangThai(may, moi)
+  }
+  class ChiTietPhieuNhap <<entity>> {
+    - soLuongChungTu : int
+    - soLuongThucNhap : int
+    - donGiaNhap : long
+  }
+  class SanPhamSerial <<entity>> {
+    - soSerial : String
+    - trangThai : TrangThaiSerial
+  }
+  class PhieuDieuChinh <<entity>> {
+    - loai : LoaiDieuChinh
+    - lyDo : String
+  }
+  class ChiTietDieuChinh <<entity>> {
+    - thaoTac : ThaoTacDieuChinh
+  }
+  class DonDatHangNCC <<entity>>
+}
+
+package "Tầng truy cập dữ liệu" {
+  class PhieuNhapDB {
+    + chiTiet(ma)
+    + donGiaGanNhat(maSP)
+    + saveAndFlush(p)
+  }
+  class SerialDB {
+    + phieuNhapCuaSerial(ds)
+    + khoaNhieu(ds)
+    + themMoi(s)
+  }
+  class DonDatDB {
+    + khoa(ma)
+  }
+  class DieuChinhDB {
+    + theoPhieuNhap(ma)
+    + save(p)
+  }
+}
+
+PhieuNhapGD ..> QuyenG5
+PhieuNhapGD ..> PhieuNhap
+PhieuNhapGD ..> DieuChinh
+PhieuNhap ..> DonDat
+PhieuNhap ..> DieuChinh
+DieuChinh ..> Serial
+PhieuNhap ...> PhieuNhapDB
+PhieuNhap ...> SerialDB
+PhieuNhap ...> DonDatDB
+DieuChinh ...> SerialDB
+DieuChinh ...> DieuChinhDB
 PhieuNhap "1" *-- "1..*" ChiTietPhieuNhap
 ChiTietPhieuNhap "1" -- "0..*" SanPhamSerial
 PhieuNhap "*" --> "1" DonDatHangNCC
 PhieuDieuChinh "*" --> "0..1" PhieuNhap : phiếu gốc
 PhieuDieuChinh "1" *-- "1..*" ChiTietDieuChinh
 ChiTietDieuChinh "*" --> "1" SanPhamSerial
+SanPhamSerial -[hidden]-> SerialDB
+Serial -[hidden]-> DieuChinhDB
 @enduml

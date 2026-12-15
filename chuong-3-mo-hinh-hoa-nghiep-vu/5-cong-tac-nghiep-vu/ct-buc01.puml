@@ -1,0 +1,36 @@
+@startuml ct-buc01
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam rectangle {
+  BackgroundColor transparent
+  BorderColor transparent
+}
+title Sơ đồ cộng tác nghiệp vụ\nBUC-01 Giới thiệu sản phẩm và khuyến mãi
+
+sprite $ttv <svg viewBox="0 0 64 64"><path d="M27 4 L33 8 L27 12" fill="none" stroke="black" stroke-width="2.5"/><circle cx="32" cy="34" r="24" fill="white" stroke="black" stroke-width="2.5"/><circle cx="32" cy="22" r="5" fill="none" stroke="black" stroke-width="2.5"/><path d="M32 27 L32 42 M23 32 L41 32 M32 42 L25 51 M32 42 L39 51" fill="none" stroke="black" stroke-width="2.5"/><path d="M42 54 L54 41" fill="none" stroke="black" stroke-width="2.5"/></svg>
+sprite $tt <svg viewBox="0 0 64 64"><circle cx="32" cy="30" r="24" fill="white" stroke="black" stroke-width="2.5"/><path d="M8 56 L56 56" fill="none" stroke="black" stroke-width="2.5"/><path d="M41 51 L53 37" fill="none" stroke="black" stroke-width="2.5"/></svg>
+
+actor ": Khách hàng" as KH
+actor ": Chủ cửa hàng" as CCH
+rectangle "<$ttv{scale=0.6}>\n<u>: Quản lý cửa hàng</u>" as QL
+rectangle "<$ttv{scale=0.6}>\n<u>: Nhân viên bán hàng</u>" as NVBH
+rectangle "<$ttv{scale=0.6}>\n<u>: Thủ kho</u>" as TK
+rectangle "<$tt{scale=0.6}>\n<u>: Thông tin mẫu máy</u>" as TTMM
+rectangle "<$tt{scale=0.6}>\n<u>: Bảng giá và khuyến mãi</u>" as BG
+rectangle "<$tt{scale=0.6}>\n<u>: Chiếc máy</u>" as CM
+
+CCH -down- QL : 5: Xin ý kiến giá\nbán đề xuất ↑\n6: [chưa đồng ý]:\nYêu cầu sửa giá ↓\n7: Xin ý kiến lại\ngiá đã sửa ↑\n8: [đồng ý]:\nDuyệt giá bán ↓\n13: Xin ý kiến chương\ntrình khuyến mãi ↑\n14: [đồng ý]: Duyệt\nkhuyến mãi ↓
+QL -down- NVBH : 10: Báo giá bán,\nsố máy còn ↓\n16: Thông báo\nkhuyến mãi ↓
+QL -down- TK : 1: Chuyển thông tin\nmẫu máy mới ↓\n4: Số máy còn\ntrong kho ↑
+QL --- BG : 9: Ghi giá bán() ↓\n15: Ghi khuyến mãi() ↓
+NVBH -down- BG : 20: Tra giá, khuyến\nmãi còn hạn() ↓
+NVBH -down- KH : 18: Hỏi về mẫu máy ↑\n21: Thông số, giá,\nkhuyến mãi ↓\n22: [xin cộng hai\nkhuyến mãi]: Xin\nthêm khuyến mãi ↑\n23: Giá đã tính khuyến\nmãi hợp lệ ↓
+NVBH -down- TTMM : 11: Thêm ảnh, bài\ngiới thiệu() ↓\n19: Tra thông số() ↓
+TK -down- TTMM : 2: Tạo mã\nhàng() ↓
+TK -down- CM : 3: Đếm máy còn\ntrong kho() ↓
+NVBH -- NVBH : 12: Đăng ở các\nkênh bán()\n17: Cập nhật khuyến\nmãi lên các\nkênh bán()
+@enduml

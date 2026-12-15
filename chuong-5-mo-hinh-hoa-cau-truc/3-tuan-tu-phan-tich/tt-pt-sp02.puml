@@ -1,0 +1,56 @@
+@startuml tt-pt-sp02
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự mức phân tích\nUC-SP-02 Quản lý sản phẩm và thông số kỹ thuật
+
+actor "__: Nhân viên__\n__bán hàng__" as NV
+boundary "__: ManHinh__\n__QuanLySanPham__" as MH
+control "__: DieuKhien__\n__QuanLySanPham__" as DK
+entity "__: DanhMuc__" as DM
+entity "__: ThuongHieu__" as TH
+entity "__: SanPham__" as SP
+entity "__: ThongSo__\n__KyThuat__" as TS
+
+NV -> MH : 1: chonThemMauMay()
+activate MH
+MH -> DK ++ : 2: moBieuMau()
+DK -> DM ++ : 3: layDanhSach()
+DM --> DK --
+DK -> TH ++ : 4: layDanhSach()
+TH --> DK --
+DK --> MH -- : 5: biểu mẫu trống
+NV -> MH : 6: chonDanhMuc(maDanhMuc)
+MH -> DK ++ : 7: layThongSoGoiY\n(maDanhMuc)
+DK -> TS ++ : 8: layTheoDanhMuc\n(maDanhMuc)
+TS --> DK -- : 9: tên thông số
+DK --> MH -- : 10: bảng thông số
+NV -> MH : 11: nhapThongTin(), chonAnh(),\nbấm Lưu
+MH -> DK ++ : 12: luuMauMay(thongTin,\ndsThongSo)
+DK -> DK : 13: kiemTraBatBuoc()\n[thông số đo là số, bếp âm\ncó kích thước khoét đá]
+DK -> SP ++ : 14: kiemTraTrungModel\n(model, maThuongHieu)
+SP --> DK -- : 15: kết quả
+alt thiếu ô, sai kiểu hoặc model đã có
+  DK --> MH : 16: lỗi
+  MH --> NV : 17: baoLoi()
+else hợp lệ
+  DK -> SP ++ : 18: taoMauMay(thongTin)\n[Chưa mở bán]
+  SP --> DK -- : 19: maSanPham
+  DK -> TS ++ : 20: luu(maSanPham,\ndsThongSo)
+  TS --> DK --
+  DK --> MH : 21: đã lưu
+  MH --> NV : 22: "Đã lưu mẫu máy, chờ\nQuản lý cửa hàng đặt giá bán"
+end
+deactivate DK
+NV -> MH : 23: chonNgungBan(ma)
+MH -> DK ++ : 24: ngungBan(ma)
+DK -> SP ++ : 25: ngungBan()
+SP --> DK --
+DK --> MH -- : 26: đã ngừng bán
+MH --> NV : 27: ẩn khỏi trang khách
+deactivate MH
+@enduml

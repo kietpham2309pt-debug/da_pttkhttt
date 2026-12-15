@@ -9,51 +9,48 @@ hide footbox
 title Sơ đồ tuần tự hiện thực hoá\nUC-DH-01 Duyệt, xác nhận đơn hàng
 
 actor "__: Nhân viên__\n__bán hàng__" as NV
-boundary "__: don-hang-__\n__chi-tiet__\n__.html__" as TR
-boundary "__: DonHang__\n__QuanTri__\n__Controller__" as CTL
-control "__: DonHang__\n__QuanTri__\n__BUS__" as BUS
-control "__: DonHang__\n__BUS__" as DHB
-participant "__: DonHang__\n__TruyVan__\n__G4__" as DHD <<DAO>>
-participant "__: Serial__\n__TruyVan__\n__G4__" as SED <<DAO>>
-participant "__: LichSu__\n__TrangThai__\n__DonDAO__" as LSD <<DAO>>
+boundary "__: DonHang__\n__QuanTriGD__" as GD
+control "__: DonHang__\n__QuanTri__" as BUS
+entity "__: DonHang__" as DHB
+participant "__: DonHangDB__" as DHD
+participant "__: SerialDB__" as SED
 
-NV -> TR : 1: Mở đơn\nChờ xác nhận
-activate TR
-TR -> CTL ++ : 2: chiTiet(ma)
-CTL -> BUS ++ : 3: chiTiet(ma)
+NV -> GD : 1: Mở đơn\nChờ xác nhận
+activate GD
+GD -> GD : 2: chiTiet(ma)
+GD -> BUS ++ : 3: chiTiet(ma)
 BUS -> DHD ++ : 4: layDayDu(ma)
 DHD --> BUS -- : 5: DonHang
-BUS -> SED ++ : 6: demTheo\nTrangThai(maSP,\nTRONG_KHO)
+BUS -> SED ++ : 6: demTheoTrangThai\n(maSP, TRONG_KHO)
 SED --> BUS -- : 7: trongKho
-BUS --> CTL -- : 8: ChiTietDon
-CTL --> TR -- : 9: "don-hang-\nchi-tiet"
-NV -> TR : 10: Gọi khách,\nbấm Xác nhận
-TR -> CTL ++ : 11: xacNhan(ma,\ntrangThaiLucMo)
-CTL -> BUS ++ : 12: xacNhan\n(ma, lucMo)
+BUS --> GD -- : 8: ChiTietDon
+GD -> GD : 9: hiện chi\ntiết đơn
+NV -> GD : 10: Gọi khách,\nbấm Xác nhận
+GD -> GD : 11: xacNhan(ma,\ntrangThaiLucMo)
+GD -> BUS ++ : 12: xacNhan\n(ma, lucMo)
 BUS -> DHB ++ : 13: khoa(ma)
 DHB --> BUS -- : 14: đơn đã khoá
 BUS -> DHD ++ : 15: layDayDu(ma)
 DHD --> BUS -- : 16: DonHang
-BUS -> BUS : 17: kiemTra\nDangXuLy\n(don, lucMo)
+BUS -> BUS : 17: kiemTraDangXuLy\n(don, lucMo)
 loop mỗi dòng chi tiết đơn
-  BUS -> SED ++ : 18: demTheo\nTrangThai(…)
+  BUS -> SED ++ : 18: demTheoTrangThai(…)
   SED --> BUS -- : 19: trongKho
-  BUS -> DHD ++ : 20: soLuong\nDangGiu(…)
+  BUS -> DHD ++ : 20: soLuongDangGiu(…)
   DHD --> BUS -- : 21: dangGiu
 end
 alt đơn đã đổi trạng thái hoặc không đủ hàng
-  BUS --> CTL : 22: LoiNghiepVu
-  CTL --> TR : 23: báo lỗi; đơn\ngiữ Chờ xác nhận
+  BUS --> GD : 22: LoiNghiepVu
+  GD -> GD : 23: báo lỗi; đơn\ngiữ Chờ xác nhận
 else đủ hàng
-  BUS -> DHB ++ : 24: doiTrangThai\n(don, DA_XAC_NHAN,\nnv, ghiChu)
+  BUS -> DHB ++ : 24: doiTrangThai(don,\nDA_XAC_NHAN, nv, ghiChu)
   DHB -> DHB : 25: duocDoi(…);\nsave(don)
-  DHB -> LSD ++ : 26: save(ls)
-  deactivate LSD
+  DHB -> DHD ++ : 26: luuLichSu(ls)
+  deactivate DHD
   DHB --> BUS -- : 27: đã lưu
-  BUS --> CTL : 28: xong
-  CTL --> TR : 29: "Đã xác\nnhận đơn DH…"
+  BUS --> GD : 28: xong
+  GD -> GD : 29: "Đã xác\nnhận đơn DH…"
 end
 deactivate BUS
-deactivate CTL
-deactivate TR
+deactivate GD
 @enduml

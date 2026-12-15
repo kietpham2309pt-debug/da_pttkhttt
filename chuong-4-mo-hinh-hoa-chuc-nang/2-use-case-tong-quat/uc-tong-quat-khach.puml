@@ -35,7 +35,8 @@ rectangle "Website bán hàng điện gia dụng · phía khách" {
     usecase "Tra cứu bảo hành" as KB1
   }
   package "G1 · Quản trị" {
-    usecase "Đăng nhập, đổi,\nquên mật khẩu" as HT1
+    usecase "Đăng nhập" as HT1
+    usecase "Đổi, quên\nmật khẩu" as HT2
   }
 }
 
@@ -47,7 +48,11 @@ KVL -- MH4
 KVL -- MH5
 KH -- SP2
 KH -- MH2
-KH -- HT1
+KH -- HT2
+SP2 ..> HT1 : <<include>>
+MH2 ..> HT1 : <<include>>
+MH7 ..> HT1 : <<include>>
+HT2 ..> HT1 : <<include>>
 MH4 -- CTT
 KVL -- MH6
 KH -- MH7

@@ -1,0 +1,33 @@
+@startuml ct-buc02
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 17
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+
+skinparam rectangle {
+  BackgroundColor transparent
+  BorderColor transparent
+}
+title Sơ đồ cộng tác nghiệp vụ\nBUC-02 Bán hàng
+
+sprite $ttv <svg viewBox="0 0 64 64"><path d="M27 4 L33 8 L27 12" fill="none" stroke="black" stroke-width="2.5"/><circle cx="32" cy="34" r="24" fill="white" stroke="black" stroke-width="2.5"/><circle cx="32" cy="22" r="5" fill="none" stroke="black" stroke-width="2.5"/><path d="M32 27 L32 42 M23 32 L41 32 M32 42 L25 51 M32 42 L39 51" fill="none" stroke="black" stroke-width="2.5"/><path d="M42 54 L54 41" fill="none" stroke="black" stroke-width="2.5"/></svg>
+sprite $tt <svg viewBox="0 0 64 64"><circle cx="32" cy="30" r="24" fill="white" stroke="black" stroke-width="2.5"/><path d="M8 56 L56 56" fill="none" stroke="black" stroke-width="2.5"/><path d="M41 51 L53 37" fill="none" stroke="black" stroke-width="2.5"/></svg>
+
+actor "<u>: Khách hàng</u>" as KH
+boundary "<u>: Nhân viên bán hàng</u>" as NV
+rectangle "<$ttv{scale=0.6}>\n<u>: Kế toán</u>" as KT
+rectangle "<$tt{scale=0.6}>\n<u>: Thông tin</u>\n<u>mẫu máy</u>" as TT
+rectangle "<$tt{scale=0.6}>\n<u>: Chiếc máy</u>" as CM
+rectangle "<$tt{scale=0.6}>\n<u>: Bảng giá và</u>\n<u>khuyến mãi</u>" as BG
+rectangle "<$tt{scale=0.6}>\n<u>: Đơn hàng</u>" as DH
+
+KH -down- NV : 1: Yêu cầu mua máy ↓\n3: Tư vấn mẫu máy ↑\n6: [hết hàng]: Tư vấn\nmẫu khác ↑\n8: Báo giá, khuyến\nmãi, phí giao,\nphí lắp ↑\n9: Chốt mua, báo họ\ntên, số điện thoại,\nđịa chỉ, giờ nhận,\ncó lắp không ↓\n11: [đơn từ 10 triệu]:\nXin đặt cọc 10–20% ↑\n12: [đồng ý]: Chuyển\ntiền cọc ↓\n15: Báo mã đơn,\nsố tiền còn lại ↑
+NV -right- KT : 16: Chuyển đơn hàng →\n18: Đã ghi nhận ←
+TT -right- NV : 2: Tra thông số\nmẫu máy() ←
+NV -down- CM : 4: Kiểm tra\ncòn hàng() ↓\n5: Số máy còn\ntrong kho ↑
+NV -down- BG : 7: Tra giá,\nkhuyến mãi() ↓
+NV -down- DH : 10: Lập đơn hàng() ↓\n13: Ghi số tiền đã nhận() ↓\n14: [không đồng ý cọc]: Ghi\n"khách không cọc"() ↓\n19: Chuyển sang\ngiao hàng() ↓
+KT -down- DH : 17: Ghi số đã thu,\nsố còn phải thu() ↓
+@enduml

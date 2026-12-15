@@ -1,0 +1,57 @@
+@startuml tt-pt-dh01
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự mức phân tích\nUC-DH-01 Duyệt, xác nhận đơn hàng
+
+actor "__: Nhân viên__\n__bán hàng__" as NV
+boundary "__: ManHinh__\n__DuyetDon__\n__Hang__" as MH
+control "__: DieuKhien__\n__DuyetDon__\n__Hang__" as DK
+entity "__: DonHang__" as DH
+entity "__: SanPham__\n__Serial__" as SPS
+entity "__: LichSu__\n__TrangThaiDon__" as LS
+entity "__: GiaoDich__\n__ThanhToan__" as GD
+
+NV -> MH : 1: chonLocChoXacNhan()
+activate MH
+MH -> DK ++ : 2: layDanhSachDon()
+DK -> DH : 3: timTheoTrangThai()
+DK --> MH -- : 4: dsDon
+NV -> MH : 5: chonDon()
+MH -> DK ++ : 6: xemChiTiet()
+DK -> DH : 7: layChiTiet()
+DK -> SPS : 8: demTrongKho()
+DK --> MH -- : 9: chiTietDon, soMayTrongKho
+NV -> MH : 10: nhapGhiChu()
+MH -> DK ++ : 11: luuGhiChu()
+DK -> DH : 12: capNhatGhiChu()
+deactivate DK
+alt bấm Xác nhận đơn
+  NV -> MH : 13: xacNhanDon()
+  MH -> DK ++ : 14: xacNhanDon()
+  DK -> DH : 15: kiemTraTrangThai()
+  DK -> SPS : 16: demTrongKho()
+  alt đơn đã đổi trạng thái (4b) hoặc\nkhông đủ hàng (4a)
+    DK --> MH : 17: baoLoi()
+  else hợp lệ
+    DK -> DH : 18: doiTrangThai()
+    DH -> LS : 19: taoLichSu()
+    DK --> MH : 20: thongBao()
+  end
+  deactivate DK
+else khách huỷ hoặc gọi đủ 3 lần không\nđược (3b)
+  NV -> MH : 21: huyDon()
+  MH -> DK ++ : 22: huyDon()
+  DK -> DH : 23: huy()
+  DH -> LS : 24: taoLichSu()
+  opt đơn đã nhận tiền
+    DK -> GD : 25: taoGiaoDichHoan()
+  end
+  DK --> MH -- : 26: thongBao()
+end
+deactivate MH
+@enduml

@@ -1,0 +1,27 @@
+@startuml ct-ht-ht01
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam nodesep 50
+skinparam ranksep 50
+title Sơ đồ cộng tác hiện thực hoá\nUC-HT-01 Đăng nhập
+
+actor "<u>: Người dùng</u>" as ND
+boundary "<u>: DangNhapGD</u>" as GD
+control "<u>: XuLyDangNhap</u>" as XL
+control "<u>: BaoMat</u>" as SS
+entity "<u>: TaiKhoan</u>" as TK
+rectangle "<u>: TaiKhoanDB</u>" as TKDB
+
+ND -- GD : 1: Mở trang đăng nhập ↓\n4: Nhập tên đăng nhập, mật khẩu,\n(ghi nhớ), bấm Đăng nhập ↓\n21: “Tên đăng nhập hoặc mật khẩu\nkhông đúng” ↑
+GD -- XL : 15: chuyển tới /doi-mat-khau?lanDau\nnếu phaiDoiMatKhau; “/” (khách)\nhoặc /quan-tri (nhân viên) ↑\n20: chuyển tới /dang-nhap?sai\nhoặc /dang-nhap?tamKhoa ↑
+GD -- SS : 5: POST /dang-nhap (tenDangNhap,\nmatKhau, ghiNho) <font:Segoe UI Symbol>↘</font>
+GD -- GD : 2: dangNhap()\n3: trang dang-nhap
+SS -- XL : 11: onAuthenticationSuccess\n(req, res, auth) <font:Segoe UI Symbol>↙</font>\n16: onAuthenticationFailure\n(req, res, ex) <font:Segoe UI Symbol>↙</font>
+SS -- SS : 10: matches(matKhau,\nmatKhauDaBam)\n14a: ghiNho thì cấp cookie\nghi nhớ 14 ngày
+SS -- TK : 6: loadUserByUsername(ten) ↓\n9: UserDetails(vai trò, khoá) ↑
+TK -- TKDB : 7: findByTenDangNhap(ten) ↓\n8: TaiKhoan ↑
+XL -- TKDB : 12: findByTenDangNhap(ten) ↓\n13: TaiKhoan ↑\n14: save(tk) [soLanSaiLienTiep\nvề 0] ↓\n17: findByTenDangNhap(ten) ↓\n18: TaiKhoan ↑\n19: save(t) [soLanSai + 1;\nđủ 5 lần thì khoá 15 phút] ↓
+@enduml

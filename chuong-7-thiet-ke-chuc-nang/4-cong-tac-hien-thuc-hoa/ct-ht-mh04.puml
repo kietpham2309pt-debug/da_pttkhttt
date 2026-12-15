@@ -1,0 +1,31 @@
+@startuml ct-ht-mh04
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+title Sơ đồ cộng tác hiện thực hoá\nUC-MH-04 Đặt hàng
+
+actor "<u>: Khách vãng lai</u>" as KH
+boundary "<u>: DatHangGD</u>" as DH
+boundary "<u>: XacNhanDatHangGD</u>" as XN
+control "<u>: DatHang</u>" as BUS
+control "<u>: Gia</u>" as GIA
+rectangle "<u>: SanPhamDB</u>" as SPD
+rectangle "<u>: KhuVucGiaoDB</u>" as KVD
+rectangle "<u>: DonHangDB</u>" as DAO
+
+KH -down- DH : 1: Nhập địa chỉ, khu vực,\nlắp đặt, cách trả;\nXem lại ↓
+KH -- XN : 11: Tích 2 ô đồng ý,\nbấm Đặt hàng ↓\n23: "Đặt hàng thành\ncông", mã đơn ↑
+DH -- DH : 2: guiForm(phieu, nut)\n9: phieu.kiemTra()\n\n\n\n
+DH -down- XN : 10: "khach/xac-nhan"\n(bang, maLuot) ↓
+XN -- XN : 12: datHang(maLuot, …)\n13: phien.dungMaLuotDat()\n18: "khach/xac-nhan" (loi)\n22: redirect /don-hang/\nhoan-tat/{ma}\n\n\n\n\n\n\n
+DH -- BUS : 3: tinh(gio, maKhuVuc,\nmaGiamGia) ↓\n8: BangTinh ↑
+XN -down- BUS : 14: datHang(phieu, gio,\nkh, dongY…) ↓\n17: LoiNghiepVu ↑\n21: DonHang ↑
+BUS -- BUS : 16: khoá dòng mã, tinh(…) lại\n20: ghiTaoMoi(), congLuot(mã),\nlưu LanDongY, xoaHet()\n\n\n\n\n\n
+BUS -down- GIA : 4: dongThe(ds),\nkiemMaGiamGia() ↓\n5: giá sau KM, tồn, mã ↑
+BUS -down- SPD : 15: khoaTheoThuTu(dsMa) ↓
+BUS -down- KVD : 6: findById(maKhuVuc) ↓\n7: KhuVucGiao ↑
+BUS -down- DAO : 19: save(don) ↓
+@enduml

@@ -31,10 +31,8 @@ rectangle "Phân hệ Quản trị hệ thống và báo cáo" {
   usecase "UC-HT-08\nTrả lời tin nhắn\ntư vấn" as HT8
 }
 
-KH -- HT1
 KH -- HT6
 KH -- HT7
-NV -- HT1
 NV -- HT6
 QTHT -- HT2
 QTHT -- HT3
@@ -43,5 +41,11 @@ KT -- HT4
 QL -- HT5
 QL -- HT8
 NVBH -- HT8
+HT2 ..> HT1 : <<include>>
+HT3 ..> HT1 : <<include>>
+HT4 ..> HT1 : <<include>>
+HT5 ..> HT1 : <<include>>
+HT6 ..> HT1 : <<include>>
+HT8 ..> HT1 : <<include>>
 HT7 .> HT1 : <<extend>>
 @enduml

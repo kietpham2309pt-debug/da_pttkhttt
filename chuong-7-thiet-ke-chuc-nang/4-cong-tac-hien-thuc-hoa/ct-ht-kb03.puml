@@ -1,0 +1,27 @@
+@startuml ct-ht-kb03
+!pragma layout smetana
+allowmixing
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+hide empty members
+hide circle
+title Sơ đồ cộng tác hiện thực hoá\nUC-KB-03 Lập phiếu nhập kho, ghi số serial
+
+actor ": Thủ kho" as TK
+object "__: PhieuNhapGD__" as GD
+object "__: PhieuNhap__" as BUS
+object "__: PhieuNhapDB__" as PND
+object "__: DonDat__" as DDB
+object "__: SerialDB__" as SED
+
+TK --- GD : "1: Chọn đơn đặt ↓\n8: Quét serial ↓\n15: Bấm Lưu ↓"
+GD -- GD : "2: lap(donDat)\n7: 'phieu-nhap-lap'\n9: kiemSerial(so)\n14: JSON, báo lỗi dưới ô\n16: luu(maDonDat, p)\n22: giữ phiếu nháp, báo lỗi\n27: redirect /{ma}; nút In 01-VT"
+GD --- BUS : "3: taoNhap(maDonDat) ↓\n6: PhieuNhapNhap ↑\n10: kiemSerial(so) ↓\n13: KetQuaKiemSerial ↑\n17: luu(f, nv) ↓\n21: LoiNghiepVu ↑\n26: maPhieu ↑"
+BUS --- PND : "23: saveAndFlush(p) ↓"
+BUS -- SED : "11: phieuNhapCuaSerial([so]) ↓\n12: đã có? ↑\n19: phieuNhapCuaSerial(ds) ↓\n20: serial đã có ↑\n24: themMoi(s) [TRONG_KHO] ↓"
+BUS ---- DDB : "4: xem(maDonDat) ↓\n5: DonDatXem [DA_GUI] ↑\n25: capNhatSauNhap(ma) ↓"
+BUS -- BUS : "18: khoá đơn đặt; kiểm số lượng, serial"
+@enduml

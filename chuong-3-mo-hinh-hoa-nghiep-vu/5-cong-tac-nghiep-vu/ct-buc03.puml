@@ -1,0 +1,43 @@
+@startuml ct-buc03
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam rectangle {
+  BackgroundColor transparent
+  BorderColor transparent
+}
+title Sơ đồ cộng tác nghiệp vụ\nBUC-03 Giao hàng
+
+sprite $ttv <svg viewBox="0 0 64 64"><path d="M27 4 L33 8 L27 12" fill="none" stroke="black" stroke-width="2.5"/><circle cx="32" cy="34" r="24" fill="white" stroke="black" stroke-width="2.5"/><circle cx="32" cy="22" r="5" fill="none" stroke="black" stroke-width="2.5"/><path d="M32 27 L32 42 M23 32 L41 32 M32 42 L25 51 M32 42 L39 51" fill="none" stroke="black" stroke-width="2.5"/><path d="M42 54 L54 41" fill="none" stroke="black" stroke-width="2.5"/></svg>
+sprite $tt <svg viewBox="0 0 64 64"><circle cx="32" cy="30" r="24" fill="white" stroke="black" stroke-width="2.5"/><path d="M8 56 L56 56" fill="none" stroke="black" stroke-width="2.5"/><path d="M41 51 L53 37" fill="none" stroke="black" stroke-width="2.5"/></svg>
+
+actor ": Khách hàng" as KH
+rectangle "<$ttv{scale=0.6}>\n<u>: Nhân viên bán hàng</u>" as NVBH
+rectangle "<$ttv{scale=0.6}>\n<u>: Quản lý cửa hàng</u>" as QL
+rectangle "<$ttv{scale=0.6}>\n<u>: Thủ kho</u>" as TK
+rectangle "<$ttv{scale=0.6}>\n<u>: Nhân viên giao hàng</u>\n<u>– kỹ thuật</u>" as NVGH
+rectangle "<$ttv{scale=0.6}>\n<u>: Kế toán</u>" as KT
+rectangle "<$tt{scale=0.6}>\n<u>: Đơn hàng</u>" as DH
+rectangle "<$tt{scale=0.6}>\n<u>: Phiếu giao hàng</u>" as PGH
+rectangle "<$tt{scale=0.6}>\n<u>: Phiếu xuất kho</u>" as PXK
+rectangle "<$tt{scale=0.6}>\n<u>: Chiếc máy</u>" as CM
+rectangle "<$tt{scale=0.6}>\n<u>: Sổ nộp tiền</u>" as SNT
+
+KH -- NVBH : 1: Chốt đơn hàng ↓\n2: Gọi xác nhận trong 30 phút ↑\n3: Xác nhận, giờ muốn nhận ↓\n9: Hẹn ngày, giờ giao ↑
+NVBH -- DH : 4: Ghi đã xác\nnhận() ↓
+NVBH -- QL : 5: Chuyển đơn xếp lịch ↓\n8: Lịch giao đã xếp ↑
+QL -- PGH : 6: Xếp lịch,\nphân công() ↓\n7: [trùng lịch]:\nĐổi người hoặc\nkhung giờ() ↓
+NVBH -- TK : 10: Báo soạn hàng ↓
+TK -- CM : 11: Chọn máy theo đơn() ↓
+TK -- PXK : 12: Lập phiếu xuất,\nghi serial() ↓
+TK -- NVGH : 13: Giao máy, phiếu xuất kho ↓
+NVGH -- PXK : 14: Đối chiếu serial() ↓
+KH -- NVGH : 15: Giao máy theo giờ hẹn ↑\n16: Phiếu giao hàng đã ký ↓\n18: [máy cần lắp]: Lắp đặt tận nơi ↑\n19: Giao hoá đơn,\nphiếu bảo hành ↑\n20: Tiền còn lại của đơn ↓
+NVGH -- PGH : 17: Ghi khách\nđã nhận() ↓
+NVGH -- KT : 21: Nộp tiền,\nphiếu giao hàng ↓\n25: Xác nhận đã nhận tiền ↑
+KT -- SNT : 22: Ghi tiền nộp() ↓\n24: [tiền lệch]:\nGhi khoản lệch() ↓
+KT -- DH : 23: Đối chiếu với đơn() ↓
+@enduml

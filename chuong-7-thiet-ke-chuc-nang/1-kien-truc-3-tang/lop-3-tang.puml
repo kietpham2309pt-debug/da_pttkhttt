@@ -1,0 +1,136 @@
+@startuml lop-3-tang
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam packageStyle rectangle
+skinparam nodesep 18
+skinparam ranksep 40
+hide members
+hide circle
+title Sơ đồ lớp tổng thể theo mô hình 3 tầng\n(các lớp tham gia 5 use case hiện thực hoá)
+
+package "Tầng giao diện" as GD {
+  class DangNhapGD <<boundary>>
+  class QuanTriSanPhamGD <<boundary>>
+  class DatHangGD <<boundary>>
+  class XacNhanDatHangGD <<boundary>>
+  class HoanTatGD <<boundary>>
+  class DonHangQuanTriGD <<boundary>>
+  class PhieuNhapGD <<boundary>>
+}
+
+package "Tầng nghiệp vụ" as NV {
+  class BaoMat <<control>>
+  class XuLyDangNhap <<control>>
+  class QuanTriSanPham <<control>>
+  class QuanTriDanhMuc <<control>>
+  class DatHang <<control>>
+  class PhieuDatHang <<control>>
+  class BangTinh <<control>>
+  class Gia <<control>>
+  class DonHangQuanTri <<control>>
+  class PhanTrang <<control>>
+  class PhieuNhap <<control>>
+  class DieuChinh <<control>>
+  class DonDat <<control>>
+  class Serial <<control>>
+  class QuyenG5 <<control>>
+  class TaiKhoan <<entity>>
+  class VaiTro <<entity>>
+  class SanPham <<entity>>
+  class ThongSoKyThuat <<entity>>
+  class DanhMuc <<entity>>
+  class ThuongHieu <<entity>>
+  class DonHang <<entity>>
+  class ChiTietDonHang <<entity>>
+  class KhuVucGiao <<entity>>
+  class LanDongY <<entity>>
+  class LichSuTrangThaiDon <<entity>>
+  class SanPhamSerial <<entity>>
+  class ChiTietPhieuNhap <<entity>>
+  class PhieuDieuChinh <<entity>>
+  class ChiTietDieuChinh <<entity>>
+  class DonDatHangNCC <<entity>>
+}
+
+package "Tầng truy cập dữ liệu" as DL {
+  class TaiKhoanDB
+  class SanPhamDB
+  class DanhMucDB
+  class ThuongHieuDB
+  class KhuyenMaiDB
+  class KhuVucGiaoDB
+  class DonHangDB
+  class LanDongYDB
+  class SerialDB
+  class PhieuXuatDB
+  class GiaoDichDB
+  class PhieuNhapDB
+  class DonDatDB
+  class DieuChinhDB
+}
+
+DangNhapGD ..> BaoMat
+QuanTriSanPhamGD ..> QuanTriSanPham
+DatHangGD ..> DatHang
+XacNhanDatHangGD ..> DatHang
+HoanTatGD ..> DatHang
+DonHangQuanTriGD ..> DonHangQuanTri
+PhieuNhapGD ..> PhieuNhap
+
+BaoMat -[hidden]> XuLyDangNhap
+XuLyDangNhap -[hidden]> QuanTriSanPham
+QuanTriSanPham -[hidden]> QuanTriDanhMuc
+QuanTriDanhMuc -[hidden]> DatHang
+DatHang -[hidden]> PhieuDatHang
+PhieuDatHang -[hidden]> BangTinh
+BaoMat -[hidden]down-> Gia
+Gia -[hidden]> DonHangQuanTri
+DonHangQuanTri -[hidden]> PhanTrang
+PhanTrang -[hidden]> PhieuNhap
+PhieuNhap -[hidden]> DieuChinh
+DieuChinh -[hidden]> DonDat
+DonDat -[hidden]> Serial
+Gia -[hidden]down-> QuyenG5
+QuyenG5 -[hidden]> TaiKhoan
+TaiKhoan -[hidden]> VaiTro
+VaiTro -[hidden]> SanPham
+SanPham -[hidden]> ThongSoKyThuat
+ThongSoKyThuat -[hidden]> DanhMuc
+DanhMuc -[hidden]> ThuongHieu
+QuyenG5 -[hidden]down-> DonHang
+DonHang -[hidden]> ChiTietDonHang
+ChiTietDonHang -[hidden]> KhuVucGiao
+KhuVucGiao -[hidden]> LanDongY
+LanDongY -[hidden]> LichSuTrangThaiDon
+LichSuTrangThaiDon -[hidden]> SanPhamSerial
+DonHang -[hidden]down-> ChiTietPhieuNhap
+ChiTietPhieuNhap -[hidden]> PhieuDieuChinh
+PhieuDieuChinh -[hidden]> ChiTietDieuChinh
+ChiTietDieuChinh -[hidden]> DonDatHangNCC
+
+TaiKhoanDB -[hidden]> SanPhamDB
+SanPhamDB -[hidden]> DanhMucDB
+DanhMucDB -[hidden]> ThuongHieuDB
+ThuongHieuDB -[hidden]> KhuyenMaiDB
+KhuyenMaiDB -[hidden]> KhuVucGiaoDB
+KhuVucGiaoDB -[hidden]> DonHangDB
+TaiKhoanDB -[hidden]down-> LanDongYDB
+LanDongYDB -[hidden]> SerialDB
+SerialDB -[hidden]> PhieuXuatDB
+PhieuXuatDB -[hidden]> GiaoDichDB
+GiaoDichDB -[hidden]> PhieuNhapDB
+PhieuNhapDB -[hidden]> DonDatDB
+DonDatDB -[hidden]> DieuChinhDB
+
+ChiTietPhieuNhap -[hidden]down-> TaiKhoanDB
+
+legend bottom left
+  Quy ước: lớp giao diện có hậu tố GD, lớp truy cập dữ liệu có hậu tố DB,
+  lớp nghiệp vụ để tên trơn. GD chỉ gọi lớp nghiệp vụ (phụ thuộc nét đứt);
+  lớp nghiệp vụ bền vững kết hợp (aggregation) với lớp DB tương ứng.
+  Quan hệ chi tiết của từng use case xem các sơ đồ lớp hiện thực hoá.
+endlegend
+@enduml

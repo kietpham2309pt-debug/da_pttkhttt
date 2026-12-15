@@ -26,7 +26,8 @@ QTHT -|> NV
 
 rectangle "Website bán hàng điện gia dụng · phía cửa hàng" {
   package "G1 · Quản trị" {
-    usecase "Đăng nhập,\nđổi mật khẩu" as HT1
+    usecase "Đăng nhập" as HT1
+    usecase "Đổi mật khẩu" as HT5
     usecase "Quản lý tài khoản,\nphân quyền" as HT2
     usecase "Xem báo cáo" as HT3
     usecase "Trả lời tin nhắn\ntư vấn" as HT4
@@ -48,7 +49,7 @@ rectangle "Website bán hàng điện gia dụng · phía cửa hàng" {
   }
 }
 
-NV -- HT1
+NV -- HT5
 QTHT -- HT2
 QL -- HT3
 KT -- HT3
@@ -67,4 +68,17 @@ NVBH -- HT4
 QL -- HT4
 QL -- DH5
 KT -- DH4
+HT2 ..> HT1 : <<include>>
+HT3 ..> HT1 : <<include>>
+HT4 ..> HT1 : <<include>>
+HT5 ..> HT1 : <<include>>
+SP1 ..> HT1 : <<include>>
+SP2 ..> HT1 : <<include>>
+DH1 ..> HT1 : <<include>>
+DH2 ..> HT1 : <<include>>
+DH3 ..> HT1 : <<include>>
+DH4 ..> HT1 : <<include>>
+DH5 ..> HT1 : <<include>>
+KB1 ..> HT1 : <<include>>
+KB2 ..> HT1 : <<include>>
 @enduml

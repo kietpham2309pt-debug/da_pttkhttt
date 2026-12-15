@@ -10,99 +10,92 @@ hide circle
 hide empty members
 title Sơ đồ lớp hiện thực hoá\nUC-DH-01 Duyệt, xác nhận đơn hàng
 
-class "don-hang.html" as T1 <<boundary>> {
-  lọc trạng thái, tìm mã đơn,
-  số điện thoại, phút chờ
-}
-class "don-hang-chi-tiet.html" as T2 <<boundary>> {
-  chi tiết đơn, tồn kho, nút Xác
-  nhận, Gọi lại, Huỷ, In hoá đơn
-}
-class "hoa-don-in.html" as T3 <<boundary>> {
-  hoá đơn A4, dòng hàng
-  kèm serial, đã trả, còn thu
-}
-class "PhanTrang<T>" as PT {
-  + CO_TRANG_MAC_DINH = 15
-  + yeuCau(trang, coTrang)
-  + tu(page, ds) : PhanTrang
-}
-class DonHangQuanTriController <<boundary>> {
-  + danhSach(trangThai, tuKhoa, trang, …)
-  + chiTiet(ma, model, ra) : String
-  + inHoaDon(ma, model, ra) : String
-  + luuGhiChu(ma, ghiChu, diaChiGiao, …)
-  + goiLai(ma, trangThaiLucMo, ra) : String
-  + xacNhan(ma, trangThaiLucMo, ra) : String
-  + huy(ma, trangThaiLucMo, loaiLyDo, …)
-}
-class DonHangQuanTriBUS <<control>> {
-  + PHUT_GOI_TOI_DA = 30
-  + SO_LAN_GOI_TOI_DA = 3
-  + danhSach(tt, tuKhoa, trang) : PhanTrang
-  + chiTiet(ma) : ChiTietDon
-  + hoaDon(ma) : HoaDon
-  + goiLaiSau(ma, lucMo) : int
-  + xacNhan(ma, lucMo)
-  + huy(ma, lucMo, loaiLyDo, …) : long
-}
-class DonHangBUS <<control>> {
-  + khoa(maDon) : DonHang
-  + duocDoi(tu, sang) : boolean
-  + doiTrangThai(don, moi, …)
-  + lichSu(don)
-}
-class TaiKhoanBUS <<control>> {
-  + batBuocNhanVien()
-}
-class DonHangTruyVanG4 <<DAO>> {
-  + timDonTheoTrang(tt, sdt, …)
-  + layDayDu(ma)
-  + soLuongDangGiu(maSP, ma)
-}
-class SerialTruyVanG4 <<DAO>> {
-  + demTheoTrangThai(maSP, tt)
-}
-class PhieuXuatTruyVanG4 <<DAO>> {
-  + demTheoDon(maDon)
-  + theoDon(don)
-}
-class GiaoDichTruyVanG4 <<DAO>> {
-  + theoDon(don)
-  + save(g)
-}
-class LichSuTrangThaiDonDAO <<DAO>> {
-  + save(ls)
-}
-class DonHang <<entity>> {
-  - trangThai : TrangThaiDonHang
-  - ghiChu, lyDoHuy : String
-  - tienCoc : Long
-  - nhanVienDuyet : NhanVien
-}
-class SanPhamSerial <<entity>> {
-  - soSerial : String
-  - trangThai : TrangThaiSerial
-}
-class LichSuTrangThaiDon <<entity>> {
-  - trangThaiCu, trangThaiMoi
-  - thoiDiem, nhanVien
+package "Tầng giao diện" {
+  class DonHangQuanTriGD <<boundary>> {
+    - boLocTrangThai, oTimKiem
+    - bangDon: phút chờ, số lần gọi
+    - chiTietDon, soMayTrongKho
+    - oGhiChu, oDiaChiGiao
+    - hoaDonA4: dòng hàng, serial
+    + danhSach(trangThai, tuKhoa, trang)
+    + chiTiet(ma)
+    + inHoaDon(ma)
+    + luuGhiChu(ma, ghiChu, diaChiGiao, …)
+    + goiLai(ma, trangThaiLucMo)
+    + xacNhan(ma, trangThaiLucMo)
+    + huy(ma, trangThaiLucMo, loaiLyDo, …)
+  }
 }
 
-T1 ..> DonHangQuanTriController : GET /quan-tri/don-hang
-T2 ..> DonHangQuanTriController : POST /{ma}/xac-nhan
-T3 ..> DonHangQuanTriController : GET /{ma}/in
-DonHangQuanTriController ..> DonHangQuanTriBUS
-DonHangQuanTriBUS ..> DonHangBUS
-DonHangQuanTriBUS ....> TaiKhoanBUS
-DonHangQuanTriBUS ..> DonHangTruyVanG4
-DonHangQuanTriBUS ...> SerialTruyVanG4
-DonHangQuanTriBUS ....> PhieuXuatTruyVanG4
-DonHangQuanTriBUS ....> GiaoDichTruyVanG4
-PT <.. DonHangQuanTriBUS
-DonHangBUS ..> LichSuTrangThaiDonDAO
-DonHangTruyVanG4 ..> DonHang
-SerialTruyVanG4 ..> SanPhamSerial
-LichSuTrangThaiDonDAO ..> LichSuTrangThaiDon
+package "Tầng nghiệp vụ" {
+  class DonHangQuanTri <<control>> {
+    + PHUT_GOI_TOI_DA = 30
+    + SO_LAN_GOI_TOI_DA = 3
+    + danhSach(tt, tuKhoa, trang) : PhanTrang
+    + chiTiet(ma) : ChiTietDon
+    + hoaDon(ma) : HoaDon
+    + goiLaiSau(ma, lucMo) : int
+    + xacNhan(ma, lucMo)
+    + huy(ma, lucMo, loaiLyDo, …) : long
+  }
+  class DonHang <<entity>> {
+    - trangThai : TrangThaiDonHang
+    - ghiChu, lyDoHuy : String
+    - tienCoc : Long
+    - nhanVienDuyet : NhanVien
+    + khoa(maDon) : DonHang
+    + duocDoi(tu, sang) : boolean
+    + doiTrangThai(don, moi, …)
+    + lichSu(don)
+  }
+  class TaiKhoan <<entity>> {
+    + batBuocNhanVien()
+  }
+  class PhanTrang {
+    + CO_TRANG_MAC_DINH = 15
+    + yeuCau(trang, coTrang)
+    + tu(page, ds) : PhanTrang
+  }
+  class SanPhamSerial <<entity>> {
+    - soSerial : String
+    - trangThai : TrangThaiSerial
+  }
+  class LichSuTrangThaiDon <<entity>> {
+    - trangThaiCu, trangThaiMoi
+    - thoiDiem, nhanVien
+  }
+}
+
+package "Tầng truy cập dữ liệu" {
+  class DonHangDB {
+    + timDonTheoTrang()
+    + layDayDu(ma)
+    + soLuongDangGiu()
+    + luuLichSu(ls)
+  }
+  class SerialDB {
+    + demTheoTrangThai()
+  }
+  class PhieuXuatDB {
+    + demTheoDon(ma)
+    + theoDon(don)
+  }
+  class GiaoDichDB {
+    + theoDon(don)
+    + save(g)
+  }
+}
+
+DonHangQuanTriGD ..> DonHangQuanTri
+DonHangQuanTri ..> DonHang
+DonHangQuanTri ..> TaiKhoan
+DonHangQuanTri ..> PhanTrang
+DonHangQuanTri ...> SerialDB
+DonHangQuanTri ...> PhieuXuatDB
+DonHangQuanTri ...> GiaoDichDB
+DonHangQuanTri ...> DonHangDB
+DonHang ...> DonHangDB
 DonHang "1" *-- "1..*" LichSuTrangThaiDon
+SanPhamSerial <.. SerialDB
+LichSuTrangThaiDon <.. DonHangDB
 @enduml

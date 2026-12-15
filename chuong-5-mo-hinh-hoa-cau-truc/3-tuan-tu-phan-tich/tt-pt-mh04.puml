@@ -1,0 +1,65 @@
+@startuml tt-pt-mh04
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam sequenceMessageAlign left
+hide footbox
+title Sơ đồ tuần tự mức phân tích\nUC-MH-04 Đặt hàng
+
+actor "__: Khách__\n__vãng lai__" as KV
+boundary "__: ManHinh__\n__DatHang__" as MH
+control "__: DieuKhien__\n__DatHang__" as DK
+entity "__: SanPham__" as SP
+entity "__: KhachHang__" as KH
+entity "__: KhuVuc__\n__Giao__" as KVG
+entity "__: DonHang__" as DH
+entity "__: KhuyenMai__" as KM
+entity "__: LanDongY__" as DY
+
+KV -> MH : 1: Bấm Tiến\nhành đặt hàng
+activate MH
+MH -> DK ++ : 2: moDatHang()
+DK -> SP ++ : 3: soMayTrong\nKho() [mỗi mẫu]
+deactivate SP
+DK -> KH ++ : 4: diaChiMacDinh()\n[đã đăng nhập]
+deactivate KH
+DK --> MH : 5: tóm tắt giỏ,\nđiền sẵn
+KV -> MH : 6: Nhập địa chỉ,\nkhu vực, lắp đặt,\ncách thanh toán
+MH -> DK : 7: tinhTien(maKhu\nVuc, lapDat,\ncachTra)
+DK -> KVG ++ : 8: tinhPhiGiao(giaTriDon)
+deactivate KVG
+DK -> DK : 9: tinhPhi\nLapDat(),\ntinhTienCoc()
+DK --> MH : 10: phí giao,\nphí lắp, cọc
+KV -> MH : 11: Bấm Xem\nlại đơn
+MH -> DK : 12: xemLaiDon()
+DK -> DK : 13: kiemTra\nThongTin()
+alt ô sai, trống hoặc chưa chọn khu vực
+  DK --> MH : 14: dsLoi
+  MH --> KV : 15: Báo lỗi
+else hợp lệ
+  MH --> KV : 16: Màn hình xác\nnhận, 3 ô đồng ý
+  KV -> MH : 17: Tích 2 ô, bấm\nĐặt hàng
+  MH -> DK : 18: datHang(dsDongY)
+  DK -> SP ++ : 19: soMayTrong\nKho(), giaSau\nKhuyenMai()
+  deactivate SP
+  alt chưa đồng ý, hết hàng, mã hết lượt hoặc tổng tiền đã đổi
+    DK --> MH : 20: loi
+    MH --> KV : 21: Báo lý do
+  else hợp lệ
+    DK -> DH ++ : 22: taoDonHang(thongTin, dsDong)\n[Chờ xác nhận]
+    DK -> DH : 23: tinhTongTien(), tinhTienCoc()
+    deactivate DH
+    DK -> KM ++ : 24: tangLuotDung() [có mã]
+    deactivate KM
+    DK -> DY ++ : 25: ghiDongY(mucDich, thoiDiem)
+    deactivate DY
+    DK -> DK : 26: xoaGioHang()
+    DK --> MH : 27: maDonHang
+    MH --> KV : 28: "Đặt hàng thành\ncông", mã đơn
+  end
+end
+deactivate DK
+deactivate MH
+@enduml
