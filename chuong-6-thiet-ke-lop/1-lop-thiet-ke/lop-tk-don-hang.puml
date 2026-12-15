@@ -1,0 +1,113 @@
+@startuml lop-tk-don-hang
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+skinparam nodesep 25
+skinparam ranksep 45
+title Sơ đồ lớp mức thiết kế\nnhóm đơn hàng
+class KhuyenMai {
+  - maKhuyenMai : long
+  - tenKhuyenMai : String
+  - loai : LoaiKhuyenMai
+  - maCode : String
+  - kieuGiam : KieuGiam
+  - mucGiam : long
+  - giamToiDa : long
+  - donToiThieu : long
+  - quaTang : String
+  - ngayBatDau : LocalDate
+  - ngayKetThuc : LocalDate
+  - soLuotToiDa : int
+  - soLuotDaDung : int
+  - trangThai : TrangThaiKhuyenMai
+  --
+  + conHieuLuc(ngay : LocalDate) : boolean
+  + tinhTienGiam(tienHang : long) : long
+  + tamDung() : void
+  + tangLuotDung() : void
+}
+class KhuVucGiao {
+  - maKhuVuc : String
+  - tenKhuVuc : String
+  - moTa : String
+  - noiThanh : boolean
+  - phiGiao : long
+  - mienPhiTu : long
+  - thuTu : int
+  --
+  + tinhPhiGiao(giaTriDon : long) : long
+}
+class DonHang {
+  - maDonHang : long
+  - hoTenNguoiNhan : String
+  - soDienThoaiNhan : String
+  - email : String
+  - diaChiGiao : String
+  - noiThanh : boolean
+  - canLapDat : boolean
+  - ngayDat : LocalDateTime
+  - ngayHoanThanh : LocalDateTime
+  - tienHang : long
+  - tienGiam : long
+  - phiGiao : long
+  - phiLapDat : long
+  - tongTien : long
+  - tienCoc : long
+  - phuongThucThanhToan : PhuongThucThanhToan
+  - trangThaiThanhToan : TrangThaiThanhToan
+  - trangThai : TrangThaiDonHang
+  - ghiChu : String
+  - lyDoHuy : String
+  - soHoaDon : String
+  - dongYXuLyDuLieu : boolean
+  - dongYQuangCao : boolean
+  - /soTienConPhaiThu : long
+  --
+  + tinhTongTien() : long
+  + tinhTienCoc() : long
+  + doiTrangThai(moi : TrangThaiDonHang, nhanVien : NhanVien) : void
+  + huy(lyDo : String) : void
+  + apKhuyenMai(km : KhuyenMai) : void
+}
+class ChiTietDonHang {
+  - maChiTiet : long
+  - tenSanPhamLucBan : String
+  - soLuong : int
+  - donGia : long
+  --
+  + thanhTien() : long
+}
+class LanDongY {
+  - maLanDongY : long
+  - mucDich : MucDichDongY
+  - thoiDiem : LocalDateTime
+  --
+}
+class LichSuTrangThaiDon {
+  - maLichSu : long
+  - trangThaiCu : TrangThaiDonHang
+  - trangThaiMoi : TrangThaiDonHang
+  - thoiDiem : LocalDateTime
+  - ghiChu : String
+  --
+}
+class GiaoDichThanhToan {
+  - maGiaoDich : long
+  - loai : LoaiGiaoDich
+  - soTien : long
+  - phuongThuc : String
+  - maGiaoDichCong : String
+  - trangThai : TrangThaiGiaoDich
+  - thoiDiem : LocalDateTime
+  --
+}
+DonHang "0..1" -- "*" LanDongY : donHang
+KhuyenMai "0..1" -- "*" DonHang : khuyenMai
+DonHang "1" *-- "*" ChiTietDonHang : donHang
+DonHang "1" -- "*" GiaoDichThanhToan : donHang
+DonHang "1" *-- "*" LichSuTrangThaiDon : donHang
+@enduml

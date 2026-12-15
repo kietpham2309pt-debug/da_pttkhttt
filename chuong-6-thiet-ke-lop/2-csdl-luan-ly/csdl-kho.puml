@@ -1,0 +1,100 @@
+@startuml csdl-kho
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+skinparam nodesep 25
+skinparam ranksep 45
+title Lược đồ cơ sở dữ liệu luận lý\nnhóm kho, nhập hàng, serial
+entity SanPhamSerial {
+  * soSerial : VARCHAR(50) <<PK>>
+  --
+  *maSanPham : BIGINT <<FK>>
+  *maChiTietNhap : BIGINT <<FK>>
+  *ngayNhap : DATETIME
+  ngayBan : DATETIME
+  maDonHangBan : BIGINT <<FK>>
+  *trangThai : VARCHAR(25)
+}
+entity NhaCungCap {
+  * maNhaCungCap : BIGINT <<PK>>
+  --
+  *tenNhaCungCap : VARCHAR(150)
+  *soDienThoai : VARCHAR(15)
+  email : VARCHAR(100)
+  diaChi : VARCHAR(255)
+  *dangHopTac : BIT(1)
+  maNguoiCapNhat : BIGINT <<FK>>
+  ngayCapNhat : DATETIME
+}
+entity DonDatHangNCC {
+  * maDonDat : BIGINT <<PK>>
+  --
+  *maNhaCungCap : BIGINT <<FK>>
+  *ngayLap : DATETIME
+  *trangThai : VARCHAR(15)
+  *maNguoiLap : BIGINT <<FK>>
+  maNguoiGui : BIGINT <<FK>>
+  ghiChu : VARCHAR(255)
+  ngayGiaoDuKien : DATE
+  yKienChu : VARCHAR(255)
+  lyDoHuy : VARCHAR(255)
+  maDonHangKhach : BIGINT <<FK>>
+}
+entity ChiTietDonDatHangNCC {
+  * maDonDat : BIGINT <<PK>> <<FK>>
+  * maSanPham : BIGINT <<PK>> <<FK>>
+  --
+  *soLuong : INT
+}
+entity PhieuNhap {
+  * maPhieuNhap : BIGINT <<PK>>
+  --
+  *maNhaCungCap : BIGINT <<FK>>
+  maDonDat : BIGINT <<FK>>
+  soHoaDonNCC : VARCHAR(30)
+  *ngayNhap : DATETIME
+  *maThuKho : BIGINT <<FK>>
+  ghiChu : VARCHAR(255)
+  nguoiGiao : VARCHAR(60)
+  ngayHoaDon : DATE
+}
+entity ChiTietPhieuNhap {
+  * maChiTietNhap : BIGINT <<PK>>
+  --
+  *maPhieuNhap : BIGINT <<FK>>
+  *maSanPham : BIGINT <<FK>>
+  *soLuongChungTu : INT
+  *soLuongThucNhap : INT
+  *donGiaNhap : BIGINT
+}
+entity PhieuDieuChinh {
+  * maPhieuDieuChinh : BIGINT <<PK>>
+  --
+  *loai : VARCHAR(20)
+  maPhieuNhap : BIGINT <<FK>>
+  maPhien : BIGINT <<FK>>
+  *lyDo : VARCHAR(255)
+  *ngayLap : DATETIME
+  *maNguoiLap : BIGINT <<FK>>
+}
+entity ChiTietDieuChinh {
+  * maChiTietDieuChinh : BIGINT <<PK>>
+  --
+  *maPhieuDieuChinh : BIGINT <<FK>>
+  *soSerial : VARCHAR(50) <<FK>>
+  *thaoTac : VARCHAR(10)
+}
+NhaCungCap ||--o{ DonDatHangNCC
+DonDatHangNCC ||--o{ ChiTietDonDatHangNCC
+NhaCungCap ||--o{ PhieuNhap
+DonDatHangNCC |o--o{ PhieuNhap
+PhieuNhap ||--o{ ChiTietPhieuNhap
+ChiTietPhieuNhap ||--o{ SanPhamSerial
+PhieuNhap |o--o{ PhieuDieuChinh
+PhieuDieuChinh ||--o{ ChiTietDieuChinh
+SanPhamSerial ||--o{ ChiTietDieuChinh
+@enduml

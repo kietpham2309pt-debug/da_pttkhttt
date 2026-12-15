@@ -1,0 +1,86 @@
+@startuml csdl-tai-khoan-san-pham
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+skinparam nodesep 25
+skinparam ranksep 45
+title Lược đồ cơ sở dữ liệu luận lý\nnhóm tài khoản, sản phẩm
+entity TaiKhoan {
+  * maTaiKhoan : BIGINT <<PK>>
+  --
+  *tenDangNhap : VARCHAR(50)
+  *matKhau : VARCHAR(100)
+  *trangThai : VARCHAR(20)
+  *ngayTao : DATETIME
+  *soLanSaiLienTiep : INT
+  khoaDenLuc : DATETIME
+  *phaiDoiMatKhau : BIT(1)
+}
+entity VaiTro {
+  * maVaiTro : VARCHAR(30) <<PK>>
+  --
+  *tenVaiTro : VARCHAR(60)
+}
+entity NhanVien {
+  * maNhanVien : BIGINT <<PK>>
+  --
+  *hoTen : VARCHAR(100)
+  *soDienThoai : VARCHAR(15)
+  *maTaiKhoan : BIGINT <<FK>>
+}
+entity KhachHang {
+  * maKhachHang : BIGINT <<PK>>
+  --
+  *hoTen : VARCHAR(100)
+  *soDienThoai : VARCHAR(15)
+  email : VARCHAR(100)
+  *ngayDangKy : DATETIME
+  *maTaiKhoan : BIGINT <<FK>>
+}
+entity DanhMuc {
+  * maDanhMuc : VARCHAR(30) <<PK>>
+  --
+  *tenDanhMuc : VARCHAR(100)
+  *thuTu : INT
+}
+entity ThuongHieu {
+  * maThuongHieu : BIGINT <<PK>>
+  --
+  *tenThuongHieu : VARCHAR(60)
+  xuatXu : VARCHAR(60)
+}
+entity SanPham {
+  * maSanPham : BIGINT <<PK>>
+  --
+  *tenSanPham : VARCHAR(200)
+  *model : VARCHAR(60)
+  *maDanhMuc : VARCHAR(30) <<FK>>
+  *maThuongHieu : BIGINT <<FK>>
+  giaBan : BIGINT
+  giaNiemYet : BIGINT
+  *thoiHanBaoHanh : INT
+  *canLapDat : BIT(1)
+  moTa : TEXT
+  anh : VARCHAR(255)
+  nhanNangLuong : VARCHAR(60)
+  *trangThai : VARCHAR(20)
+  *ngayTao : DATETIME
+  *tonToiThieu : INT
+}
+entity ThongSoKyThuat {
+  * maThongSo : BIGINT <<PK>>
+  --
+  *maSanPham : BIGINT <<FK>>
+  *tenThongSo : VARCHAR(80)
+  *giaTri : VARCHAR(120)
+}
+TaiKhoan ||--o{ NhanVien
+DanhMuc ||--o{ SanPham
+ThuongHieu ||--o{ SanPham
+SanPham ||--o{ ThongSoKyThuat
+TaiKhoan ||--o{ KhachHang
+@enduml

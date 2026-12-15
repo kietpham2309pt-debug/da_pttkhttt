@@ -1,0 +1,98 @@
+@startuml lop-tk-tai-khoan-san-pham
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+skinparam nodesep 25
+skinparam ranksep 45
+title Sơ đồ lớp mức thiết kế\nnhóm tài khoản, sản phẩm
+class TaiKhoan {
+  - maTaiKhoan : long
+  - tenDangNhap : String
+  - matKhau : String
+  - trangThai : TrangThaiTaiKhoan
+  - ngayTao : LocalDateTime
+  - soLanSaiLienTiep : int
+  - khoaDenLuc : LocalDateTime
+  - phaiDoiMatKhau : boolean
+  --
+  + kiemTraMatKhau(matKhau : String) : boolean
+  + khoa() : void
+  + moKhoa() : void
+  + ghiSaiMatKhau() : void
+  + doiMatKhau(matKhauMoi : String) : void
+  + coVai(maVaiTro : String) : boolean
+}
+class VaiTro {
+  - maVaiTro : String
+  - tenVaiTro : String
+  --
+}
+class NhanVien {
+  - maNhanVien : long
+  - hoTen : String
+  - soDienThoai : String
+  --
+  + capNhatThongTin(hoTen : String, soDienThoai : String) : void
+}
+class KhachHang {
+  - maKhachHang : long
+  - hoTen : String
+  - soDienThoai : String
+  - email : String
+  - ngayDangKy : LocalDateTime
+  --
+  + capNhatHoSo(hoTen : String, email : String) : void
+  + diaChiMacDinh() : DiaChiGiaoHang
+}
+class DanhMuc {
+  - maDanhMuc : String
+  - tenDanhMuc : String
+  - thuTu : int
+  --
+  + coSanPham() : boolean
+}
+class ThuongHieu {
+  - maThuongHieu : long
+  - tenThuongHieu : String
+  - xuatXu : String
+  --
+}
+class SanPham {
+  - maSanPham : long
+  - tenSanPham : String
+  - model : String
+  - giaBan : long
+  - giaNiemYet : long
+  - thoiHanBaoHanh : int
+  - canLapDat : boolean
+  - moTa : String
+  - anh : String
+  - nhanNangLuong : String
+  - trangThai : TrangThaiSanPham
+  - ngayTao : LocalDateTime
+  - tonToiThieu : int
+  --
+  + capNhatGia(giaMoi : long, lyDo : String, nhanVien : NhanVien) : LichSuGia
+  + moBan() : void
+  + ngungBan() : void
+  + soMayTrongKho() : int
+  + giaSauKhuyenMai() : long
+  + duoiTonToiThieu() : boolean
+}
+class ThongSoKyThuat {
+  - maThongSo : long
+  - tenThongSo : String
+  - giaTri : String
+  --
+}
+VaiTro "*" -- "*" TaiKhoan : vaiTro
+TaiKhoan "1" -- "0..1" NhanVien : taiKhoan
+DanhMuc "1" -- "*" SanPham : danhMuc
+ThuongHieu "1" -- "*" SanPham : thuongHieu
+SanPham "1" *-- "*" ThongSoKyThuat : sanPham
+TaiKhoan "1" -- "0..1" KhachHang : taiKhoan
+@enduml

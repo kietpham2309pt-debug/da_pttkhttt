@@ -1,0 +1,113 @@
+@startuml csdl-don-hang
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 170
+skinparam classAttributeIconSize 0
+hide circle
+skinparam nodesep 25
+skinparam ranksep 45
+title Lược đồ cơ sở dữ liệu luận lý\nnhóm đơn hàng
+entity KhuyenMai {
+  * maKhuyenMai : BIGINT <<PK>>
+  --
+  *tenKhuyenMai : VARCHAR(150)
+  *loai : VARCHAR(25)
+  maCode : VARCHAR(30)
+  *kieuGiam : VARCHAR(15)
+  *mucGiam : BIGINT
+  giamToiDa : BIGINT
+  *donToiThieu : BIGINT
+  quaTang : VARCHAR(150)
+  *ngayBatDau : DATE
+  *ngayKetThuc : DATE
+  soLuotToiDa : INT
+  *soLuotDaDung : INT
+  *trangThai : VARCHAR(15)
+  *maNguoiTao : BIGINT <<FK>>
+  maThuongHieu : BIGINT <<FK>>
+}
+entity KhuVucGiao {
+  * maKhuVuc : VARCHAR(20) <<PK>>
+  --
+  *tenKhuVuc : VARCHAR(80)
+  moTa : VARCHAR(255)
+  *noiThanh : BIT(1)
+  *phiGiao : BIGINT
+  mienPhiTu : BIGINT
+  *thuTu : INT
+}
+entity DonHang {
+  * maDonHang : BIGINT <<PK>>
+  --
+  maKhachHang : BIGINT <<FK>>
+  *hoTenNguoiNhan : VARCHAR(100)
+  *soDienThoaiNhan : VARCHAR(15)
+  email : VARCHAR(100)
+  *diaChiGiao : VARCHAR(255)
+  *noiThanh : BIT(1)
+  *canLapDat : BIT(1)
+  *ngayDat : DATETIME
+  ngayHoanThanh : DATETIME
+  *tienHang : BIGINT
+  *tienGiam : BIGINT
+  *phiGiao : BIGINT
+  *phiLapDat : BIGINT
+  *tongTien : BIGINT
+  *tienCoc : BIGINT
+  *phuongThucThanhToan : VARCHAR(20)
+  *trangThaiThanhToan : VARCHAR(20)
+  *trangThai : VARCHAR(25)
+  maKhuyenMai : BIGINT <<FK>>
+  maNhanVienDuyet : BIGINT <<FK>>
+  ghiChu : VARCHAR(500)
+  lyDoHuy : VARCHAR(255)
+  soHoaDon : VARCHAR(30)
+  *dongYXuLyDuLieu : BIT(1)
+  *dongYQuangCao : BIT(1)
+}
+entity ChiTietDonHang {
+  * maChiTiet : BIGINT <<PK>>
+  --
+  *maDonHang : BIGINT <<FK>>
+  *maSanPham : BIGINT <<FK>>
+  *tenSanPhamLucBan : VARCHAR(200)
+  *soLuong : INT
+  *donGia : BIGINT
+}
+entity LanDongY {
+  * maLanDongY : BIGINT <<PK>>
+  --
+  *mucDich : VARCHAR(30)
+  maKhachHang : BIGINT <<FK>>
+  maDonHang : BIGINT <<FK>>
+  *thoiDiem : DATETIME
+}
+entity LichSuTrangThaiDon {
+  * maLichSu : BIGINT <<PK>>
+  --
+  *maDonHang : BIGINT <<FK>>
+  trangThaiCu : VARCHAR(25)
+  *trangThaiMoi : VARCHAR(25)
+  *thoiDiem : DATETIME
+  maNhanVien : BIGINT <<FK>>
+  ghiChu : VARCHAR(255)
+}
+entity GiaoDichThanhToan {
+  * maGiaoDich : BIGINT <<PK>>
+  --
+  *maDonHang : BIGINT <<FK>>
+  *loai : VARCHAR(15)
+  *soTien : BIGINT
+  *phuongThuc : VARCHAR(30)
+  maGiaoDichCong : VARCHAR(40)
+  *trangThai : VARCHAR(15)
+  *thoiDiem : DATETIME
+}
+DonHang |o--o{ LanDongY
+KhuyenMai |o--o{ DonHang
+DonHang ||--o{ ChiTietDonHang
+DonHang ||--o{ GiaoDichThanhToan
+DonHang ||--o{ LichSuTrangThaiDon
+@enduml
